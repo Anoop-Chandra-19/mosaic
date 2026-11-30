@@ -66,10 +66,11 @@ export function AppShell() {
   const isSidebarCollapsed = useDeferredValue(useUiStore((s) => s.sidebarCollapsed));
   const isAgentPaneOn = isAgentEnabled && agentPaneOpen;
   const deferredAgentPaneOn = useDeferredValue(isAgentPaneOn);
-  // Under Settings or a dialog the pane comes and goes at once: its slide would paint it,
-  // and the workspace around it, over the layer covering them until the slide ends.
+  // While Settings or a dialog is open, show or hide the pane without animation, or it would
+  // slide on top of them. A closed dialog stays in the store until its closing animation
+  // ends, so check `isOpen` rather than null.
   const isWorkspaceCovered = useOverlayStore(
-    (s) => s.settingsSection !== null || s.dialog !== null
+    (s) => s.settingsSection !== null || s.dialog?.isOpen === true
   );
   const showAgentPane = isWorkspaceCovered ? isAgentPaneOn : deferredAgentPaneOn;
 
