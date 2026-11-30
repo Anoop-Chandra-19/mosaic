@@ -3,30 +3,49 @@ import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { randomUUID } from 'node:crypto';
+import { promisify } from 'node:util';
 
 /*
- * Writing straight to a file truncates it first, so a write that fails partway leaves
- * neither the old file nor the new one. These write a flushed sibling first and only then
- * put it in place.
+ * Safe file writes. Writing directly to a file empties it first, so if the write fails
+ * partway, both the old and the new content are lost. Instead, these functions write the
+ * content to a temporary file in the same folder, flush it to disk, and only then move it
+ * to the real name.
  */
 
+/** A hidden temporary file next to `filePath`, with a random part so names never clash. */
 function temporarySibling(filePath: string): string {
   return path.join(path.dirname(filePath), `.${path.basename(filePath)}.${randomUUID()}.tmp`);
 }
 
-/** A whole file, or its pieces in order, so a large one is never held as one string. */
+/** The whole content, or its pieces in order so a large file is never one big string. */
 export type FileContent = string | Uint8Array | Iterable<string>;
 
+const openNewFile = promisify(fs.open);
+
 /**
- * A stream, because a write may take only some of the bytes it is given: the stream writes
- * the rest, and fails if the disk stops taking any.
+ * Creates `filePath`, writes `content` to it, and flushes it to disk.
+ *
+ * It uses a stream because the disk may accept only part of each write; the stream writes
+ * the rest, and fails if the disk stops accepting bytes.
+ *
+ * The file is opened before the stream starts, and this waits for the stream to close the
+ * file before returning. Otherwise the stream opens the file in the background: if the
+ * content failed on its first piece, this could return before the file was created, and the
+ * caller would delete it too early and leave it behind.
  */
 async function writeFlushed(filePath: string, content: FileContent): Promise<void> {
   const pieces = typeof content === 'string' || content instanceof Uint8Array ? [content] : content;
-  await pipeline(pieces, fs.createWriteStream(filePath, { flags: 'wx', flush: true }));
+  const fd = await openNewFile(filePath, 'wx');
+  const stream = fs.createWriteStream(filePath, { fd, flush: true });
+  const closed = new Promise<void>((resolve) => stream.once('close', () => resolve()));
+  try {
+    await pipeline(pieces, stream);
+  } finally {
+    await closed;
+  }
 }
 
-/** Replaces `filePath` with `content`, or leaves it as it was. */
+/** Replaces `filePath` with `content`. If anything fails, the old file is left unchanged. */
 export async function replaceFileSafely(filePath: string, content: FileContent): Promise<void> {
   const temporary = temporarySibling(filePath);
   try {
@@ -38,7 +57,10 @@ export async function replaceFileSafely(filePath: string, content: FileContent):
   }
 }
 
-/** Writes a new file at `filePath`; fails with `EEXIST`, touching nothing, if one is there. */
+/**
+ * Writes `content` to a new file at `filePath`. If a file already has that name, fails with
+ * `EEXIST` and changes nothing.
+ */
 export async function writeNewFileSafely(filePath: string, content: FileContent): Promise<void> {
   const temporary = temporarySibling(filePath);
   try {
@@ -50,8 +72,10 @@ export async function writeNewFileSafely(filePath: string, content: FileContent)
 }
 
 /**
- * A hard link claims the name only if it is free. Where the filesystem can't link (FAT on a
- * USB stick, some network shares) it checks first instead, which leaves a small race.
+ * Gives the temporary file the name `filePath`, failing if that name is taken. A hard link
+ * does this in one step. Some filesystems can't make hard links (FAT on a USB stick, some
+ * network shares); there it checks whether the name is free and then renames, so another
+ * program could take the name in between.
  */
 async function publishWithoutReplacing(temporary: string, filePath: string): Promise<void> {
   try {
