@@ -47,6 +47,31 @@ function limitWrites({ limit, failAfter = Infinity }: { limit: number; failAfter
 
 const TOTAL_BYTES = Buffer.byteLength(PIECES.join(''));
 
+/** Content that throws before giving any piece, like a backup over the size limit. */
+const FAILS_AT_ONCE: Iterable<string> = {
+  [Symbol.iterator]: () => ({
+    next: () => {
+      throw new Error('Too large');
+    },
+  }),
+};
+
+/**
+ * Tries a failing write 10 times. After each, waits 20ms so any file operation still running
+ * can finish, then checks the folder holds only `expectedFiles`. The bug this guards against
+ * left a file only some of the time, and only after the write had returned.
+ */
+async function expectNoFileLeftByFailedWrites(
+  write: (content: Iterable<string>) => Promise<void>,
+  expectedFiles: string[]
+) {
+  for (let attempt = 0; attempt < 10; attempt++) {
+    await expect(write(FAILS_AT_ONCE)).rejects.toThrow('Too large');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(fs.readdirSync(folder)).toEqual(expectedFiles);
+  }
+}
+
 beforeEach(() => {
   folder = fs.mkdtempSync(path.join(os.tmpdir(), 'mosaic-writes-'));
 });
@@ -81,6 +106,15 @@ describe('replaceFileSafely', () => {
     expect(fs.readdirSync(folder)).toEqual(['mosaic-backup.json']);
   });
 
+  it('keeps the old file, and leaves nothing else, when the content fails at once', async () => {
+    fs.writeFileSync(file(), 'old backup');
+    await expectNoFileLeftByFailedWrites(
+      (content) => replaceFileSafely(file(), content),
+      ['mosaic-backup.json']
+    );
+    expect(fs.readFileSync(file(), 'utf8')).toBe('old backup');
+  });
+
   it('keeps the old file when it cannot be replaced', async () => {
     fs.writeFileSync(file(), 'old backup');
     vi.spyOn(fsp, 'rename').mockRejectedValue(failWith('EBUSY'));
@@ -109,6 +143,10 @@ describe('writeNewFileSafely', () => {
     limitWrites({ limit: 0 });
     await expect(writeNewFileSafely(file(), PIECES)).rejects.toThrow();
     expect(fs.readdirSync(folder)).toEqual([]);
+  });
+
+  it('leaves no file behind when the content fails at once', async () => {
+    await expectNoFileLeftByFailedWrites((content) => writeNewFileSafely(file(), content), []);
   });
 
   it('refuses a name already taken, leaving that file alone', async () => {
