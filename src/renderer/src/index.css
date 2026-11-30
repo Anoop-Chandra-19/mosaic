@@ -648,6 +648,17 @@
     @apply border-border outline-ring/50;
   }
 
+  /*
+   * On Windows and macOS the top bar drags the window (`components/TitleBar.tsx`). Chromium
+   * ignores what is drawn on top of a drag area, so anything that can cover the top bar must
+   * turn dragging off, or clicking it would move the window instead. That is everything Radix
+   * renders outside #root (dialogs, menus, tooltips) and the tours.
+   */
+  body > :not(#root) *,
+  [data-tour-overlay] * {
+    -webkit-app-region: no-drag;
+  }
+
   /* What floats over the window takes the stronger line, as in the design. */
   [data-slot='dialog-content'],
   [data-slot='dropdown-menu-content'],

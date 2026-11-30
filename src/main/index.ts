@@ -11,6 +11,7 @@ import { registerEraseHandler } from './ipc/registerEraseHandler';
 import { registerFileHandlers } from './ipc/registerFileHandlers';
 import { registerModelProviderHandlers } from './ipc/registerModelProviderHandlers';
 import { registerSecretsHandlers } from './ipc/registerSecretsHandlers';
+import { registerWindowThemeHandler } from './ipc/registerWindowThemeHandler';
 import { createAppApiKeys } from './secrets/appApiKeys';
 import { setAppMenu } from './window/appMenu';
 import { isAppFrame } from './window/appPage';
@@ -47,6 +48,7 @@ if (!app.requestSingleInstanceLock()) {
     const readDevSwitches = app.isPackaged ? null : registerDevHandlers(isAppFrame);
     const agentRuns = registerAgentHandlers(getAppDatabase, apiKeys, isAppFrame, readDevSwitches);
     registerEraseHandler(apiKeys, agentRuns, isAppFrame);
+    registerWindowThemeHandler(isAppFrame);
     setAppMenu();
     openAppWindow();
     reopenWindowOnActivate();

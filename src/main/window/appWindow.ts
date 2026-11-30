@@ -1,9 +1,10 @@
 import { app, BrowserWindow, nativeTheme, screen, shell } from 'electron';
-import { DEV_BUILD_ARGUMENT } from '@shared/ipc/appChannels';
+import { DEV_BUILD_ARGUMENT, type WindowTheme } from '@shared/ipc/appChannels';
 import { getAppDatabase } from '../db/appDatabase';
 import { getSetting } from '../db/settings';
 import { loadAppPage, PRELOAD_FILE } from './appPage';
 import { flushBeforeClose } from './flushBeforeClose';
+import { buildTitleBarOptions } from './windowTitleBar';
 
 /** Links the user clicks leave the app; nothing else is allowed to navigate it. */
 const EXTERNAL_PROTOCOLS = new Set(['http:', 'https:', 'mailto:', 'tel:']);
@@ -13,10 +14,10 @@ function openExternally(url: string): void {
 }
 
 /**
- * The window's colour before the page paints, matching the theme it is about to draw, so
- * there is no flash of the other one. The theme is in the renderer's stored `ui` setting.
+ * The theme saved in the renderer's `ui` setting, so a new window opens in it. After that
+ * the renderer reports each change.
  */
-function readWindowBackground(storedUiSetting: string | null): string {
+function readStoredWindowTheme(storedUiSetting: string | null): WindowTheme {
   let theme: unknown;
   try {
     theme = JSON.parse(storedUiSetting || '{}')?.state?.theme;
@@ -25,7 +26,7 @@ function readWindowBackground(storedUiSetting: string | null): string {
   }
   const isDark =
     theme === 'light' ? false : theme === 'system' ? nativeTheme.shouldUseDarkColors : true;
-  return isDark ? '#09090b' : '#ffffff';
+  return isDark ? 'dark' : 'light';
 }
 
 /** The app window, drawn in the theme the renderer stored. */
@@ -45,7 +46,7 @@ function createWindow(storedUiSetting: string | null): BrowserWindow {
     minHeight: 540,
     show: false,
     title: 'Mosaic',
-    backgroundColor: readWindowBackground(storedUiSetting),
+    ...buildTitleBarOptions(readStoredWindowTheme(storedUiSetting)),
     autoHideMenuBar: true,
     webPreferences: {
       preload: PRELOAD_FILE,

@@ -1,6 +1,6 @@
 import type { MosaicAgent } from '@shared/types/agentBridge';
 import type { MosaicBackup } from '@shared/types/backup';
-import type { HelpMenuCommand } from '@shared/ipc/appChannels';
+import type { HelpMenuCommand, WindowTheme } from '@shared/ipc/appChannels';
 import type { MosaicDbBridge } from '@shared/types/dbBridge';
 import type { MosaicDev } from '@shared/types/devTools';
 import type { MosaicFiles } from '@shared/types/files';
@@ -26,6 +26,8 @@ declare global {
          * afterwards: the app then boots empty.
          */
         eraseAll(): Promise<EraseResult>;
+        /** The theme changed; main recolours the window and its buttons. */
+        setWindowTheme(theme: WindowTheme): Promise<void>;
         /**
          * Called when the window is closing; the close waits (up to 2 s) for it to settle,
          * and asks first when it resolves false: the draft couldn't be saved.

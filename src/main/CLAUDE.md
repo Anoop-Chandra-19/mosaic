@@ -14,6 +14,11 @@ Read with the root `CLAUDE.md`. This covers `src/main/` and its contract with pr
   (`ipc/dbHandlers.ts`, `ipc/secretsHandlers.ts` — unit tests drive these directly), and a
   thin `ipc/register*Handlers.ts` file that puts them on `ipcMain`.
 - One instance only (`requestSingleInstanceLock`): SQLite has a single writer.
+- On Windows and macOS the system title bar is hidden and the renderer's top bar
+  (`TitleBar`) replaces it. The window buttons sit on top: Electron draws them on Windows,
+  coloured to match the theme the renderer reports; macOS keeps its own traffic lights
+  (`window/windowTitleBar.ts`).
+  Linux keeps the native frame. `@shared/window/hasCustomTitleBar` decides for both.
 
 ## Database access (`db/`)
 

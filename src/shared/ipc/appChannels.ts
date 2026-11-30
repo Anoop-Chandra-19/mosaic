@@ -11,6 +11,10 @@ export const FLUSH_DONE = 'app:flushed';
 export const HELP_MENU_COMMAND = 'app:help-menu';
 export const HELP_MENU_COMMANDS = ['shortcuts', 'copyViewAddress', 'about'] as const;
 export type HelpMenuCommand = (typeof HELP_MENU_COMMANDS)[number];
+/** Renderer → main: the theme changed; recolour the window and its buttons. */
+export const WINDOW_THEME = 'app:window-theme';
+export const WINDOW_THEMES = ['light', 'dark'] as const;
+export type WindowTheme = (typeof WINDOW_THEMES)[number];
 /** Renderer → main: delete everything Mosaic stores on this machine. */
 export const ERASE_ALL = 'app:erase-all';
 /** Renderer → main: `MosaicFiles` — the system Save and Open dialogs. */
