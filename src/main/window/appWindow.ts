@@ -3,6 +3,7 @@ import { DEV_BUILD_ARGUMENT, type WindowTheme } from '@shared/ipc/appChannels';
 import { getAppDatabase } from '../db/appDatabase';
 import { getSetting } from '../db/settings';
 import { loadAppPage, PRELOAD_FILE } from './appPage';
+import appIconFile from '../../../build/icon.png?asset';
 import { flushBeforeClose } from './flushBeforeClose';
 import { buildTitleBarOptions } from './windowTitleBar';
 
@@ -46,6 +47,9 @@ function createWindow(storedUiSetting: string | null): BrowserWindow {
     minHeight: 540,
     show: false,
     title: 'Mosaic',
+    // The taskbar and window icon on Windows and Linux; the installed app also has it built
+    // in. macOS takes the icon from the app bundle only.
+    icon: appIconFile,
     ...buildTitleBarOptions(readStoredWindowTheme(storedUiSetting)),
     autoHideMenuBar: true,
     webPreferences: {

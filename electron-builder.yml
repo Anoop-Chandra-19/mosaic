@@ -2,6 +2,8 @@ appId: io.github.anoop-chandra-19.mosaic
 productName: Mosaic
 directories:
   output: release
+# Rendered from the M mark by `bun run icon`. electron-builder makes the .ico and .icns from it.
+icon: build/icon.png
 # Only the build output ships. Renderer libraries are bundled by Vite, so they live in
 # devDependencies; `dependencies` is reserved for what the main process loads at runtime.
 files:
