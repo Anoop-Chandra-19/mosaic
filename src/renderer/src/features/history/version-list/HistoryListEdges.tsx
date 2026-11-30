@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
+import { CaretDownIcon, CaretUpIcon, ArrowSquareOutIcon } from '@phosphor-icons/react';
 import { AppButton, Text } from '@/components/ui-kit';
 import { formatMonth } from '@shared/time/formatTime';
 import { cn } from '@/lib/utils';
@@ -63,7 +63,7 @@ interface HistoryRangeEdgeProps {
 /** The full view's list is a range; each end says what lies past it, and reaches it. */
 export function HistoryRangeEdge({ direction, count, oldestMonth, onShow }: HistoryRangeEdgeProps) {
   const isNewer = direction === 'newer';
-  const Chevron = isNewer ? ChevronUp : ChevronDown;
+  const Chevron = isNewer ? CaretUpIcon : CaretDownIcon;
   return (
     <AppButton
       variant="dashed"
@@ -115,7 +115,7 @@ export function HistoryHandoff({
       )}
     >
       <span className="flex items-center gap-1.5">
-        <ExternalLink className="size-3" />
+        <ArrowSquareOutIcon className="size-3" />
         {label}
       </span>
       <Text variant="meta" className="text-left whitespace-normal">

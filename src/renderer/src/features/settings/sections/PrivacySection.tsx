@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ShieldCheck } from 'lucide-react';
+import { ShieldCheckIcon } from '@phosphor-icons/react';
 import { AppButton, Note } from '@/components/ui-kit';
 import { ConfirmDeleteDialog } from '@/components/ConfirmDeleteDialog';
 import { appService } from '@/lib/services/appService';
@@ -51,7 +51,7 @@ export function PrivacySection() {
 
   return (
     <>
-      <Note icon={ShieldCheck} tone="safe" className="mb-4">
+      <Note icon={ShieldCheckIcon} tone="safe" className="mb-4">
         Local storage on your computer is the only copy of your resume. Network access happens only
         when you ask the AI assistant for something.
       </Note>

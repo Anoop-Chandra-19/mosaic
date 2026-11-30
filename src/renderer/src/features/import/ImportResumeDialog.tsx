@@ -1,5 +1,5 @@
 import { useState, type DragEvent } from 'react';
-import { AlertTriangle, Info, Upload } from 'lucide-react';
+import { WarningIcon, InfoIcon, UploadSimpleIcon } from '@phosphor-icons/react';
 import {
   DialogFrameFooter,
   DialogFrameHeader,
@@ -136,7 +136,7 @@ function PickStep({
   return (
     <>
       <DialogFrameHeader
-        icon={Upload}
+        icon={UploadSimpleIcon}
         title="Import"
         description="Import a resume from a file or pasted text, or restore a Mosaic backup."
         closeLabel="Close import"
@@ -157,7 +157,7 @@ function PickStep({
           )}
         >
           <span className="mb-2.25 grid size-8.5 place-items-center rounded-full border border-line-strong bg-pane-raised text-ink-muted">
-            <Upload className="size-4.5" />
+            <UploadSimpleIcon className="size-4.5" />
           </span>
           <Text as="p" variant="title" className="mb-0.75">
             Drop a resume here
@@ -172,7 +172,7 @@ function PickStep({
 
         <Note
           isShown={fileError !== null}
-          icon={AlertTriangle}
+          icon={WarningIcon}
           tone="error"
           size="sm"
           role="alert"
@@ -196,7 +196,7 @@ function PickStep({
           className="h-30 px-2.5 py-2 font-mono text-meta"
         />
 
-        <Note icon={Info} className="mt-3">
+        <Note icon={InfoIcon} className="mt-3">
           Everything is read on your computer. Import is a quick start, not an exact copy, and a
           PDF’s layout is the hardest to read back. You’ll see what Mosaic found and what it left
           out, and choose what to keep, before anything is written.

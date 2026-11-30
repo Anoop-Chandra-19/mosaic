@@ -1,4 +1,4 @@
-import { Pencil } from 'lucide-react';
+import { PencilSimpleIcon } from '@phosphor-icons/react';
 import { AppButton, Text } from '@/components/ui-kit';
 import { ShortcutKeys } from '@/components/ShortcutKeys';
 import { cn } from '@/lib/utils';
@@ -68,7 +68,7 @@ export function ShortcutRowView({
           onClick={onEdit}
           className="size-4.5 text-ink-faint opacity-0 group-hover/shortcut:opacity-100 focus-visible:opacity-100"
         >
-          <Pencil className="size-3" />
+          <PencilSimpleIcon className="size-3" />
         </AppButton>
       )}
       <ShortcutKeys combos={combos} />

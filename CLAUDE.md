@@ -47,7 +47,8 @@ Paths below are relative to the repository root. Read the relevant files before 
   the typing check pastes `scripts/large-resume.ts`'s resumes. The app checks share
   `run-under-load.ts` (`--load N`) and `compared-results.ts` (each run against the last).
   Build output is `out/`.
-- React 19 + React Compiler, TypeScript, Tailwind v4, Zustand, Radix/shadcn, Lucide.
+- React 19 + React Compiler, TypeScript, Tailwind v4, Zustand, Radix/shadcn,
+  Phosphor (`@phosphor-icons/react`, `*Icon` names, bold weight by default).
   `@/` maps to `src/renderer/src/`; `@shared/` maps to `src/shared/`.
 - Renderer has no Node, raw IPC, or network. Use only `window.mosaic`, through the services
   in `src/renderer/CLAUDE.md`: `db`, `files` (main's Save/Open dialogs), `backup`, `secrets`

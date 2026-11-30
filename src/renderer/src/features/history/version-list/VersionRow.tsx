@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight, Save, Sparkles } from 'lucide-react';
+import { CaretDownIcon, CaretRightIcon, FloppyDiskIcon, SparkleIcon } from '@phosphor-icons/react';
 import { AppButton, Text, type TextVariant } from '@/components/ui-kit';
 import { ChangeCounts } from '@/features/document-diff/ChangeCounts';
 import { tourTargetProps } from '@/features/onboarding/tourTargets';
@@ -272,7 +272,7 @@ export function VersionRow({
   const isPreviewing = previewId === version.id;
   const isConfirming = mode === 'delete';
   const railMark = chooseRailMark(version, isHead);
-  const NumberChevron = number?.isOpen ? ChevronDown : ChevronRight;
+  const NumberChevron = number?.isOpen ? CaretDownIcon : CaretRightIcon;
 
   return (
     <li
@@ -357,7 +357,7 @@ export function VersionRow({
                 className={cn(!isNamed && 'text-ink-muted')}
               >
                 {isNamed && (
-                  <Save
+                  <FloppyDiskIcon
                     className={cn(
                       'mr-1.25 inline size-2.5 align-baseline text-amber',
                       isJustNamed && 'animate-marker-pop motion-reduce:animate-none'
@@ -365,7 +365,7 @@ export function VersionRow({
                   />
                 )}
                 {version.source === 'assistant' && (
-                  <Sparkles className="mr-1.25 inline size-2.5 align-[-1px] text-amber" />
+                  <SparkleIcon className="mr-1.25 inline size-2.5 align-[-1px] text-amber" />
                 )}
                 {number && !isNamed ? number.title : version.summary}
               </Text>

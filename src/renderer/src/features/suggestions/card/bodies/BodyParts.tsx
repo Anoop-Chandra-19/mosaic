@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode } from 'react';
-import { Undo2, type LucideIcon } from 'lucide-react';
+import { ArrowUUpLeftIcon, type Icon as PhosphorIcon } from '@phosphor-icons/react';
 import { AppButton, Text, type TextVariant } from '@/components/ui-kit';
 import { cn } from '@/lib/utils';
 
@@ -114,14 +114,14 @@ export function Lines({ lines, isNumbered, look }: LinesProps) {
 export function BackLink({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   return (
     <AppButton variant="quiet" size="xs" onClick={onClick} className="mt-1.5 -ml-2">
-      <Undo2 className="size-2.75" />
+      <ArrowUUpLeftIcon className="size-2.75" />
       {children}
     </AppButton>
   );
 }
 
 /** A line of quiet explanation under a body, with its icon. */
-export function TagLine({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) {
+export function TagLine({ icon: Icon, children }: { icon: PhosphorIcon; children: ReactNode }) {
   return (
     <div className="mt-2 flex items-start gap-1.5 text-ink-muted">
       <Icon className="mt-0.75 size-3 shrink-0" />

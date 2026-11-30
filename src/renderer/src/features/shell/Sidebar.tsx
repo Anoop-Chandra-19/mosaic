@@ -1,13 +1,13 @@
 import { useRef, useState } from 'react';
 import {
-  ChevronsDownUp,
-  ChevronsUpDown,
-  Eye,
-  FileText,
-  History,
-  LayoutTemplate,
-  Plus,
-} from 'lucide-react';
+  ArrowsInLineVerticalIcon,
+  CaretUpDownIcon,
+  EyeIcon,
+  FileTextIcon,
+  ClockCounterClockwiseIcon,
+  FilesIcon,
+  PlusIcon,
+} from '@phosphor-icons/react';
 import {
   AppButton,
   AppTabs,
@@ -39,13 +39,13 @@ const tabs: { id: SidebarTab; label: string; caption: string; icon: React.ReactN
     id: 'content',
     label: 'Content',
     caption: 'This resume',
-    icon: <FileText className="size-3.25" />,
+    icon: <FileTextIcon className="size-3.25" />,
   },
   {
     id: 'templates',
     label: 'Templates',
     caption: 'Saved templates',
-    icon: <LayoutTemplate className="size-3.25" />,
+    icon: <FilesIcon className="size-3.25" />,
   },
 ];
 
@@ -187,7 +187,7 @@ function ReadingVersionNote({ preview }: { preview: VersionPreview }) {
   return (
     <div className="mb-2 rounded-md border border-amber-line bg-amber-soft p-2 text-support text-foreground">
       <div className="flex items-start gap-1.5">
-        <Eye className="mt-0.5 size-3.5 shrink-0 text-amber" />
+        <EyeIcon className="mt-0.5 size-3.5 shrink-0 text-amber" />
         <span className="min-w-0 flex-1">
           Reading <span className="font-mono font-strong">{label}</span>, not your draft. Restore it
           to edit it.
@@ -198,7 +198,7 @@ function ReadingVersionNote({ preview }: { preview: VersionPreview }) {
           Back to draft
         </AppButton>
         <AppButton variant="accent" size="xs" onClick={() => void restore()}>
-          <History className="size-3" />
+          <ClockCounterClockwiseIcon className="size-3" />
           Restore to edit
         </AppButton>
       </div>
@@ -225,7 +225,7 @@ function AddSectionButton() {
         title="Add section"
         className={cn(isMenuOpen && 'bg-line text-foreground')}
       >
-        <Plus
+        <PlusIcon
           className={cn(
             'transition-transform duration-180 ease-settle motion-reduce:transition-none',
             isMenuOpen && 'rotate-45'
@@ -258,7 +258,7 @@ function CollapseAllButton() {
       aria-label={label}
       title={label}
     >
-      {isAnyOpen ? <ChevronsDownUp /> : <ChevronsUpDown />}
+      {isAnyOpen ? <ArrowsInLineVerticalIcon /> : <CaretUpDownIcon />}
     </AppButton>
   );
 }

@@ -1,4 +1,4 @@
-import { LayoutTemplate, Plus } from 'lucide-react';
+import { FilesIcon, PlusIcon } from '@phosphor-icons/react';
 import { AppButton, Text } from '@/components/ui-kit';
 import { createBlankResume } from '@/lib/resume/blankResume';
 import { useStartResume } from '@/features/start/useStartResume';
@@ -30,7 +30,7 @@ export function NoTemplates() {
   return (
     <div className="mx-auto max-w-sm px-2.5 py-8 text-center">
       <div className="mx-auto mb-3 grid size-11 place-items-center rounded-xl border border-line-strong bg-line text-ink-muted">
-        <LayoutTemplate className="size-4.5" />
+        <FilesIcon className="size-4.5" />
       </div>
       <Text as="p" variant="title" className="mb-1">
         {firstRun ? 'No templates yet' : 'No templates'}
@@ -41,7 +41,7 @@ export function NoTemplates() {
           : 'Nothing is open. Start a resume and Mosaic creates a template for it, with its own history.'}
       </Text>
       <AppButton variant="outline" size="sm" onClick={() => void startResume()}>
-        <Plus />
+        <PlusIcon />
         Start a resume
       </AppButton>
     </div>

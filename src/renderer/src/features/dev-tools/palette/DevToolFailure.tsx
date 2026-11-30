@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check } from 'lucide-react';
+import { CheckIcon } from '@phosphor-icons/react';
 import { AppButton, Text, textVariantClasses } from '@/components/ui-kit';
 import { ShortcutKeys } from '@/components/ShortcutKeys';
 import { cn } from '@/lib/utils';
@@ -39,7 +39,7 @@ export function DevToolFailure({ label, message, onRunAgain }: DevToolFailurePro
             <ShortcutKeys combos={['Enter']} />
           </AppButton>
           <AppButton variant="ghost" size="xs" onClick={copy}>
-            {isCopied && <Check />}
+            {isCopied && <CheckIcon />}
             {isCopied ? 'Copied' : 'Copy the error'}
           </AppButton>
         </div>

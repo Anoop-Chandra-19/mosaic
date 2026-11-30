@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react';
-import { CheckIcon } from 'lucide-react';
+import { CheckIcon } from '@phosphor-icons/react';
 import { Checkbox } from 'radix-ui';
 import { cn } from '@/lib/utils';
 
@@ -26,14 +26,14 @@ export function AppCheckbox({ size = 'md', className, ...props }: AppCheckboxPro
     <Checkbox.Root
       data-slot="checkbox"
       className={cn(
-        'group/checkbox peer shrink-0 border-[1.5px] border-line-heavy shadow-none transition-[background-color,border-color] duration-120 outline-none hover:border-ink-muted focus-visible:border-ink-muted focus-visible:ring-3 focus-visible:ring-amber-soft disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-foreground data-[state=checked]:bg-foreground data-[state=checked]:text-background dark:bg-transparent dark:data-[state=checked]:bg-foreground [&_svg]:stroke-3',
+        'group/checkbox peer shrink-0 border-[1.5px] border-line-heavy shadow-none transition-[background-color,border-color] duration-120 outline-none hover:border-ink-muted focus-visible:border-ink-muted focus-visible:ring-3 focus-visible:ring-amber-soft disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-foreground data-[state=checked]:bg-foreground data-[state=checked]:text-background dark:bg-transparent dark:data-[state=checked]:bg-foreground',
         SIZE_CLASSES[size],
         className
       )}
       {...props}
     >
       <span className="grid place-content-center text-current group-data-[state=unchecked]/checkbox:hidden">
-        <CheckIcon />
+        <CheckIcon weight="bold" />
       </span>
     </Checkbox.Root>
   );

@@ -1,4 +1,4 @@
-import { Save } from 'lucide-react';
+import { FloppyDiskIcon } from '@phosphor-icons/react';
 import { AppButton, Text, textVariantClasses } from '@/components/ui-kit';
 import { formatDay } from '@shared/time/formatTime';
 import { cn } from '@/lib/utils';
@@ -62,7 +62,7 @@ export function HistoryIndex({
               'bg-amber-soft text-foreground shadow-[inset_0_0_0_1px_var(--amber-line)] hover:bg-amber-soft'
           )}
         >
-          <Save className="mt-0.5 size-2.75 shrink-0 text-amber" />
+          <FloppyDiskIcon className="mt-0.5 size-2.75 shrink-0 text-amber" />
           <span className="min-w-0 flex-1">
             {version.summary}
             <Text variant="meta" className="mt-0.5 block">

@@ -1,7 +1,7 @@
 import Markdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remend from 'remend';
-import { Square, SquareCheck } from 'lucide-react';
+import { SquareIcon, CheckSquareIcon } from '@phosphor-icons/react';
 import { Text, textVariantClasses } from '@/components/ui-kit';
 import { cn } from '@/lib/utils';
 import { appendCaret, CARET_CLASS } from './appendCaret';
@@ -56,7 +56,7 @@ const ELEMENTS: Components = {
   li: ({ children }) => <li className="pl-0.5 text-pretty">{children}</li>,
   // Render GFM task-list checkboxes as non-interactive icons.
   input: ({ checked }) => {
-    const Icon = checked ? SquareCheck : Square;
+    const Icon = checked ? CheckSquareIcon : SquareIcon;
     return <Icon aria-hidden className="mr-1.5 inline size-3 align-[-0.125rem] text-ink-faint" />;
   },
   code: ({ children }) => (

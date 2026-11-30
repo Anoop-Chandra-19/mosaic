@@ -1,5 +1,13 @@
 import { useState, type KeyboardEvent } from 'react';
-import { ArrowDown, ArrowUp, Copy, Ellipsis, Eye, EyeOff, Trash2 } from 'lucide-react';
+import {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  CopyIcon,
+  DotsThreeIcon,
+  EyeIcon,
+  EyeSlashIcon,
+  TrashIcon,
+} from '@phosphor-icons/react';
 import {
   AppButton,
   AppMenu,
@@ -296,25 +304,25 @@ export function EntryCard({
                   aria-label="Entry actions"
                   className={HIDDEN_WHILE_READING}
                 >
-                  <Ellipsis />
+                  <DotsThreeIcon />
                 </AppButton>
               </AppMenuTrigger>
               <AppMenuContent align="end" onCloseAutoFocus={finishMenuClose}>
                 <AppMenuItem onSelect={() => toggleEntry(sectionId, entry.id)}>
-                  {entry.selected ? <EyeOff /> : <Eye />}
+                  {entry.selected ? <EyeSlashIcon /> : <EyeIcon />}
                   {entry.selected ? 'Leave off the resume' : 'Put on the resume'}
                 </AppMenuItem>
                 <AppMenuItem onSelect={() => duplicateEntry(sectionId, entry.id)}>
-                  <Copy />
+                  <CopyIcon />
                   Duplicate entry
                 </AppMenuItem>
                 <AppMenuSeparator />
                 <AppMenuItem disabled={isFirst} onSelect={onMoveUp}>
-                  <ArrowUp />
+                  <ArrowUpIcon />
                   Move up
                 </AppMenuItem>
                 <AppMenuItem disabled={isLast} onSelect={onMoveDown}>
-                  <ArrowDown />
+                  <ArrowDownIcon />
                   Move down
                 </AppMenuItem>
                 <AppMenuSeparator />
@@ -325,7 +333,7 @@ export function EntryCard({
                     setConfirmOpen(true);
                   }}
                 >
-                  <Trash2 />
+                  <TrashIcon />
                   Delete entry…
                 </AppMenuItem>
               </AppMenuContent>

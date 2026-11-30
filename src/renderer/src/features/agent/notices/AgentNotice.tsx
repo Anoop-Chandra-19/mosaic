@@ -1,5 +1,13 @@
 import { useState } from 'react';
-import { Check, Copy, ExternalLink, Lock, Settings, TriangleAlert, X } from 'lucide-react';
+import {
+  CheckIcon,
+  CopyIcon,
+  ArrowSquareOutIcon,
+  LockIcon,
+  GearIcon,
+  WarningIcon,
+  XIcon,
+} from '@phosphor-icons/react';
 import { AppButton, Text, textVariantClasses } from '@/components/ui-kit';
 import { foldAway } from '@/lib/motion/presenceMotions';
 import { usePresenceMotion } from '@/lib/motion/usePresenceMotion';
@@ -58,7 +66,7 @@ function CommandAction({ command }: { command: string }) {
         {command}
       </code>
       <AppButton size="xs" variant="outline" onClick={copy} className="h-6 px-2">
-        {isCopied ? <Check className="size-2.75" /> : <Copy className="size-2.75" />}
+        {isCopied ? <CheckIcon className="size-2.75" /> : <CopyIcon className="size-2.75" />}
         {isCopied ? 'Copied' : 'Copy'}
       </AppButton>
     </div>
@@ -77,7 +85,7 @@ function CopyAction({
   const { isCopied, copy } = useCopied(text);
   return (
     <AppButton size="xs" variant={isPrimary ? 'solid' : 'outline'} onClick={copy}>
-      {isCopied ? <Check className="size-2.75" /> : <Copy className="size-2.75" />}
+      {isCopied ? <CheckIcon className="size-2.75" /> : <CopyIcon className="size-2.75" />}
       {isCopied ? 'Copied' : label}
     </AppButton>
   );
@@ -94,7 +102,7 @@ function LinkAction({ label, url }: { label: string; url: string }) {
       className="inline-flex h-6.5 items-center gap-1 px-0.5 text-support font-control text-ink-soft underline decoration-line-heavy underline-offset-3 hover:text-foreground hover:decoration-ink-faint [&_svg]:text-ink-faint"
     >
       {label}
-      <ExternalLink aria-hidden className="size-2.75" />
+      <ArrowSquareOutIcon aria-hidden className="size-2.75" />
     </a>
   );
 }
@@ -132,7 +140,7 @@ function NoticeActions({ actions, isSending, onAction }: NoticeActionsProps) {
             disabled={isSending}
             onClick={() => onAction(action)}
           >
-            {action.kind === 'settings' && <Settings className="size-2.75" />}
+            {action.kind === 'settings' && <GearIcon className="size-2.75" />}
             {action.kind === 'again' && isSending ? 'Sending…' : action.label}
           </AppButton>
         );
@@ -203,7 +211,7 @@ export function AgentNotice({
             level.tag
           )}
         >
-          <TriangleAlert className="size-2.5" strokeWidth={2.6} />
+          <WarningIcon className="size-2.5" weight="bold" />
           {tag}
         </Text>
         <Text variant="meta" className="min-w-0 flex-1 truncate" title={words.who}>
@@ -217,7 +225,7 @@ export function AgentNotice({
             aria-label="Dismiss"
             onClick={onDismiss}
           >
-            <X className="size-2.75" />
+            <XIcon className="size-2.75" />
           </AppButton>
         )}
       </div>
@@ -234,7 +242,7 @@ export function AgentNotice({
       )}
       {words.isKeptShown && (
         <Text as="p" variant="secondary" className="mx-2.5 mt-1 flex items-center gap-1.5">
-          <Lock aria-hidden className="size-2.75 shrink-0 text-ink-faint" />
+          <LockIcon aria-hidden className="size-2.75 shrink-0 text-ink-faint" />
           Your suggestions so far are kept.
         </Text>
       )}

@@ -1,4 +1,4 @@
-import { AlertCircle } from 'lucide-react';
+import { WarningCircleIcon } from '@phosphor-icons/react';
 import { Text, textVariantClasses } from '@/components/ui-kit';
 import { cn } from '@/lib/utils';
 
@@ -14,7 +14,7 @@ export function AddressRow({
 }) {
   return (
     <>
-      {isError && <AlertCircle className="text-del" />}
+      {isError && <WarningCircleIcon className="text-del" />}
       <span className="flex min-w-0 flex-1 flex-col">
         <span className={cn(textVariantClasses('meta'), 'truncate text-current')}>
           Go to {address}

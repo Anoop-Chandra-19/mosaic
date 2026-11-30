@@ -1,29 +1,29 @@
 import {
-  EyeOff,
-  Heading,
-  LayoutList,
-  List,
-  ListPlus,
-  Move,
-  Plus,
-  Split,
-  Type,
-  type LucideIcon,
-} from 'lucide-react';
+  EyeSlashIcon,
+  TextHIcon,
+  RowsIcon,
+  ListIcon,
+  ListPlusIcon,
+  ArrowsOutCardinalIcon,
+  PlusIcon,
+  ArrowsSplitIcon,
+  TextTIcon,
+  type Icon as PhosphorIcon,
+} from '@phosphor-icons/react';
 import { Chip } from '@/components/ui-kit';
 import type { ProposalChange } from '@/types/agentProposal';
 import { labelSuggestionKind } from '../proposals/describeSuggestion';
 
-const KIND_ICONS: Record<ProposalChange['kind'], LucideIcon> = {
-  rewrite: Type,
-  split: Split,
-  merge: List,
-  reorder: Move,
-  select: EyeOff,
-  add: ListPlus,
-  entry: Plus,
-  section: LayoutList,
-  rename: Heading,
+const KIND_ICONS: Record<ProposalChange['kind'], PhosphorIcon> = {
+  rewrite: TextTIcon,
+  split: ArrowsSplitIcon,
+  merge: ListIcon,
+  reorder: ArrowsOutCardinalIcon,
+  select: EyeSlashIcon,
+  add: ListPlusIcon,
+  entry: PlusIcon,
+  section: RowsIcon,
+  rename: TextHIcon,
 };
 
 /** What kind of change a suggestion is, in the assistant's amber. */

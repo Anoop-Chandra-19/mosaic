@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Bookmark, Pencil } from 'lucide-react';
+import { BookmarkSimpleIcon, PencilSimpleIcon } from '@phosphor-icons/react';
 import { textVariantClasses } from '@/components/ui-kit';
 import { cn } from '@/lib/utils';
 import { MAX_DB_TEXT_LENGTH, type VersionMeta } from '@shared/types/db';
@@ -41,7 +41,7 @@ export function VersionNameField({ version, label, onCommit, onCancel }: Version
     else onCancel();
   };
 
-  const Icon = isNamed ? Pencil : Bookmark;
+  const Icon = isNamed ? PencilSimpleIcon : BookmarkSimpleIcon;
   return (
     <div className="relative -my-0.5 -ml-1.5 flex">
       <Icon

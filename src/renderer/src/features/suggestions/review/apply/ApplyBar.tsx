@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, ChevronUp } from 'lucide-react';
+import { CheckIcon, CaretUpIcon } from '@phosphor-icons/react';
 import {
   AppButton,
   AppPopover,
@@ -134,7 +134,7 @@ export function ApplyBar(props: ApplyBarProps) {
               >
                 <span aria-hidden className={cn('shrink-0', CHOICE_MARKS[choice.mode])} />
                 {CHOICE_LABELS[choice.mode](choice, offer)}
-                <ChevronUp className="size-2.75" />
+                <CaretUpIcon className="size-2.75" />
               </AppButton>
             </AppPopoverTrigger>
             <AppPopoverContent side="top" align="end" sideOffset={10} className="w-90">
@@ -161,7 +161,7 @@ export function ApplyBar(props: ApplyBarProps) {
                 onFocus={() => setIsPeeking(true)}
                 onBlur={() => setIsPeeking(false)}
               >
-                <Check />
+                <CheckIcon />
                 {landed
                   ? `Apply ${landed} ${plural(landed, 'suggestion', 'suggestions')}`
                   : 'Apply'}

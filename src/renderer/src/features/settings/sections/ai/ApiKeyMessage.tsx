@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { AlertTriangle, Info, X, type LucideIcon } from 'lucide-react';
+import { WarningIcon, InfoIcon, XIcon, type Icon as PhosphorIcon } from '@phosphor-icons/react';
 import { AppButton, Text } from '@/components/ui-kit';
 import { cn } from '@/lib/utils';
 import { MODEL_PROVIDER_OPTION_BY_ID } from '@/lib/modelProviderOptions';
@@ -9,10 +9,10 @@ import type { KeyCheckFailure, KeyProblem } from './keyProblem';
 
 type Tone = 'del' | 'warn' | 'info';
 
-const TONES: Record<Tone, { icon: LucideIcon; className: string }> = {
-  del: { icon: X, className: 'text-del' },
-  warn: { icon: AlertTriangle, className: 'text-warn' },
-  info: { icon: Info, className: 'text-ink-muted' },
+const TONES: Record<Tone, { icon: PhosphorIcon; className: string }> = {
+  del: { icon: XIcon, className: 'text-del' },
+  warn: { icon: WarningIcon, className: 'text-warn' },
+  info: { icon: InfoIcon, className: 'text-ink-muted' },
 };
 
 /** Which key the message is about: a new one, one replacing a saved key, or the saved key. */

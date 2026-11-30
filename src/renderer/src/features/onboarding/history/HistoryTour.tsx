@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type Ref } from 'react';
-import { Sparkles } from 'lucide-react';
+import { SparkleIcon } from '@phosphor-icons/react';
 import { Text } from '@/components/ui-kit';
 import { transitionClasses } from '@/features/view-transitions/transitionClasses';
 import { useSettledSurface } from '@/features/view-transitions/useSettledSurface';
@@ -156,7 +156,7 @@ function MarksLegend() {
           </Text>
         </span>
       ))}
-      <Sparkles aria-hidden className="size-2.75 justify-self-center text-amber" />
+      <SparkleIcon aria-hidden className="size-2.75 justify-self-center text-amber" />
       <Text variant="secondary" className="text-ink-soft">
         Suggestions you applied
       </Text>

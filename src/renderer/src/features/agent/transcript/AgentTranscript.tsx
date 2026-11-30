@@ -1,5 +1,5 @@
 import { memo, useRef, type ReactNode } from 'react';
-import { LayoutTemplate, Sparkles } from 'lucide-react';
+import { FilesIcon, SparkleIcon } from '@phosphor-icons/react';
 import { Text } from '@/components/ui-kit';
 import { useActiveTemplate } from '@/stores/useActiveTemplate';
 import { useConversationStore } from '@/stores/conversationStore';
@@ -46,7 +46,7 @@ interface Turn {
 function TurnSpark() {
   return (
     <span className="flex size-4.75 shrink-0 items-center justify-center rounded-[0.3125rem] bg-amber-soft text-amber">
-      <Sparkles className="size-2.5" />
+      <SparkleIcon className="size-2.5" />
     </span>
   );
 }
@@ -84,7 +84,7 @@ function SwitchRow({ label }: { label: string }) {
       variant="secondary"
       className="mb-3 flex items-center gap-2 border-y border-line px-2.5 py-1.5"
     >
-      <LayoutTemplate className="size-3 shrink-0" />
+      <FilesIcon className="size-3 shrink-0" />
       <span className="min-w-0 truncate">
         Moved to <b className="font-strong text-ink-soft">{label}</b>
       </span>

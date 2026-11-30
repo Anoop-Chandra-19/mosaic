@@ -1,4 +1,4 @@
-import { AlertTriangle, Check, LoaderCircle, X } from 'lucide-react';
+import { WarningIcon, CheckIcon, CircleNotchIcon, XIcon } from '@phosphor-icons/react';
 import { AppButton, Chip, Text } from '@/components/ui-kit';
 import { cn } from '@/lib/utils';
 import { useToastStore, type Toast as ToastShown } from '@/stores/toastStore';
@@ -7,9 +7,11 @@ import { usePresenceMotion } from '@/lib/motion/usePresenceMotion';
 /** What a toast starts with: work under way, a failure, the developer tools' tag, or a tick. */
 function ToastMark({ toast }: { toast: ToastShown }) {
   if (toast.progress) {
-    return <LoaderCircle className="size-3.25 shrink-0 animate-spin motion-reduce:animate-none" />;
+    return (
+      <CircleNotchIcon className="size-3.25 shrink-0 animate-spin motion-reduce:animate-none" />
+    );
   }
-  if (toast.tone === 'error') return <AlertTriangle className="size-3.25 shrink-0 text-del" />;
+  if (toast.tone === 'error') return <WarningIcon className="size-3.25 shrink-0 text-del" />;
   if (toast.tag) {
     return (
       <Chip size="sm" tone="info">
@@ -17,7 +19,7 @@ function ToastMark({ toast }: { toast: ToastShown }) {
       </Chip>
     );
   }
-  return <Check className="size-3.25 shrink-0 text-add" />;
+  return <CheckIcon className="size-3.25 shrink-0 text-add" />;
 }
 
 /**
@@ -81,7 +83,7 @@ export function Toast() {
               onClick={dismiss}
               aria-label="Dismiss"
             >
-              <X className="size-3" />
+              <XIcon className="size-3" />
             </AppButton>
           )}
         </div>

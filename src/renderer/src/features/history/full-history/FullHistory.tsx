@@ -7,7 +7,7 @@ import {
   useState,
   ViewTransition,
 } from 'react';
-import { Clock, List, X } from 'lucide-react';
+import { ClockIcon, ListIcon, XIcon } from '@phosphor-icons/react';
 import { AppButton, Text } from '@/components/ui-kit';
 import { ReadBoundary } from '@/components/ReadBoundary';
 import { PAPER_SIZE_PT } from '@/lib/resume/resumeLayout';
@@ -411,7 +411,7 @@ function FullHistoryFrame({
       className="absolute inset-0 z-30 flex flex-col bg-background outline-none @container/full-history"
     >
       <header className="flex h-11.5 shrink-0 items-center gap-2.5 border-b border-line bg-chrome pr-2.5 pl-3.5">
-        <Clock aria-hidden className="size-3.75 text-ink-muted" />
+        <ClockIcon aria-hidden className="size-3.75 text-ink-muted" />
         <Text as="h2" variant="title">
           History
         </Text>
@@ -440,7 +440,7 @@ function FullHistoryFrame({
           onClick={() => startTransition(() => setIsIndexOpen((open) => !open))}
           className={cn('size-6.75', isIndexOpen && 'bg-line-strong text-foreground')}
         >
-          <List className="size-3.5" />
+          <ListIcon className="size-3.5" />
         </AppButton>
         <AppButton variant="outline" size="xs" onClick={onClose}>
           Back to the editor
@@ -453,7 +453,7 @@ function FullHistoryFrame({
           onClick={onClose}
           className="size-6.75"
         >
-          <X className="size-3.5" />
+          <XIcon className="size-3.5" />
         </AppButton>
       </header>
       {isExample && (

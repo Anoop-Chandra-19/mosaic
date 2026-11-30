@@ -1,5 +1,11 @@
 import { Fragment, useId } from 'react';
-import { ChevronsDownUp, ChevronsUpDown, Ellipsis, Plus, Shapes } from 'lucide-react';
+import {
+  ArrowsInLineVerticalIcon,
+  CaretUpDownIcon,
+  DotsThreeIcon,
+  PlusIcon,
+  ShapesIcon,
+} from '@phosphor-icons/react';
 import {
   AppButton,
   AppTooltip,
@@ -83,7 +89,7 @@ export function ResumeHeaderCard({ contact: shown }: { contact?: ContactInfo }) 
                 aria-label="Header options"
                 className={HIDDEN_WHILE_READING}
               >
-                <Ellipsis />
+                <DotsThreeIcon />
               </AppButton>
             </AppMenuTrigger>
             <AppMenuContent align="end">
@@ -112,11 +118,11 @@ export function ResumeHeaderCard({ contact: shown }: { contact?: ContactInfo }) 
               </AppMenuRadioGroup>
               <AppMenuSeparator />
               <AppMenuCheckboxItem checked={shouldShowIcons} onCheckedChange={toggleIcons}>
-                <Shapes />
+                <ShapesIcon />
                 Icons in this list
               </AppMenuCheckboxItem>
               <AppMenuItem onSelect={() => addLine()}>
-                <Plus />
+                <PlusIcon />
                 Add a line
               </AppMenuItem>
             </AppMenuContent>
@@ -129,7 +135,7 @@ export function ResumeHeaderCard({ contact: shown }: { contact?: ContactInfo }) 
               aria-label={open ? 'Collapse header' : 'Expand header'}
               title={open ? 'Collapse' : 'Expand'}
             >
-              {open ? <ChevronsDownUp /> : <ChevronsUpDown />}
+              {open ? <ArrowsInLineVerticalIcon /> : <CaretUpDownIcon />}
             </AppButton>
           </AppCollapsibleTrigger>
         </div>
@@ -192,7 +198,7 @@ export function ResumeHeaderCard({ contact: shown }: { contact?: ContactInfo }) 
                 HIDDEN_WHILE_READING
               )}
             >
-              <Plus />
+              <PlusIcon />
               New header line
             </AppButton>
           </div>

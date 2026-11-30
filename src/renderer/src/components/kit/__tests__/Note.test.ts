@@ -1,6 +1,6 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { AlertTriangle } from 'lucide-react';
+import { WarningIcon } from '@phosphor-icons/react';
 import { describe, expect, it } from 'vitest';
 import { Note } from '../Note';
 
@@ -8,7 +8,7 @@ type Props = Parameters<typeof Note>[0];
 
 function renderNote(props: Partial<Props> = {}) {
   return renderToStaticMarkup(
-    createElement(Note, { icon: AlertTriangle, children: 'Check the selected file.', ...props })
+    createElement(Note, { icon: WarningIcon, children: 'Check the selected file.', ...props })
   );
 }
 

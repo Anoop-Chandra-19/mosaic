@@ -1,12 +1,12 @@
 import type { ComponentProps } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { CaretRightIcon } from '@phosphor-icons/react';
 import { AppCollapsibleContent } from '@/components/ui-kit';
 import { cn } from '@/lib/utils';
 
 /** Turns with the open state of the nearest `group/row`. */
 export function RowCaret() {
   return (
-    <ChevronRight className="size-3 shrink-0 text-ink-faint transition-transform duration-120 group-data-[state=open]/row:rotate-90 motion-reduce:transition-none" />
+    <CaretRightIcon className="size-3 shrink-0 text-ink-faint transition-transform duration-120 group-data-[state=open]/row:rotate-90 motion-reduce:transition-none" />
   );
 }
 

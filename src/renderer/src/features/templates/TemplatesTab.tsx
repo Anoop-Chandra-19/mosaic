@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, Search } from 'lucide-react';
+import { PlusIcon, MagnifyingGlassIcon } from '@phosphor-icons/react';
 import { AppButton, AppInput, Text } from '@/components/ui-kit';
 import { useOverlayStore } from '@/stores/overlayStore';
 import { useResumeStore } from '@/stores/resumeStore';
@@ -29,7 +29,7 @@ export function TemplatesTab() {
     <div {...tourTargetProps('templates')}>
       <div className="mb-2 flex gap-1.5">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-ink-faint" />
+          <MagnifyingGlassIcon className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-ink-faint" />
           <AppInput
             value={query}
             onChange={(event) => setQuery(event.target.value)}
@@ -44,7 +44,7 @@ export function TemplatesTab() {
           title="Start a new resume as its own template"
           onClick={() => openSurface({ kind: 'start' })}
         >
-          <Plus />
+          <PlusIcon />
           New
         </AppButton>
       </div>

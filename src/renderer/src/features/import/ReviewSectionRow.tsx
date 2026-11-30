@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { AlertTriangle } from 'lucide-react';
+import { WarningIcon } from '@phosphor-icons/react';
 import {
   AppButton,
   AppCollapsible,
@@ -74,7 +74,7 @@ function Doubt({ children }: { children: ReactNode }) {
       variant="secondary"
       className="mt-0.5 flex items-center gap-1.25 text-amber not-italic"
     >
-      <AlertTriangle className="size-2.75 shrink-0" />
+      <WarningIcon className="size-2.75 shrink-0" />
       {children}
     </Text>
   );
@@ -225,7 +225,7 @@ export function ReviewSectionRow({
             variant="secondary"
             className="-mt-0.75 flex items-start gap-1.5 pr-2.75 pb-1.75 pl-10.25 text-pretty text-amber"
           >
-            <AlertTriangle className="mt-0.5 size-3 shrink-0" />
+            <WarningIcon className="mt-0.5 size-3 shrink-0" />
             {doubt}
           </Text>
         ))}

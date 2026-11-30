@@ -1,17 +1,17 @@
 import { useRef, useState } from 'react';
 import {
-  ArrowDown,
-  ArrowUp,
-  Copy,
-  Ellipsis,
-  Eye,
-  EyeOff,
-  Link,
-  Pencil,
-  Plus,
-  Trash2,
-  X,
-} from 'lucide-react';
+  ArrowDownIcon,
+  ArrowUpIcon,
+  CopyIcon,
+  DotsThreeIcon,
+  EyeIcon,
+  EyeSlashIcon,
+  LinkIcon,
+  PencilSimpleIcon,
+  PlusIcon,
+  TrashIcon,
+  XIcon,
+} from '@phosphor-icons/react';
 import {
   AppButton,
   AppTooltip,
@@ -141,7 +141,7 @@ export function HeaderItemRow({
             isLinkSameAsText && 'w-5.5 px-0'
           )}
         >
-          <Link className="size-2.5" />
+          <LinkIcon className="size-2.5" />
           {!isLinkSameAsText && (
             <span className="truncate @max-[20rem]/pane:hidden">{shortLink(item.url)}</span>
           )}
@@ -155,7 +155,7 @@ export function HeaderItemRow({
           title="Add a link"
           className={cn('border-line-strong font-regular text-ink-faint', HIDDEN_WHILE_READING)}
         >
-          <Plus className="size-2.5" />
+          <PlusIcon className="size-2.5" />
           <span>link</span>
         </AppButton>
       )}
@@ -174,7 +174,7 @@ export function HeaderItemRow({
         aria-label={item.shown ? 'Leave off the page' : 'Put back on the page'}
         title={item.shown ? LEAVE_OFF_HINT : undefined}
       >
-        {item.shown ? <Eye /> : <EyeOff />}
+        {item.shown ? <EyeIcon /> : <EyeSlashIcon />}
       </AppButton>
       <AppMenu>
         <AppMenuTrigger asChild>
@@ -185,7 +185,7 @@ export function HeaderItemRow({
             aria-label={`${label} actions`}
             className={HIDDEN_WHILE_READING}
           >
-            <Ellipsis />
+            <DotsThreeIcon />
           </AppButton>
         </AppMenuTrigger>
         <AppMenuContent
@@ -204,46 +204,46 @@ export function HeaderItemRow({
               editAfterMenu.current = true;
             }}
           >
-            <Pencil />
+            <PencilSimpleIcon />
             Edit text and link
           </AppMenuItem>
           <AppMenuItem onSelect={toggleShown}>
-            {item.shown ? <EyeOff /> : <Eye />}
+            {item.shown ? <EyeSlashIcon /> : <EyeIcon />}
             {item.shown ? 'Leave off the page' : 'Put back on the page'}
           </AppMenuItem>
           <AppMenuSeparator />
           <AppMenuItem disabled={!item.text} onSelect={() => update(item.id, { text: '' })}>
-            <X />
+            <XIcon />
             Clear text
           </AppMenuItem>
           <AppMenuItem disabled={!item.url} onSelect={() => update(item.id, { url: '' })}>
-            <X />
+            <XIcon />
             Clear link
           </AppMenuItem>
           <AppMenuSeparator />
           <AppMenuItem disabled={index === 0} onSelect={() => move(item.id, -1)}>
-            <ArrowUp />
+            <ArrowUpIcon />
             Move up
           </AppMenuItem>
           <AppMenuItem disabled={index === line.items.length - 1} onSelect={() => move(item.id, 1)}>
-            <ArrowDown />
+            <ArrowDownIcon />
             Move down
           </AppMenuItem>
           {lines.map((other, number) =>
             other.id === line.id ? null : (
               <AppMenuItem key={other.id} onSelect={() => moveToLine(item.id, other.id)}>
-                <ArrowDown className={cn(number < lines.indexOf(line) && 'rotate-180')} />
+                <ArrowDownIcon className={cn(number < lines.indexOf(line) && 'rotate-180')} />
                 Move to line {number + 1}
               </AppMenuItem>
             )
           )}
           <AppMenuSeparator />
           <AppMenuItem onSelect={() => duplicate(item.id)}>
-            <Copy />
+            <CopyIcon />
             Duplicate
           </AppMenuItem>
           <AppMenuItem variant="destructive" onSelect={() => remove(item.id)}>
-            <Trash2 />
+            <TrashIcon />
             Remove
           </AppMenuItem>
         </AppMenuContent>

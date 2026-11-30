@@ -1,5 +1,5 @@
 import { use } from 'react';
-import { ChevronUp, Info } from 'lucide-react';
+import { CaretUpIcon, InfoIcon } from '@phosphor-icons/react';
 import { AppButton, Text } from '@/components/ui-kit';
 import { cn } from '@/lib/utils';
 import type { Proposal, ProposalChange } from '@/types/agentProposal';
@@ -108,7 +108,7 @@ export function OpenSuggestion({
             title="Close this suggestion  Esc"
             onClick={() => onSelect(null)}
           >
-            <ChevronUp />
+            <CaretUpIcon />
           </AppButton>
         )}
       </div>
@@ -139,7 +139,7 @@ export function OpenSuggestion({
             isDocument ? '' : 'px-3.25'
           )}
         >
-          <Info className="mt-0.75 size-3 shrink-0 text-ink-faint" />
+          <InfoIcon className="mt-0.75 size-3 shrink-0 text-ink-faint" />
           <Text variant="secondary" className="text-pretty text-ink-muted">
             {consequence}
           </Text>

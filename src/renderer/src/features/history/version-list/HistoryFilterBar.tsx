@@ -1,5 +1,14 @@
 import { useRef } from 'react';
-import { ChevronUp, Clock, LayoutTemplate, List, Save, Search, Sparkles, X } from 'lucide-react';
+import {
+  CaretUpIcon,
+  ClockIcon,
+  LayoutIcon,
+  ListIcon,
+  FloppyDiskIcon,
+  MagnifyingGlassIcon,
+  SparkleIcon,
+  XIcon,
+} from '@phosphor-icons/react';
 import {
   AppButton,
   AppTooltip,
@@ -21,15 +30,15 @@ const KIND_FILTERS: {
   value: HistoryKindFilter;
   label: string;
   hint: string;
-  Icon: typeof List;
+  Icon: typeof ListIcon;
 }[] = [
-  { value: 'all', label: 'All', hint: 'Everything', Icon: List },
-  { value: 'named', label: 'Named', hint: 'Only the versions you named', Icon: Save },
+  { value: 'all', label: 'All', hint: 'Everything', Icon: ListIcon },
+  { value: 'named', label: 'Named', hint: 'Only the versions you named', Icon: FloppyDiskIcon },
   {
     value: 'events',
     label: 'Events',
     hint: 'Named versions, imports, restores, and where you left off',
-    Icon: Sparkles,
+    Icon: SparkleIcon,
   },
 ];
 
@@ -106,7 +115,7 @@ export function HistoryFilterBar({
             className="h-5.5 min-w-0 gap-1.25 rounded-md border border-line bg-line px-2 text-support text-ink-soft"
           >
             <span className="truncate">{filter.section}</span>
-            <X className="size-2.5" />
+            <XIcon className="size-2.5" />
           </AppButton>
         )}
         <span className="flex-1" />
@@ -120,7 +129,7 @@ export function HistoryFilterBar({
                 aria-label="Only versions that touched one section"
                 className={cn(filter.section !== null && 'bg-line-strong text-foreground')}
               >
-                <LayoutTemplate className="size-3" />
+                <LayoutIcon className="size-3" />
               </AppButton>
             </AppMenuTrigger>
             <AppMenuContent align="end" className="w-48">
@@ -148,19 +157,19 @@ export function HistoryFilterBar({
                 title="Jump to a month"
                 className="@max-[22.5rem]/history:px-1.5"
               >
-                <Clock />
+                <ClockIcon />
                 <span className="@max-[22.5rem]/history:sr-only">Jump</span>
               </AppButton>
             </AppMenuTrigger>
             <AppMenuContent align="end" className="w-46">
               <AppMenuItem onClick={onJumpToNewest}>
-                <ChevronUp />
+                <CaretUpIcon />
                 Newest version
               </AppMenuItem>
               <AppMenuSeparator />
               {months.slice(0, 12).map((month) => (
                 <AppMenuItem key={month.key} onClick={() => onJumpToMonth(month.key)}>
-                  <Clock />
+                  <ClockIcon />
                   {month.label}
                 </AppMenuItem>
               ))}
@@ -177,13 +186,13 @@ export function HistoryFilterBar({
           onClick={toggleSearch}
           className={cn(isSearching && 'bg-line-strong text-foreground')}
         >
-          <Search className="size-3" />
+          <MagnifyingGlassIcon className="size-3" />
         </AppButton>
       </div>
       {isSearching && (
         <div className="sticky top-10.5 z-5 flex h-10 items-center border-b border-line bg-background">
           <span className="relative flex-1">
-            <Search
+            <MagnifyingGlassIcon
               aria-hidden
               className="absolute top-1/2 left-1.75 size-3.25 -translate-y-1/2 text-ink-faint"
             />

@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react';
-import { Check } from 'lucide-react';
+import { CheckIcon } from '@phosphor-icons/react';
 import { RadioGroup } from 'radix-ui';
 import { cn } from '@/lib/utils';
 
@@ -23,7 +23,7 @@ export function AppRadioGroupItem({ className, ...props }: ComponentProps<typeof
       {...props}
     >
       <RadioGroup.Indicator asChild>
-        <Check className="size-[0.5625rem] stroke-3 text-amber-ink" />
+        <CheckIcon className="size-[0.5625rem] text-amber-ink" weight="bold" />
       </RadioGroup.Indicator>
     </RadioGroup.Item>
   );

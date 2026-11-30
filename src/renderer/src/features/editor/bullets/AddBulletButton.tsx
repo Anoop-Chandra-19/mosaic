@@ -1,5 +1,5 @@
 import { useContext, useRef, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { PlusIcon } from '@phosphor-icons/react';
 import { AppButton } from '@/components/ui-kit';
 import { carryTint, travelFrom } from '@/lib/motion/rowMotions';
 import { ListMotionContext, useSwapMotion } from '@/lib/motion/useListMotion';
@@ -73,7 +73,7 @@ export function AddBulletButton({
             HIDDEN_WHILE_READING
           )}
         >
-          <Plus />
+          <PlusIcon />
           Add bullet
         </AppButton>
       )}

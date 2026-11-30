@@ -1,5 +1,12 @@
 import { useState, type ClipboardEvent } from 'react';
-import { AlertTriangle, Check, ExternalLink, Eye, EyeOff, LoaderCircle } from 'lucide-react';
+import {
+  WarningIcon,
+  CheckIcon,
+  ArrowSquareOutIcon,
+  EyeIcon,
+  EyeSlashIcon,
+  CircleNotchIcon,
+} from '@phosphor-icons/react';
 import { AppButton, AppCheckbox, AppInput, Text } from '@/components/ui-kit';
 import { cn } from '@/lib/utils';
 import { checkApiKey, removeApiKey, saveApiKey } from '@/stores/secretsStore';
@@ -267,7 +274,7 @@ function KeyDescription({
         className="inline-flex items-center gap-0.75 text-ink-soft no-underline hover:text-foreground"
       >
         Get {withArticle(label)} key
-        <ExternalLink aria-hidden className="size-2.75" />
+        <ArrowSquareOutIcon aria-hidden className="size-2.75" />
       </a>
     </>
   );
@@ -343,7 +350,7 @@ function KeyField({
           onClick={() => setIsRevealed((revealed) => !revealed)}
           aria-label={isRevealed ? 'Hide key' : 'Show key'}
         >
-          {isRevealed ? <EyeOff /> : <Eye />}
+          {isRevealed ? <EyeSlashIcon /> : <EyeIcon />}
         </AppButton>
       </div>
       <AppButton
@@ -355,7 +362,7 @@ function KeyField({
       >
         {isChecking ? (
           <>
-            <LoaderCircle className="size-3 animate-spin motion-reduce:animate-none" />
+            <CircleNotchIcon className="size-3 animate-spin motion-reduce:animate-none" />
             Checking…
           </>
         ) : (
@@ -399,9 +406,9 @@ function SavedKeySummary({
         )}
       >
         {isChecked ? (
-          <Check className="size-2.75 stroke-[2.4]" />
+          <CheckIcon className="size-2.75" weight="bold" />
         ) : (
-          <AlertTriangle className="size-2.5" />
+          <WarningIcon className="size-2.5" />
         )}
       </span>
       <div className="flex min-w-0 flex-1 flex-col">

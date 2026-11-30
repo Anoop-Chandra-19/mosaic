@@ -1,5 +1,5 @@
 import { memo, useState } from 'react';
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { CaretDownIcon, CaretRightIcon } from '@phosphor-icons/react';
 import { AppButton, Chip, Text, textVariantClasses } from '@/components/ui-kit';
 import { cn } from '@/lib/utils';
 import { useRunStore } from '@/stores/runStore';
@@ -207,9 +207,9 @@ export const TraceRun = memo(function TraceRun({
       >
         <span className="flex min-w-0 items-center gap-2">
           {isOpen ? (
-            <ChevronDown aria-hidden className="size-3 shrink-0" />
+            <CaretDownIcon aria-hidden className="size-3 shrink-0" />
           ) : (
-            <ChevronRight aria-hidden className="size-3 shrink-0" />
+            <CaretRightIcon aria-hidden className="size-3 shrink-0" />
           )}
           <span className="shrink-0 font-strong text-foreground">
             {run.number === undefined ? 'This run' : `Run ${run.number}`}

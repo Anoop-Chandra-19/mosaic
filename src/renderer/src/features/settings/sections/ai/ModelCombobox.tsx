@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { Check, ChevronDown } from 'lucide-react';
+import { CheckIcon, CaretDownIcon } from '@phosphor-icons/react';
 import {
   AppButton,
   AppCommand,
@@ -80,7 +80,7 @@ function ModelRow({
       className="min-h-7 gap-2 py-0 font-mono text-meta"
     >
       <span className="grid w-3 shrink-0 place-items-center text-foreground">
-        {isCurrent && <Check aria-hidden className="size-2.75" strokeWidth={2.2} />}
+        {isCurrent && <CheckIcon aria-hidden className="size-2.75" weight="bold" />}
       </span>
       <span className="min-w-0 truncate">{children}</span>
       {tag && (
@@ -177,7 +177,7 @@ export function ModelCombobox({
                   aria-label="Models"
                   onClick={isOpen ? close : open}
                 >
-                  <ChevronDown aria-hidden />
+                  <CaretDownIcon aria-hidden />
                 </AppButton>
               }
             />

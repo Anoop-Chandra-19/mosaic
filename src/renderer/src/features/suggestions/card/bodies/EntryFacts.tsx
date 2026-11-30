@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Lock } from 'lucide-react';
+import { CheckIcon, LockIcon } from '@phosphor-icons/react';
 import { AppButton, AppInput, Text } from '@/components/ui-kit';
 import { cn } from '@/lib/utils';
 import type { EntryFact, Proposal, ProposalVersion } from '@/types/agentProposal';
@@ -123,7 +123,7 @@ export function FactRows({ proposal, version, entry, onEntryConfirmed, className
           onClick={() => confirm(fact, !isConfirmed)}
           className={cn(!isConfirmed && 'text-ink-faint')}
         >
-          <Check />
+          <CheckIcon />
         </AppButton>
       </div>
     );
@@ -215,7 +215,7 @@ export function NumbersToFillLine({ version }: { version: ProposalVersion }) {
     count === 1 ? 'A bullet still needs a number.' : `${count} bullets still need numbers.`;
   const holder = version.change.kind === 'section' ? 'section' : 'entry';
   return (
-    <TagLine icon={Lock}>
+    <TagLine icon={LockIcon}>
       {waiting} {HELD_BACK_ADVICE[holder]}
     </TagLine>
   );

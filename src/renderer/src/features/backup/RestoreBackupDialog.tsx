@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlertTriangle, ArchiveRestore, FileJson2 } from 'lucide-react';
+import { WarningIcon, ArchiveIcon, FileCodeIcon } from '@phosphor-icons/react';
 import {
   AppButton,
   AppDialog,
@@ -90,7 +90,7 @@ function RestoreForm({ backup, onDone }: { backup: OpenedBackup; onDone: () => v
   return (
     <>
       <DialogFrameHeader
-        icon={ArchiveRestore}
+        icon={ArchiveIcon}
         title="Restore a backup"
         closeLabel="Close"
         onClose={onDone}
@@ -103,7 +103,7 @@ function RestoreForm({ backup, onDone }: { backup: OpenedBackup; onDone: () => v
         </AppDialogDescription>
 
         <div className="flex items-start gap-3 rounded-[0.5625rem] border border-line bg-pane p-3">
-          <FileJson2 className="mt-0.5 size-4 shrink-0 text-ink-muted" />
+          <FileCodeIcon className="mt-0.5 size-4 shrink-0 text-ink-muted" />
           <div className="min-w-0">
             <Text as="p" variant="meta" className="truncate text-foreground">
               {backup.fileName}
@@ -140,7 +140,7 @@ function RestoreForm({ backup, onDone }: { backup: OpenedBackup; onDone: () => v
           </AppRadioGroup>
         )}
 
-        <Note isShown={replacing} icon={AlertTriangle} tone="warn" size="sm">
+        <Note isShown={replacing} icon={WarningIcon} tone="warn" size="sm">
           Replacing can’t be undone. Back up first if you might want what’s here.
         </Note>
       </DialogFrameBody>

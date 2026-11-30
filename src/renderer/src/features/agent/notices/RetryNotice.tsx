@@ -1,4 +1,4 @@
-import { RotateCcw } from 'lucide-react';
+import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react';
 import { Text } from '@/components/ui-kit';
 import { useNow } from '@/lib/hooks/useNow';
 import { foldAway } from '@/lib/motion/presenceMotions';
@@ -76,7 +76,7 @@ export function RetryNotice({ retry, runModel, isAttached, isOverBox }: RetryNot
             variant="tag"
             className="inline-flex h-4.5 shrink-0 items-center gap-1 rounded-[0.25rem] border border-dashed border-warn-line px-1.5 text-warn-text"
           >
-            <RotateCcw className="size-2.5" strokeWidth={2.6} />
+            <ArrowCounterClockwiseIcon className="size-2.5" weight="bold" />
             {words.tag}
           </Text>
           <Text variant="meta" className="min-w-0 flex-1 truncate" title={words.who}>

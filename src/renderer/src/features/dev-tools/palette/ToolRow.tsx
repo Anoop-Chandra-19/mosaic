@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { CaretRightIcon } from '@phosphor-icons/react';
 import { AppSwitch, Chip, Text } from '@/components/ui-kit';
 import { ShortcutKeys } from '@/components/ShortcutKeys';
 import { cn } from '@/lib/utils';
@@ -79,7 +79,7 @@ export function ToolRow({ tool, ranges, args, description, icon, end }: ToolRowP
         </Chip>
       )}
       {tool.switch && <SwitchState name={tool.switch} />}
-      {tool.steps && <ChevronRight className="text-ink-faint" />}
+      {tool.steps && <CaretRightIcon className="text-ink-faint" />}
       {tool.keys && <ShortcutKeys combos={[tool.keys]} />}
     </>
   );

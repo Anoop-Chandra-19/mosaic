@@ -1,4 +1,4 @@
-import { Move } from 'lucide-react';
+import { ArrowsOutCardinalIcon } from '@phosphor-icons/react';
 import { Chip, Text } from '@/components/ui-kit';
 import { findMoves } from '@/lib/resume/changes/findMoves';
 import { findEntry, findSection } from '@/lib/resume/proposalAnchor';
@@ -52,7 +52,7 @@ export function ReorderBody({ version, draft }: SuggestionBodyProps) {
               </Text>
               {isMoved && (
                 <Chip tone="add">
-                  <Move />
+                  <ArrowsOutCardinalIcon />
                   {from} → {index + 1}
                 </Chip>
               )}

@@ -1,4 +1,4 @@
-import { Eye, EyeOff } from 'lucide-react';
+import { EyeIcon, EyeSlashIcon } from '@phosphor-icons/react';
 import { Text } from '@/components/ui-kit';
 import { ADDED_ROW, DIFF_MARKS } from '@/features/document-diff/diffMarks';
 import { formatCount } from '@/lib/formatCount';
@@ -128,7 +128,7 @@ export function BlockBody({ version, draft }: SuggestionBodyProps) {
           )}
         </div>
       </div>
-      <TagLine icon={isBack ? Eye : EyeOff}>{describeWhatGoes(block, isBack)}</TagLine>
+      <TagLine icon={isBack ? EyeIcon : EyeSlashIcon}>{describeWhatGoes(block, isBack)}</TagLine>
     </>
   );
 }

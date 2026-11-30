@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from 'react';
-import { PanelLeft, PanelRight, type LucideIcon } from 'lucide-react';
+import { SidebarIcon, SidebarSimpleIcon, type Icon as PhosphorIcon } from '@phosphor-icons/react';
 import { AppButton, AppTooltip } from '@/components/ui-kit';
 import { useActiveTemplate } from '@/stores/useActiveTemplate';
 import { useVersionDistance, type VersionDistance } from '@/features/history/useVersionDistance';
@@ -22,12 +22,15 @@ function PaneToggle({
   label,
   shortcut,
   icon: Icon,
+  isIconMirrored = false,
   pressed,
   onToggle,
 }: {
   label: string;
   shortcut: ShortcutId;
-  icon: LucideIcon;
+  icon: PhosphorIcon;
+  /** Phosphor draws its sidebars on the left; a pane on the right turns its icon round. */
+  isIconMirrored?: boolean;
   pressed: boolean;
   onToggle: () => void;
 }) {
@@ -47,7 +50,7 @@ function PaneToggle({
         pressed && 'text-amber hover:text-amber'
       )}
     >
-      <Icon className="size-3.5" />
+      <Icon className={cn('size-3.5', isIconMirrored && '-scale-x-100')} />
     </AppButton>
   );
 }
@@ -154,7 +157,7 @@ export function StatusBar() {
           <PaneToggle
             label="Toggle sidebar"
             shortcut="toggleSidebar"
-            icon={PanelLeft}
+            icon={SidebarIcon}
             pressed={!sidebarCollapsed}
             onToggle={toggleSidebar}
           />
@@ -196,7 +199,8 @@ export function StatusBar() {
           <PaneToggle
             label="Toggle assistant"
             shortcut="toggleAssistant"
-            icon={PanelRight}
+            icon={SidebarSimpleIcon}
+            isIconMirrored
             pressed={agentPaneOpen}
             onToggle={toggleAgentPane}
           />

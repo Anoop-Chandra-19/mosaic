@@ -1,4 +1,13 @@
-import { Download, Moon, Redo2, Save, Settings, Sun, Undo2, Upload } from 'lucide-react';
+import {
+  DownloadSimpleIcon,
+  MoonIcon,
+  ArrowUUpRightIcon,
+  FloppyDiskIcon,
+  GearIcon,
+  SunIcon,
+  ArrowUUpLeftIcon,
+  UploadSimpleIcon,
+} from '@phosphor-icons/react';
 import { AppButton, Text } from '@/components/ui-kit';
 import { MosaicMark } from '@/components/MosaicMark';
 import { redoShortcutLabel, shortcutLabel } from '@/lib/keyboardShortcuts';
@@ -58,7 +67,7 @@ export function TopBar() {
                   : 'Name the newest version so you can find it in history'
               }  ${nameVersionKeys}`.trim()}
             >
-              <Save className="size-3" />
+              <FloppyDiskIcon className="size-3" />
               Name version…
             </AppButton>
           )}
@@ -83,7 +92,7 @@ export function TopBar() {
               : `${undoLabel ? `Undo ${undoLabel}` : 'Nothing to undo'}  ${shortcutLabel('Z')}`
           }
         >
-          <Undo2 className="h-4 w-4" />
+          <ArrowUUpLeftIcon className="h-4 w-4" />
         </AppButton>
         <AppButton
           variant="ghost"
@@ -98,7 +107,7 @@ export function TopBar() {
               : `${redoLabel ? `Redo ${redoLabel}` : 'Nothing to redo'}  ${redoShortcutLabel()}`
           }
         >
-          <Redo2 className="h-4 w-4" />
+          <ArrowUUpRightIcon className="h-4 w-4" />
         </AppButton>
         <span aria-hidden className="mx-0.5 h-4.5 w-px bg-line-strong" />
 
@@ -111,7 +120,7 @@ export function TopBar() {
           aria-label="Open settings"
           title={`Settings  ${settingsKeys}`.trim()}
         >
-          <Settings className="h-4 w-4" />
+          <GearIcon className="h-4 w-4" />
         </AppButton>
         <span aria-hidden className="mx-0.5 h-4.5 w-px bg-line-strong" />
 
@@ -124,7 +133,7 @@ export function TopBar() {
           aria-label="Toggle theme"
           title={isDark ? 'Light theme' : 'Dark theme'}
         >
-          {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          {isDark ? <SunIcon className="h-4 w-4" /> : <MoonIcon className="h-4 w-4" />}
         </AppButton>
 
         <AppButton
@@ -133,7 +142,7 @@ export function TopBar() {
           onClick={() => openDialog({ kind: 'import', asNewOnly: !activeTemplate })}
           aria-label="Import resume"
         >
-          <Upload />
+          <UploadSimpleIcon />
           Import
         </AppButton>
 
@@ -147,7 +156,7 @@ export function TopBar() {
           aria-label="Open export dialog"
           {...tourTargetProps('export')}
         >
-          <Download className="h-4 w-4" />
+          <DownloadSimpleIcon className="h-4 w-4" />
           Export
         </AppButton>
       </div>

@@ -1,4 +1,4 @@
-import { Info } from 'lucide-react';
+import { InfoIcon } from '@phosphor-icons/react';
 import { AppButton, Text } from '@/components/ui-kit';
 import { ADDED_ROW } from '@/features/document-diff/diffMarks';
 import { findEntry, findSection } from '@/lib/resume/proposalAnchor';
@@ -124,7 +124,7 @@ export function AddedTextBody({
         {next && <Neighbour text={next.text} marker={marker} />}
       </div>
       {!among.length && isLine && (
-        <TagLine icon={Info}>
+        <TagLine icon={InfoIcon}>
           {container} is empty now, so nothing of it prints. Its heading prints once this line
           lands.
         </TagLine>
@@ -144,7 +144,7 @@ export function AddedTextBody({
 function PlacedLastNote({ proposal, noun }: { proposal: Proposal; noun: string }) {
   return (
     <div className="mb-1 flex flex-wrap items-start gap-x-1.75 gap-y-1 rounded-sm bg-line px-2.25 py-1.75">
-      <Info className="mt-0.75 size-3 shrink-0 text-ink-muted" />
+      <InfoIcon className="mt-0.75 size-3 shrink-0 text-ink-muted" />
       <Text variant="secondary" className="min-w-45 flex-1 text-ink-soft">
         The {noun} it was to follow is gone, so it now goes last. Keep or drop it as usual.
       </Text>

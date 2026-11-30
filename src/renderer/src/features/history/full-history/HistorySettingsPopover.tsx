@@ -1,4 +1,4 @@
-import { ChevronRight, Settings } from 'lucide-react';
+import { CaretRightIcon, GearIcon } from '@phosphor-icons/react';
 import {
   AppButton,
   AppCheckbox,
@@ -50,7 +50,7 @@ export function HistorySettingsPopover({ isOpen, onOpenChange }: HistorySettings
           title={`What history shows and when snapshots happen. App settings: ${settingsKeys}`}
           className="data-[state=open]:bg-line-strong data-[state=open]:text-foreground"
         >
-          <Settings />
+          <GearIcon />
           History settings
         </AppButton>
       </AppPopoverTrigger>
@@ -183,7 +183,7 @@ function HelpSettings({ onStartTour }: { onStartTour: () => void }) {
         }}
         className="mt-1 -ml-1.5"
       >
-        <ChevronRight />
+        <CaretRightIcon />
         How history works
       </AppButton>
       <label className="flex cursor-pointer items-start gap-2.25 py-1.5">

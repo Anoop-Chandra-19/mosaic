@@ -5,7 +5,15 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from 'react';
-import { ArrowRight, FileText, Info, Lock, Sparkles, Upload, X } from 'lucide-react';
+import {
+  ArrowRightIcon,
+  FileTextIcon,
+  InfoIcon,
+  LockIcon,
+  SparkleIcon,
+  UploadSimpleIcon,
+  XIcon,
+} from '@phosphor-icons/react';
 import { AppButton, Text, textVariantClasses } from '@/components/ui-kit';
 import { MosaicMark } from '@/components/MosaicMark';
 
@@ -80,7 +88,7 @@ export function StartPanel({ closable }: StartPanelProps) {
             />
             <div className="flex flex-col gap-1.75" onKeyDown={moveFocusWithArrows}>
               <StartRoute
-                icon={FileText}
+                icon={FileTextIcon}
                 title="Blank resume"
                 description="Experience, Education and Skills, all empty."
                 hint={newTemplateKeys}
@@ -88,26 +96,26 @@ export function StartPanel({ closable }: StartPanelProps) {
                 autoFocus
               />
               <StartRoute
-                icon={Upload}
+                icon={UploadSimpleIcon}
                 title="Import what you have"
                 description="Word, Markdown, plain text, or a Mosaic backup from another computer."
                 onClick={() => openDialog({ kind: 'import', asNewOnly: true })}
               />
               <StartRoute
-                icon={Sparkles}
+                icon={SparkleIcon}
                 title="Start from a sample"
                 description="A finished resume to edit instead of a blank page."
                 onClick={() => setView('samples')}
               />
             </div>
-            <PanelFoot icon={Lock}>
+            <PanelFoot icon={LockIcon}>
               No account, no sync. The AI assistant is off unless you choose to set it up.
             </PanelFoot>
           </>
         ) : (
           <>
             <PanelHead
-              mark={<RouteIcon icon={Sparkles} />}
+              mark={<RouteIcon icon={SparkleIcon} />}
               title="Samples"
               subtitle="Pick one and it opens as a new template, fully editable."
               onClose={closable ? close : undefined}
@@ -132,7 +140,7 @@ export function StartPanel({ closable }: StartPanelProps) {
               </div>
             </div>
             <PanelFoot
-              icon={Info}
+              icon={InfoIcon}
               action={
                 <AppButton variant="outline" size="xs" onClick={() => setView('routes')}>
                   Back
@@ -172,7 +180,7 @@ function PanelHead({
       </div>
       {onClose && (
         <AppButton variant="ghost" size="sm" shape="square" onClick={onClose} aria-label="Close">
-          <X className="size-4" />
+          <XIcon className="size-4" />
         </AppButton>
       )}
     </div>
@@ -180,7 +188,7 @@ function PanelHead({
 }
 
 interface PanelFootProps {
-  icon: typeof Lock;
+  icon: typeof LockIcon;
   /** A button at the right end. */
   action?: ReactNode;
   children: ReactNode;
@@ -199,7 +207,7 @@ function PanelFoot({ icon: Icon, action, children }: PanelFootProps) {
 }
 
 /** A route's icon; it turns amber with its route while that route is the one in focus. */
-function RouteIcon({ icon: Icon }: { icon: typeof Lock }) {
+function RouteIcon({ icon: Icon }: { icon: typeof LockIcon }) {
   return (
     <span
       className={cn(
@@ -213,7 +221,7 @@ function RouteIcon({ icon: Icon }: { icon: typeof Lock }) {
 }
 
 interface StartRouteProps {
-  icon: typeof Lock;
+  icon: typeof LockIcon;
   title: string;
   description: string;
   hint?: string;
@@ -282,7 +290,7 @@ function StartRoute({ icon, title, description, hint, autoFocus, onClick }: Star
           {hint}
         </Text>
       )}
-      <ArrowRight className="size-3.5 shrink-0 text-ink-faint" />
+      <ArrowRightIcon className="size-3.5 shrink-0 text-ink-faint" />
     </AppButton>
   );
 }

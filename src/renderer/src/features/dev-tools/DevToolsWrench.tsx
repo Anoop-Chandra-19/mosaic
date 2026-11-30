@@ -1,4 +1,4 @@
-import { Wrench } from 'lucide-react';
+import { WrenchIcon } from '@phosphor-icons/react';
 import { AppButton } from '@/components/ui-kit';
 import { formatShortcutLabel } from '@/lib/keyboardShortcuts';
 import { useTargetStore } from '@/stores/targetStore';
@@ -25,7 +25,7 @@ export function DevToolsWrench() {
         title={`Developer tools  ${formatShortcutLabel('Mod+Shift+D')}`}
         className="relative mr-0.5 hidden @min-[3.75rem]:inline-flex"
       >
-        <Wrench className="h-4 w-4" />
+        <WrenchIcon className="h-4 w-4" />
         {isSwitchOn && <span className="absolute top-1 right-1 size-1.5 rounded-full bg-warn" />}
       </AppButton>
     </div>

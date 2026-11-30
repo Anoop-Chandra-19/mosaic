@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { CaretDownIcon, CaretRightIcon } from '@phosphor-icons/react';
 import { AppButton, Text } from '@/components/ui-kit';
 import { formatCount } from '@/lib/formatCount';
 import { cn } from '@/lib/utils';
@@ -24,7 +24,7 @@ export function PlaceCard({ place, isFolded, onFoldedChange, view }: PlaceCardPr
   const tally = tallyPlace(proposals);
   // An entry's card names its section too; in the inspector there is no heading above it.
   const detail = [place.detail, place.sectionLabel].filter(Boolean).join(' · ');
-  const FoldIcon = isFolded ? ChevronRight : ChevronDown;
+  const FoldIcon = isFolded ? CaretRightIcon : CaretDownIcon;
   return (
     <section
       aria-label={place.title}

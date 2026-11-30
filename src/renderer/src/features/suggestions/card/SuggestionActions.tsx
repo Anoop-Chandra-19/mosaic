@@ -1,4 +1,12 @@
-import { Check, Pencil, RotateCcw, Trash2, Undo2, X, type LucideIcon } from 'lucide-react';
+import {
+  CheckIcon,
+  PencilSimpleIcon,
+  ArrowCounterClockwiseIcon,
+  TrashIcon,
+  ArrowUUpLeftIcon,
+  XIcon,
+  type Icon as PhosphorIcon,
+} from '@phosphor-icons/react';
 import { AppButton, Text } from '@/components/ui-kit';
 import { useShortcutLabel } from '@/stores/shortcutBindings';
 import { cn } from '@/lib/utils';
@@ -47,8 +55,8 @@ export function SuggestionActions({
         <DecidedToggle
           variant="dropped"
           title={`Dropped. Click to undo  ${dropKeys}`.trim()}
-          decided={{ icon: X, label: 'Dropped' }}
-          undo={{ icon: Undo2, label: 'Undo drop' }}
+          decided={{ icon: XIcon, label: 'Dropped' }}
+          undo={{ icon: ArrowUUpLeftIcon, label: 'Undo drop' }}
           onClick={() => returnProposals([proposal.id])}
         />
       ) : (
@@ -58,7 +66,7 @@ export function SuggestionActions({
           title={`Drop  ${dropKeys}`.trim()}
           onClick={() => rejectProposals([proposal.id])}
         >
-          <X />
+          <XIcon />
           Drop
         </AppButton>
       )}
@@ -71,7 +79,7 @@ export function SuggestionActions({
           onClick={() => onEditingChange(!isEditing)}
           className="aria-pressed:border-line-heavy aria-pressed:bg-line"
         >
-          <Pencil />
+          <PencilSimpleIcon />
           Edit
         </AppButton>
       )}
@@ -79,8 +87,8 @@ export function SuggestionActions({
         <DecidedToggle
           variant="kept"
           title={`Kept. Click to undo  ${keepKeys}`.trim()}
-          decided={{ icon: Check, label: 'Kept' }}
-          undo={{ icon: Undo2, label: 'Undo keep' }}
+          decided={{ icon: CheckIcon, label: 'Kept' }}
+          undo={{ icon: ArrowUUpLeftIcon, label: 'Undo keep' }}
           onClick={() => returnProposals([proposal.id])}
         />
       ) : (
@@ -91,7 +99,7 @@ export function SuggestionActions({
           title={factsLeft ? 'Confirm the facts first' : `${keepLabel}  ${keepKeys}`.trim()}
           onClick={() => keepProposalVersion(proposal.id, version.id)}
         >
-          <Check />
+          <CheckIcon />
           {factsLeft ? `Confirm ${factsLeft} more` : keepLabel}
         </AppButton>
       )}
@@ -133,12 +141,12 @@ function StaleActions({ proposal }: { proposal: Proposal }) {
         disabled={isDiscarded}
         onClick={() => rejectProposals([proposal.id])}
       >
-        <Trash2 />
+        <TrashIcon />
         {isDiscarded ? 'Discarded' : 'Discard'}
       </AppButton>
       {recovery ? (
         <AppButton variant="outline" size="sm" title={recovery.title} onClick={recovery.run}>
-          <RotateCcw />
+          <ArrowCounterClockwiseIcon />
           {recovery.label}
         </AppButton>
       ) : (
@@ -151,7 +159,7 @@ function StaleActions({ proposal }: { proposal: Proposal }) {
 }
 
 interface ToggleFace {
-  icon: LucideIcon;
+  icon: PhosphorIcon;
   label: string;
 }
 

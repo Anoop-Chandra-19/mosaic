@@ -1,15 +1,15 @@
 import { useState, type ReactNode } from 'react';
 import {
-  AlignLeft,
-  Braces,
-  Copy,
-  Database,
-  Download,
-  FileText,
-  TriangleAlert,
-  Type,
-  type LucideIcon,
-} from 'lucide-react';
+  TextAlignLeftIcon,
+  BracketsCurlyIcon,
+  CopyIcon,
+  DatabaseIcon,
+  DownloadSimpleIcon,
+  FileTextIcon,
+  WarningIcon,
+  TextTIcon,
+  type Icon as PhosphorIcon,
+} from '@phosphor-icons/react';
 import {
   DialogFrameFooter,
   DialogFrameHeader,
@@ -49,13 +49,13 @@ import {
 import { normalizeResumeForExport } from '@/lib/resume/normalizeResumeExport';
 import { findCharactersPdfCannotDraw } from './pdf/findCharactersPdfCannotDraw';
 
-const FORMAT_ICONS: Record<ExportFormat, LucideIcon> = {
-  pdf: FileText,
-  docx: FileText,
-  markdown: AlignLeft,
-  plaintext: Type,
-  'json-resume': Braces,
-  'mosaic-json': Database,
+const FORMAT_ICONS: Record<ExportFormat, PhosphorIcon> = {
+  pdf: FileTextIcon,
+  docx: FileTextIcon,
+  markdown: TextAlignLeftIcon,
+  plaintext: TextTIcon,
+  'json-resume': BracketsCurlyIcon,
+  'mosaic-json': DatabaseIcon,
 };
 
 /** Save the open draft, or one version, as a file — or copy it as text. */
@@ -160,7 +160,7 @@ function ExportForm({ version, onDone }: { version: ExportVersion | null; onDone
   return (
     <>
       <DialogFrameHeader
-        icon={Download}
+        icon={DownloadSimpleIcon}
         title={version ? `Export ${version.label}` : 'Export'}
         description={
           version
@@ -282,12 +282,12 @@ function ExportForm({ version, onDone }: { version: ExportVersion | null; onDone
             disabled={busy !== null}
             onClick={() => void copy()}
           >
-            <Copy />
+            <CopyIcon />
             Copy to clipboard
           </AppButton>
         )}
         <AppButton size="sm" disabled={busy !== null} onClick={() => void save()}>
-          <Download />
+          <DownloadSimpleIcon />
           {busy === 'save' ? 'Saving…' : `Save ${format.extension.toUpperCase()}`}
         </AppButton>
       </DialogFrameFooter>
@@ -304,7 +304,7 @@ function PdfFontNote({ characters }: { characters: string[] }) {
   return (
     <Note
       isShown={characters.length > 0}
-      icon={TriangleAlert}
+      icon={WarningIcon}
       tone="warn"
       size="sm"
       role="status"

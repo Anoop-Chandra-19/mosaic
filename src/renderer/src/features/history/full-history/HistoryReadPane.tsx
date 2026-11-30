@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Copy, Download, History } from 'lucide-react';
+import { CopyIcon, DownloadSimpleIcon, ClockCounterClockwiseIcon } from '@phosphor-icons/react';
 import { AppButton, AppTooltip, Text } from '@/components/ui-kit';
 import { ChangeList } from '@/features/document-diff/ChangeList';
 import { CurrentChange, useChangeCursor } from '@/features/document-diff/changeCursor';
@@ -506,7 +506,7 @@ export function HistoryReadPane({
           title={isReadOnly ? EXAMPLE_HINT : describeRestore(isHead, isIdentical)}
           onClick={() => onRestore(version)}
         >
-          <History />
+          <ClockCounterClockwiseIcon />
           Restore
         </AppButton>
         <AppButton
@@ -516,7 +516,7 @@ export function HistoryReadPane({
           title={isReadOnly ? EXAMPLE_HINT : undefined}
           onClick={() => onDuplicate(version)}
         >
-          <Copy />
+          <CopyIcon />
           Duplicate
         </AppButton>
         <AppButton
@@ -527,7 +527,7 @@ export function HistoryReadPane({
           disabled={!loaded || isReadOnly}
           onClick={() => loaded && onExport(loaded, label)}
         >
-          <Download />
+          <DownloadSimpleIcon />
         </AppButton>
       </footer>
     </aside>

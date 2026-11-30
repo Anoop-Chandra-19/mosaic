@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { CaretDownIcon, CaretRightIcon } from '@phosphor-icons/react';
 import { AppButton, Text } from '@/components/ui-kit';
 import { formatShortDate } from '@shared/time/formatTime';
 import { cn } from '@/lib/utils';
@@ -28,7 +28,7 @@ interface FoldRowProps {
 export function FoldRow({ numbers, isOpen, onToggle, children }: FoldRowProps) {
   const newest = numbers[0];
   const oldest = numbers.at(-1)!;
-  const Chevron = isOpen ? ChevronDown : ChevronRight;
+  const Chevron = isOpen ? CaretDownIcon : CaretRightIcon;
   return (
     // Lets a reveal find the fold that holds a version.
     <li data-version-ids={numbers.map((version) => version.id).join(' ')}>

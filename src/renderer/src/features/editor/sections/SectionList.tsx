@@ -1,5 +1,5 @@
 import { useDeferredValue, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { PlusIcon } from '@phosphor-icons/react';
 import { AppButton } from '@/components/ui-kit';
 import type { ResumeSection } from '@shared/types/resume';
 import { useOutlineStore } from '@/stores/outlineStore';
@@ -78,7 +78,7 @@ export function SectionList({
                   isAddSectionMenuOpen && 'rotate-45'
                 )}
               >
-                <Plus className="size-3" />
+                <PlusIcon className="size-3" />
               </span>
               Add section
             </AppButton>

@@ -1,4 +1,4 @@
-import { Check, Undo2 } from 'lucide-react';
+import { CheckIcon, ArrowUUpLeftIcon } from '@phosphor-icons/react';
 import { AppButton, Text } from '@/components/ui-kit';
 import type { Proposal } from '@/types/agentProposal';
 import { KeyHint } from '../../KeyHint';
@@ -57,7 +57,7 @@ export function ApplyResult({ result, onUndo, onReviewAgain, onDone }: ApplyResu
     <>
       <div className="border-b border-line px-3.5 pt-3.5 pb-3">
         <Text as="h3" variant="title" className="mb-0.75 flex items-center gap-2">
-          <Check className="size-3.75 text-add" />
+          <CheckIcon className="size-3.75 text-add" />
           Applied {landed} of {total} {total === 1 ? 'suggestion' : 'suggestions'}
         </Text>
         <Text
@@ -115,7 +115,7 @@ export function ApplyResult({ result, onUndo, onReviewAgain, onDone }: ApplyResu
       </div>
       <div className="flex shrink-0 items-center gap-1.5 border-t border-line px-2.5 py-2.25">
         <AppButton variant="outline" size="sm" onClick={onUndo}>
-          <Undo2 />
+          <ArrowUUpLeftIcon />
           Undo apply
         </AppButton>
         <span className="flex-1" />

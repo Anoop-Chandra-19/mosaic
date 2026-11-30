@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Eye } from 'lucide-react';
+import { CheckIcon, CaretDownIcon, EyeIcon } from '@phosphor-icons/react';
 import {
   AppButton,
   AppTooltip,
@@ -93,7 +93,7 @@ export function ReadPaneControls({
         <AppMenuTrigger asChild>
           <AppButton variant="ghost" size="2xs">
             View as: {view === 'page' ? 'Page' : 'Changes only'}
-            <ChevronDown className="size-2.75" />
+            <CaretDownIcon className="size-2.75" />
           </AppButton>
         </AppMenuTrigger>
         <AppMenuContent align="end" className="w-65">
@@ -106,7 +106,10 @@ export function ReadPaneControls({
               className="relative flex-col items-start gap-px py-1.75 pl-7"
             >
               {view === value && (
-                <Check aria-hidden className="absolute top-2.25 left-2.25 size-3 text-ink-soft" />
+                <CheckIcon
+                  aria-hidden
+                  className="absolute top-2.25 left-2.25 size-3 text-ink-soft"
+                />
               )}
               <Text variant="secondary" className="text-foreground">
                 {label}
@@ -139,7 +142,7 @@ export function ReadPaneControls({
           onClick={() => onMarkedChange(!isMarked)}
           className={cn(isMarked && 'bg-line-strong text-foreground')}
         >
-          <Eye />
+          <EyeIcon />
         </AppButton>
       )}
     </div>

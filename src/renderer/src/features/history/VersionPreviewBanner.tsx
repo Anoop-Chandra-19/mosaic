@@ -1,5 +1,10 @@
 import { Fragment, type RefObject } from 'react';
-import { ChevronDown, ChevronUp, Eye, History } from 'lucide-react';
+import {
+  CaretDownIcon,
+  CaretUpIcon,
+  EyeIcon,
+  ClockCounterClockwiseIcon,
+} from '@phosphor-icons/react';
 import { AppButton, Text } from '@/components/ui-kit';
 import { revealChangeMark } from '@/features/document-diff/revealChangeMark';
 import { formatTimeOfDay } from '@shared/time/formatTime';
@@ -124,7 +129,7 @@ function PlaceStepper({ comparison, pageRef, cursor, onCursorChange }: PlaceStep
             title="Previous place"
             onClick={() => step(-1)}
           >
-            <ChevronUp className="size-3" />
+            <CaretUpIcon className="size-3" />
           </AppButton>
           <AppButton
             variant="ghost"
@@ -134,7 +139,7 @@ function PlaceStepper({ comparison, pageRef, cursor, onCursorChange }: PlaceStep
             title="Next place"
             onClick={() => step(1)}
           >
-            <ChevronDown className="size-3" />
+            <CaretDownIcon className="size-3" />
           </AppButton>
         </>
       )}
@@ -194,7 +199,7 @@ export function VersionPreviewBanner({
 
   return (
     <div className="flex flex-wrap items-center gap-x-2.25 gap-y-1.5 border-b border-amber-line bg-amber-soft px-3.5 py-2">
-      <Eye className="size-3.5 shrink-0 text-amber" />
+      <EyeIcon className="size-3.5 shrink-0 text-amber" />
       <Text
         as="p"
         variant="secondary"
@@ -229,7 +234,7 @@ export function VersionPreviewBanner({
         Back to draft
       </AppButton>
       <AppButton variant="accent" size="xs" onClick={() => void restore()}>
-        <History />
+        <ClockCounterClockwiseIcon />
         Restore this version
       </AppButton>
     </div>

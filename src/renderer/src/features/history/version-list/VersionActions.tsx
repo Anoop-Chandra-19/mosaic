@@ -1,5 +1,13 @@
 import { useRef } from 'react';
-import { Bookmark, Copy, Eye, History, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
+import {
+  BookmarkSimpleIcon,
+  CopyIcon,
+  EyeIcon,
+  ClockCounterClockwiseIcon,
+  DotsThreeIcon,
+  PencilSimpleIcon,
+  TrashIcon,
+} from '@phosphor-icons/react';
 import {
   AppButton,
   AppMenu,
@@ -85,7 +93,7 @@ export function VersionActions({
             onClick={onPreview}
             className={cn('rounded-[0.3125rem]', isPressed && 'bg-line-strong text-foreground')}
           >
-            <Eye className="size-2.75" />
+            <EyeIcon className="size-2.75" />
           </AppButton>
         )}
         {!isHead && (
@@ -98,7 +106,7 @@ export function VersionActions({
             onClick={onRestore}
             className="rounded-[0.3125rem]"
           >
-            <History className="size-2.75" />
+            <ClockCounterClockwiseIcon className="size-2.75" />
           </AppButton>
         )}
         {isNamed ? (
@@ -111,7 +119,7 @@ export function VersionActions({
             onClick={onDuplicate}
             className="rounded-[0.3125rem]"
           >
-            <Copy className="size-2.75" />
+            <CopyIcon className="size-2.75" />
           </AppButton>
         ) : (
           <AppButton
@@ -123,7 +131,7 @@ export function VersionActions({
             onClick={onStartNaming}
             className="rounded-[0.3125rem]"
           >
-            <Bookmark className="size-2.75" />
+            <BookmarkSimpleIcon className="size-2.75" />
           </AppButton>
         )}
       </span>
@@ -136,7 +144,7 @@ export function VersionActions({
             aria-label={`Actions for ${label}`}
             className="rounded-[0.3125rem]"
           >
-            <MoreHorizontal className="size-3" />
+            <DotsThreeIcon className="size-3" />
           </AppButton>
         </AppMenuTrigger>
         <AppMenuContent
@@ -152,18 +160,18 @@ export function VersionActions({
         >
           {canRead && (
             <AppMenuItem disabled={!canPreview} onClick={onPreview}>
-              <Eye />
+              <EyeIcon />
               {isPressed ? 'Stop reading it' : 'Read this version'}
             </AppMenuItem>
           )}
           {!isHead && (
             <AppMenuItem onClick={onRestore}>
-              <History />
+              <ClockCounterClockwiseIcon />
               Restore
             </AppMenuItem>
           )}
           <AppMenuItem onClick={onDuplicate}>
-            <Copy />
+            <CopyIcon />
             Duplicate
           </AppMenuItem>
           <AppMenuItem
@@ -171,13 +179,13 @@ export function VersionActions({
               opensInRow.current = onStartNaming;
             }}
           >
-            {isNamed ? <Pencil /> : <Bookmark />}
+            {isNamed ? <PencilSimpleIcon /> : <BookmarkSimpleIcon />}
             {isNamed ? 'Rename' : 'Name it'}
           </AppMenuItem>
           <AppMenuSeparator />
           {isHead ? (
             <AppMenuItem disabled className="items-start">
-              <Trash2 className="mt-0.5" />
+              <TrashIcon className="mt-0.5" />
               <span>
                 Delete
                 <Text variant="secondary" className="mt-0.5 block text-inherit">
@@ -193,7 +201,7 @@ export function VersionActions({
                 else onDelete();
               }}
             >
-              <Trash2 />
+              <TrashIcon />
               {isNamed ? 'Delete…' : 'Delete'}
             </AppMenuItem>
           )}

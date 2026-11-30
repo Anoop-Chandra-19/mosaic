@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { CaretDownIcon, CaretRightIcon } from '@phosphor-icons/react';
 import { AppButton, Text } from '@/components/ui-kit';
 import { cn } from '@/lib/utils';
 import type { Proposal, ProposalVersion } from '@/types/agentProposal';
@@ -28,7 +28,7 @@ export function VersionList({ proposal, shown, onShow }: VersionListProps) {
   const { versions } = proposal;
   if (versions.length < 2 || proposal.isStale) return null;
   const keptId = proposal.status === 'accepted' ? proposal.keptVersionId : null;
-  const Chevron = isOpen ? ChevronDown : ChevronRight;
+  const Chevron = isOpen ? CaretDownIcon : CaretRightIcon;
   return (
     <div className="mb-1">
       <AppButton
