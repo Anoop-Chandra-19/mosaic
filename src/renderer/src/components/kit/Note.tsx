@@ -1,5 +1,5 @@
 import type { ReactNode, Ref } from 'react';
-import type { LucideIcon } from 'lucide-react';
+import type { Icon as PhosphorIcon } from '@phosphor-icons/react';
 import { cn } from '@/lib/utils';
 import { fade } from '@/lib/motion/presenceMotions';
 import { usePresenceMotion } from '@/lib/motion/usePresenceMotion';
@@ -25,7 +25,7 @@ const SIZE_CLASSES = {
 } as const;
 
 interface NoteProps {
-  icon: LucideIcon;
+  icon: PhosphorIcon;
   tone?: keyof typeof TONE_CLASSES;
   size?: keyof typeof SIZE_CLASSES;
   /** Read out as it appears, for a failure the person is waiting on. */

@@ -1,4 +1,4 @@
-import { Info } from 'lucide-react';
+import { InfoIcon } from '@phosphor-icons/react';
 import { ConfirmDeleteDialog } from '@/components/ConfirmDeleteDialog';
 import { Note } from '@/components/ui-kit';
 import type { TemplateSummary } from '@shared/types/db';
@@ -42,7 +42,7 @@ export function DeleteTemplateDialog({
       confirmLabel="Delete template"
       onConfirm={onDelete}
     >
-      <Note icon={Info} size="sm">
+      <Note icon={InfoIcon} size="sm">
         {active && 'This is the template you have open, so your draft goes with it. '}
         {last
           ? 'It is your last one, so Mosaic will be left with nothing open. Export it first if you might want it back.'

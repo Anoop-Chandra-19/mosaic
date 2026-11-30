@@ -1,19 +1,19 @@
 import { useState, type ComponentProps } from 'react';
 import {
-  ChevronDown,
-  ChevronRight,
-  Clock,
-  Copy,
-  Download,
-  ExternalLink,
-  Eye,
-  Info,
-  LayoutTemplate,
-  MoreHorizontal,
-  Pencil,
-  Save,
-  Trash2,
-} from 'lucide-react';
+  CaretDownIcon,
+  CaretRightIcon,
+  ClockIcon,
+  CopyIcon,
+  DownloadSimpleIcon,
+  ArrowSquareOutIcon,
+  EyeIcon,
+  InfoIcon,
+  FilesIcon,
+  DotsThreeIcon,
+  PencilSimpleIcon,
+  FloppyDiskIcon,
+  TrashIcon,
+} from '@phosphor-icons/react';
 import {
   AppButton,
   AppMenu,
@@ -159,7 +159,7 @@ export function TemplateCard({ template, active, expanded, onToggle }: TemplateC
     void attempt(deleting, 'Could not delete the template');
   };
 
-  const Chevron = expanded ? ChevronDown : ChevronRight;
+  const Chevron = expanded ? CaretDownIcon : CaretRightIcon;
 
   return (
     <div
@@ -225,7 +225,7 @@ export function TemplateCard({ template, active, expanded, onToggle }: TemplateC
               aria-label="Name version"
               onClick={() => openDialog({ kind: 'nameVersion' })}
             >
-              <Save className="size-3" />
+              <FloppyDiskIcon className="size-3" />
               {/* In a narrow sidebar the template's name needs the room more. */}
               <span className="hidden @[20rem]:inline">Name version</span>
             </AppButton>
@@ -242,38 +242,38 @@ export function TemplateCard({ template, active, expanded, onToggle }: TemplateC
                 shape="square"
                 aria-label={`Options for ${template.name}`}
               >
-                <MoreHorizontal className="size-3.5" />
+                <DotsThreeIcon className="size-3.5" />
               </AppButton>
             </AppMenuTrigger>
             <AppMenuContent align="end" className="w-48">
               <AppMenuItem disabled={active} onClick={() => void open()}>
-                <LayoutTemplate />
+                <FilesIcon />
                 {active ? 'Already open' : 'Open template'}
               </AppMenuItem>
               <AppMenuItem onClick={() => setRenaming(true)}>
-                <Pencil />
+                <PencilSimpleIcon />
                 Rename…
               </AppMenuItem>
               <AppMenuItem onClick={() => void duplicate()}>
-                <Copy />
+                <CopyIcon />
                 Duplicate
               </AppMenuItem>
               <AppMenuSeparator />
               <AppMenuItem onClick={() => void exportTemplate()}>
-                <Download />
+                <DownloadSimpleIcon />
                 Export…
               </AppMenuItem>
               <AppMenuItem onClick={onToggle}>
-                <Clock />
+                <ClockIcon />
                 {expanded ? 'Hide history' : 'Show history'}
               </AppMenuItem>
               <AppMenuItem onClick={() => openFullHistory()}>
-                <ExternalLink />
+                <ArrowSquareOutIcon />
                 Open full history…
               </AppMenuItem>
               <AppMenuSeparator />
               <AppMenuItem variant="destructive" onClick={() => setPendingDelete(true)}>
-                <Trash2 />
+                <TrashIcon />
                 Delete template…
               </AppMenuItem>
             </AppMenuContent>
@@ -289,7 +289,7 @@ export function TemplateCard({ template, active, expanded, onToggle }: TemplateC
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-0.5">
               <Text variant="eyebrow" className="inline-flex items-center gap-1.5">
-                <Clock className="size-3" />
+                <ClockIcon className="size-3" />
                 History
               </Text>
               {active && (
@@ -304,7 +304,7 @@ export function TemplateCard({ template, active, expanded, onToggle }: TemplateC
                       : `Your draft matches ${versionLabel(template.head)}.`
                   }
                 >
-                  <Info className="size-3" />
+                  <InfoIcon className="size-3" />
                 </AppButton>
               )}
             </span>
@@ -332,7 +332,7 @@ export function TemplateCard({ template, active, expanded, onToggle }: TemplateC
           </ReadBoundary>
 
           {previewId && preview && (
-            <Note icon={Eye} tone="amber" size="sm" className="mt-2">
+            <Note icon={EyeIcon} tone="amber" size="sm" className="mt-2">
               <span className="flex items-start gap-2">
                 <span className="flex-1">
                   Previewing {preview.label}. Your draft is untouched. Restore from the banner if
@@ -356,7 +356,7 @@ export function TemplateCard({ template, active, expanded, onToggle }: TemplateC
             }
             onClick={() => void exportVersion()}
           >
-            <Download className="size-3" />
+            <DownloadSimpleIcon className="size-3" />
             Export this version
           </AppButton>
         </div>

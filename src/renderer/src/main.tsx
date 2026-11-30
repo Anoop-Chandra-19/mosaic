@@ -1,5 +1,6 @@
 import { StrictMode, startTransition } from 'react';
 import { createRoot } from 'react-dom/client';
+import { IconContext, type IconProps } from '@phosphor-icons/react';
 import './index.css';
 import App from './App.tsx';
 import { BootFailure } from '@/features/shell/BootFailure';
@@ -10,6 +11,20 @@ import { flushDraft } from '@/stores/resumeStore';
 import { useTemplateStore } from '@/stores/templateStore';
 
 const root = createRoot(document.getElementById('root')!);
+
+/*
+ * Every icon's defaults. A provider replaces Phosphor's own defaults rather than adding to
+ * them, so its colour, size and mirroring are repeated here. Bold, since regular reads thin
+ * beside the interface type at 12 to 16px. Icons are decoration, hidden from screen readers;
+ * one that names something sets `aria-hidden={false}`.
+ */
+const ICON_DEFAULTS: IconProps = {
+  color: 'currentColor',
+  size: '1em',
+  weight: 'bold',
+  mirrored: false,
+  'aria-hidden': true,
+};
 
 // Nothing renders until the stores hold what is on disk, so the first paint is the real one.
 getDb()
@@ -26,7 +41,9 @@ getDb()
     startTransition(() =>
       root.render(
         <StrictMode>
-          <App />
+          <IconContext.Provider value={ICON_DEFAULTS}>
+            <App />
+          </IconContext.Provider>
         </StrictMode>
       )
     );

@@ -1,5 +1,11 @@
 import { useState } from 'react';
-import { ArrowRight, Check, Info, LayoutTemplate, Save } from 'lucide-react';
+import {
+  ArrowRightIcon,
+  CheckIcon,
+  InfoIcon,
+  FilesIcon,
+  FloppyDiskIcon,
+} from '@phosphor-icons/react';
 import {
   AppButton,
   AppDialog,
@@ -156,14 +162,14 @@ function NameVersionForm({ onDone }: { onDone: () => void }) {
       className="contents"
     >
       <DialogFrameHeader
-        icon={Save}
+        icon={FloppyDiskIcon}
         title="Name this version"
         closeLabel="Close"
         onClose={onDone}
       />
       <DialogFrameBody>
         <AppDialogDescription className="flex flex-wrap items-center gap-1.75 font-mono text-meta text-ink-muted">
-          <LayoutTemplate aria-hidden className="size-3.25" />
+          <FilesIcon aria-hidden className="size-3.25" />
           <span className="text-ink-soft">{template?.name}</span>
           {targets &&
             (isClean ? (
@@ -171,7 +177,7 @@ function NameVersionForm({ onDone }: { onDone: () => void }) {
             ) : (
               <>
                 <span>{targets.head}</span>
-                <ArrowRight aria-hidden className="size-3" />
+                <ArrowRightIcon aria-hidden className="size-3" />
                 <span className="text-amber">{TARGETS[action](targets)}</span>
               </>
             ))}
@@ -243,7 +249,7 @@ function NameVersionForm({ onDone }: { onDone: () => void }) {
           </ReadBoundary>
         )}
         {targets && (
-          <Note icon={Info} size="sm">
+          <Note icon={InfoIcon} size="sm">
             {NOTES[note](targets)}
           </Note>
         )}
@@ -253,7 +259,7 @@ function NameVersionForm({ onDone }: { onDone: () => void }) {
           Cancel
         </AppButton>
         <AppButton type="submit" variant="accent" size="sm" disabled={!trimmed || saving}>
-          <Check />
+          <CheckIcon />
           {targets ? `${isClean ? 'Name' : 'Save'} ${TARGETS[action](targets)}` : 'Name version'}
         </AppButton>
       </DialogFrameFooter>

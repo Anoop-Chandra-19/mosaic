@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { CaretDownIcon, CaretRightIcon } from '@phosphor-icons/react';
 import { AppButton, Chip, Text, textVariantClasses } from '@/components/ui-kit';
 import { shortModelName } from '@/lib/shortModelName';
 import { cn } from '@/lib/utils';
@@ -147,9 +147,9 @@ export function TraceStep({ runId, row, model, readOutcome, isOpen, onToggle }: 
           <span className="ml-auto" />
           <StepTime row={row} />
           {isOpen ? (
-            <ChevronDown aria-hidden className="size-2.75 shrink-0 text-ink-faint" />
+            <CaretDownIcon aria-hidden className="size-2.75 shrink-0 text-ink-faint" />
           ) : (
-            <ChevronRight aria-hidden className="size-2.75 shrink-0 text-ink-faint" />
+            <CaretRightIcon aria-hidden className="size-2.75 shrink-0 text-ink-faint" />
           )}
         </span>
         <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1 pr-1 pl-5.25 empty:hidden">

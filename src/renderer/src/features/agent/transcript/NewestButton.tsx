@@ -1,5 +1,5 @@
 import { useEffect, useState, type RefObject } from 'react';
-import { ArrowDown } from 'lucide-react';
+import { ArrowDownIcon } from '@phosphor-icons/react';
 import { AppButton } from '@/components/ui-kit';
 import { fade } from '@/lib/motion/presenceMotions';
 import { usePresenceMotion } from '@/lib/motion/usePresenceMotion';
@@ -99,7 +99,7 @@ export function NewestButton({ scrollRef, contentRef }: NewestButtonProps) {
         onClick={goToNewest}
         className="pointer-events-auto rounded-full"
       >
-        <ArrowDown />
+        <ArrowDownIcon />
         {words}
       </AppButton>
     </div>

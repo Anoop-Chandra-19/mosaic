@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Lock, TriangleAlert } from 'lucide-react';
+import { LockIcon, WarningIcon } from '@phosphor-icons/react';
 import { AppButton, Text } from '@/components/ui-kit';
 import { cn } from '@/lib/utils';
 import type { Proposal, ProposalChange } from '@/types/agentProposal';
@@ -28,7 +28,7 @@ export function SuggestionRow({ proposal, number, place, onClick, children }: Su
   const { change, flags: versionFlags } = readActiveVersion(proposal);
   const flags = state === 'stale' || state === 'dropped' ? [] : versionFlags;
   const isBlocked = needsNumber(proposal);
-  const FlagIcon = isBlocked ? Lock : TriangleAlert;
+  const FlagIcon = isBlocked ? LockIcon : WarningIcon;
   return (
     <AppButton
       variant="ghost"

@@ -1,4 +1,4 @@
-import { ChevronRight } from 'lucide-react';
+import { CaretRightIcon } from '@phosphor-icons/react';
 import { AppButton, Text, textVariantClasses } from '@/components/ui-kit';
 import { showInTrace } from '@/stores/agentPaneStore';
 import type { RunRetry } from '@/stores/runStore';
@@ -73,7 +73,7 @@ function RunTotal({ runId, total }: { runId: number; total: string }) {
         )}
       >
         Trace
-        <ChevronRight aria-hidden className="size-2.5" />
+        <CaretRightIcon aria-hidden className="size-2.5" />
       </AppButton>
     </div>
   );

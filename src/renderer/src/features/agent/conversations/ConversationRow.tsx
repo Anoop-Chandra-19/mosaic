@@ -1,5 +1,5 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
-import { ChevronRight, Ellipsis, Square, Trash2 } from 'lucide-react';
+import { CaretRightIcon, DotsThreeIcon, SquareIcon, TrashIcon } from '@phosphor-icons/react';
 import {
   AppButton,
   AppMenu,
@@ -171,7 +171,7 @@ export function ConversationRow({
               isMenuOpen ? 'visible' : SHOWN_WITH_ROW
             )}
           >
-            <Ellipsis className="size-3.5" />
+            <DotsThreeIcon className="size-3.5" />
           </AppButton>
         </AppMenuTrigger>
         <AppMenuContent
@@ -184,18 +184,18 @@ export function ConversationRow({
           }}
         >
           <AppMenuItem onSelect={onOpen}>
-            <ChevronRight />
+            <CaretRightIcon />
             Open
           </AppMenuItem>
           {isRunning && (
             <AppMenuItem onSelect={onStop}>
-              <Square />
+              <SquareIcon />
               Stop the run
             </AppMenuItem>
           )}
           <AppMenuSeparator />
           <AppMenuItem variant="destructive" onSelect={onAskDelete}>
-            <Trash2 />
+            <TrashIcon />
             Delete…
           </AppMenuItem>
         </AppMenuContent>

@@ -1,5 +1,11 @@
 import { useEffect, type ReactNode } from 'react';
-import { Check, ChevronDown, ChevronRight, SquareTerminal, X } from 'lucide-react';
+import {
+  CheckIcon,
+  CaretDownIcon,
+  CaretRightIcon,
+  TerminalWindowIcon,
+  XIcon,
+} from '@phosphor-icons/react';
 import {
   AppButton,
   AppCollapsible,
@@ -85,9 +91,9 @@ export function StepMark({ state }: { state: RowState }) {
         MARK_TONES[state]
       )}
     >
-      {state === 'done' && <Check className="size-2" strokeWidth={3.4} />}
-      {state === 'fail' && <X className="size-2" strokeWidth={3.4} />}
-      {state === 'run' && <ChevronRight className="size-2.25" strokeWidth={3} />}
+      {state === 'done' && <CheckIcon className="size-2" weight="bold" />}
+      {state === 'fail' && <XIcon className="size-2" weight="bold" />}
+      {state === 'run' && <CaretRightIcon className="size-2.25" weight="bold" />}
     </span>
   );
 }
@@ -150,7 +156,7 @@ function StepFrame({ runId, row, className, time }: StepFrameProps) {
       <StepMark state={row.state} />
       <span>{row.words}</span>
       {time}
-      <ChevronRight
+      <CaretRightIcon
         aria-hidden
         className="invisible col-start-4 row-start-1 mt-0.5 size-3 text-ink-muted group-hover:visible group-focus-visible:visible"
       />
@@ -280,7 +286,7 @@ function BoxedLine({ runId, line, runState, isLast }: LineProps) {
             isGoing ? 'text-ink-soft' : 'text-ink-muted'
           )}
         >
-          <SquareTerminal
+          <TerminalWindowIcon
             aria-hidden
             className={cn(
               'mt-0.5 size-3 shrink-0',
@@ -292,9 +298,9 @@ function BoxedLine({ runId, line, runState, isLast }: LineProps) {
             <LineTime line={line} isGoing={isGoing} />
           </span>
           {isOpen ? (
-            <ChevronDown aria-hidden className="mt-0.5 size-3 shrink-0" />
+            <CaretDownIcon aria-hidden className="mt-0.5 size-3 shrink-0" />
           ) : (
-            <ChevronRight aria-hidden className="mt-0.5 size-3 shrink-0" />
+            <CaretRightIcon aria-hidden className="mt-0.5 size-3 shrink-0" />
           )}
         </AppButton>
       </AppCollapsibleTrigger>

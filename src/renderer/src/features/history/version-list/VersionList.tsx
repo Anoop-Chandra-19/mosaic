@@ -1,5 +1,5 @@
 import { Fragment, useLayoutEffect, useRef, useState } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { CaretRightIcon } from '@phosphor-icons/react';
 import { AppButton, Text } from '@/components/ui-kit';
 import { startHistoryTour } from '@/features/onboarding/history/startHistoryTour';
 import { formatMonth, formatTimeInDay } from '@shared/time/formatTime';
@@ -110,7 +110,7 @@ function JustStartedNote() {
         Your draft is saved as you type either way.
       </Text>
       <AppButton variant="ghost" size="xs" onClick={startHistoryTour} className="-ml-1.5">
-        <ChevronRight />
+        <CaretRightIcon />
         How history works
       </AppButton>
     </div>

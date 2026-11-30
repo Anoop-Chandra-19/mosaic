@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react';
-import { X } from 'lucide-react';
+import { XIcon } from '@phosphor-icons/react';
 import { Dialog } from 'radix-ui';
 import { AppButton } from './AppButton';
 import { cn } from '@/lib/utils';
@@ -63,7 +63,7 @@ export function AppDialogContent({
               aria-label="Close"
               className="absolute top-3 right-3"
             >
-              <X className="size-4" />
+              <XIcon className="size-4" />
             </AppButton>
           </Dialog.Close>
         )}

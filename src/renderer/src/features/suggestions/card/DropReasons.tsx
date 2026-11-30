@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, X } from 'lucide-react';
+import { PlusIcon, XIcon } from '@phosphor-icons/react';
 import { AppButton, AppTextarea, Text } from '@/components/ui-kit';
 import { cn } from '@/lib/utils';
 import type { DropReason, Proposal } from '@/types/agentProposal';
@@ -62,7 +62,7 @@ export function DropReasons({ proposals, look, onDismiss, className }: DropReaso
       title="Dismiss"
       onClick={onDismiss}
     >
-      <X />
+      <XIcon />
     </AppButton>
   );
   return (
@@ -109,7 +109,7 @@ export function DropReasons({ proposals, look, onDismiss, className }: DropReaso
             className="-ml-2 self-start"
             onClick={() => setIsNoteOpen(true)}
           >
-            <Plus />
+            <PlusIcon />
             Add a note
           </AppButton>
         ))}

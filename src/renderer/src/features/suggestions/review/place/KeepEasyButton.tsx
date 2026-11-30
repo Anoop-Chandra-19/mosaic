@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react';
+import { CheckIcon } from '@phosphor-icons/react';
 import { AppButton } from '@/components/ui-kit';
 import type { Proposal } from '@/types/agentProposal';
 import { acceptProposals } from '../../proposals/proposalActions';
@@ -23,7 +23,7 @@ export function KeepEasyButton({ proposals }: { proposals: readonly Proposal[] }
       onClick={() => acceptProposals(easy.map((proposal) => proposal.id))}
       className="shrink-0 whitespace-nowrap"
     >
-      <Check />
+      <CheckIcon />
       {label}
     </AppButton>
   );

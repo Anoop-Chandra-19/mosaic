@@ -8,7 +8,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
-import { Info, Merge, Split } from 'lucide-react';
+import { InfoIcon, ArrowsMergeIcon, ArrowsSplitIcon } from '@phosphor-icons/react';
 import { AppButton, AppToggleGroup, AppToggleGroupItem, Chip, Text } from '@/components/ui-kit';
 import { matchesAction, useShortcutCombo } from '@/stores/shortcutBindings';
 import { formatShortcutKeys } from '@/lib/keyboardShortcuts';
@@ -337,7 +337,7 @@ export function BulletEditor({
     >
       {mode === 'merge' && (
         <div className="flex items-center gap-1.5 px-2.5 pt-1.75 text-support text-ink-muted">
-          <Merge className="size-2.75 shrink-0 text-info" />
+          <ArrowsMergeIcon className="size-2.75 shrink-0 text-info" />
           Merging with the bullet below. Tidy the join, then merge.
         </div>
       )}
@@ -396,7 +396,7 @@ export function BulletEditor({
       </div>
       {saveNote && mode === 'edit' && (
         <div className={NOTE}>
-          <Info />
+          <InfoIcon />
           <span className={NOTE_TEXT}>{saveNote}</span>
         </div>
       )}
@@ -430,7 +430,7 @@ export function BulletEditor({
             title="Pick where the new bullet starts"
             onClick={startSplitting}
           >
-            <Split />
+            <ArrowsSplitIcon />
             Split in two
           </AppButton>
         </div>
@@ -447,7 +447,7 @@ export function BulletEditor({
             isRefused ? 'text-ink-soft [&>svg]:text-ink-muted' : '[&>svg]:text-info'
           )}
         >
-          {isRefused ? <Info /> : <Split />}
+          {isRefused ? <InfoIcon /> : <ArrowsSplitIcon />}
           <span className={NOTE_TEXT}>{splitNote}</span>
         </div>
       )}

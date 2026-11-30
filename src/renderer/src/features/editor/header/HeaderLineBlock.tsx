@@ -1,5 +1,11 @@
 import { useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, Ellipsis, Plus, Trash2 } from 'lucide-react';
+import {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  DotsThreeIcon,
+  PlusIcon,
+  TrashIcon,
+} from '@phosphor-icons/react';
 import {
   AppButton,
   Text,
@@ -124,24 +130,24 @@ export function HeaderLineBlock({ line, lines }: HeaderLineBlockProps) {
               aria-label={`Line ${number} actions`}
               className={HIDDEN_WHILE_READING}
             >
-              <Ellipsis />
+              <DotsThreeIcon />
             </AppButton>
           </AppMenuTrigger>
           <AppMenuContent align="end">
             <AppMenuItem disabled={index === 0} onSelect={() => moveLine(line.id, -1)}>
-              <ArrowUp />
+              <ArrowUpIcon />
               Move line up
             </AppMenuItem>
             <AppMenuItem
               disabled={index === lines.length - 1}
               onSelect={() => moveLine(line.id, 1)}
             >
-              <ArrowDown />
+              <ArrowDownIcon />
               Move line down
             </AppMenuItem>
             <AppMenuSeparator />
             <AppMenuItem variant="destructive" onSelect={() => removeLine(line.id)}>
-              <Trash2 />
+              <TrashIcon />
               Delete line
             </AppMenuItem>
           </AppMenuContent>
@@ -168,7 +174,7 @@ export function HeaderLineBlock({ line, lines }: HeaderLineBlockProps) {
               HIDDEN_WHILE_READING
             )}
           >
-            <Plus />
+            <PlusIcon />
             Add to line {number}
           </AppButton>
         </AppMenuTrigger>

@@ -1,4 +1,4 @@
-import { Clock } from 'lucide-react';
+import { ClockIcon } from '@phosphor-icons/react';
 import { Text } from '@/components/ui-kit';
 import { DIFF_MARKS } from '@/features/document-diff/diffMarks';
 import { findEntry, findSection, findTextItem, readShownName } from '@/lib/resume/proposalAnchor';
@@ -92,7 +92,7 @@ export function StaleBody({ version, draft }: SuggestionBodyProps) {
   return (
     <>
       <div className="flex items-start gap-2 rounded-sm border border-line-strong bg-line px-2.5 py-2">
-        <Clock className="mt-0.75 size-3.25 shrink-0 text-ink-muted" />
+        <ClockIcon className="mt-0.75 size-3.25 shrink-0 text-ink-muted" />
         <Text variant="secondary" className="text-foreground">
           {describeStaleChange(draft, change)}
         </Text>

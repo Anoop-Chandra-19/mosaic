@@ -1,4 +1,11 @@
-import { ChevronRight, Clock, Database, Eye, Lock, ScanLine } from 'lucide-react';
+import {
+  CaretRightIcon,
+  ClockIcon,
+  DatabaseIcon,
+  EyeIcon,
+  LockIcon,
+  ScanIcon,
+} from '@phosphor-icons/react';
 import { AppButton, Chip, Text } from '@/components/ui-kit';
 import { ReadBoundary } from '@/components/ReadBoundary';
 import { showPlace } from '@/features/navigation/showPlace';
@@ -98,7 +105,7 @@ function HandleCard({
   onOpen: () => void;
   onDiscard: () => void;
 }) {
-  const Icon = handle.isAllStale ? Clock : ScanLine;
+  const Icon = handle.isAllStale ? ClockIcon : ScanIcon;
   return (
     <div
       className={cn(
@@ -126,12 +133,12 @@ function HandleCard({
         variant="secondary"
         className="mt-2.25 flex items-start gap-2 border-t border-line px-2.75 py-2"
       >
-        <Lock aria-hidden className="mt-0.5 size-3.25 shrink-0 text-ink-faint" />
+        <LockIcon aria-hidden className="mt-0.5 size-3.25 shrink-0 text-ink-faint" />
         <span className="min-w-0 flex-1 text-pretty">{handle.note}</span>
       </Text>
       <div className="flex flex-wrap items-center justify-between gap-1.75 border-t border-line px-2.75 py-2.25">
         <AppButton size="sm" variant="accent" onClick={onOpen}>
-          <Eye className="size-3.25" />
+          <EyeIcon className="size-3.25" />
           Open on the page
         </AppButton>
         <AppButton size="sm" variant="ghost" onClick={onDiscard}>
@@ -148,7 +155,7 @@ const APPLIED_ROW_CLASSES =
 function AppliedWords({ words }: { words: string }) {
   return (
     <>
-      <Database aria-hidden className="size-3.25 shrink-0 text-add" />
+      <DatabaseIcon aria-hidden className="size-3.25 shrink-0 text-add" />
       <span className="min-w-0 flex-1 truncate">{words}</span>
     </>
   );
@@ -184,7 +191,7 @@ function AppliedVersionRow({
       <Text variant="meta" className="shrink-0 text-add">
         {versionLabel(version)}
       </Text>
-      <ChevronRight aria-hidden className="size-3 shrink-0 text-ink-faint" />
+      <CaretRightIcon aria-hidden className="size-3 shrink-0 text-ink-faint" />
     </AppButton>
   );
 }

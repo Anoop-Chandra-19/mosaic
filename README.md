@@ -56,7 +56,7 @@ are in progress.
 - SQLite (better-sqlite3) in the main process for all data
 - The providers' own SDKs (OpenAI's so far) for the assistant, in the main process
 - React 19 + React Compiler, TypeScript, Tailwind CSS v4 (CSS-first)
-- Radix UI / shadcn primitives, Lucide icons
+- Radix UI / shadcn primitives, Phosphor icons
 - Zustand for renderer state
 - `@react-pdf/renderer` for PDF generation, pdf.js for reading PDFs back in
 - Vitest for unit tests, Playwright (driving the real Electron app) for end-to-end tests

@@ -1,4 +1,4 @@
-import { ChevronLeft, TriangleAlert } from 'lucide-react';
+import { CaretLeftIcon, WarningIcon } from '@phosphor-icons/react';
 import { AppButton, AppToggleGroup, AppToggleGroupItem, Text } from '@/components/ui-kit';
 import { transitionClasses } from '@/features/view-transitions/transitionClasses';
 import { formatCount } from '@/lib/formatCount';
@@ -104,7 +104,7 @@ export function ReviewBar({
           title="Back to draft  Esc"
           onClick={onBack}
         >
-          <ChevronLeft />
+          <CaretLeftIcon />
         </AppButton>
         <div className="min-w-0">
           <Text as="h2" variant="title" className="whitespace-nowrap">
@@ -199,7 +199,7 @@ function PreviewControls({
             : 'border-line-strong bg-pane-raised text-ink-soft'
         )}
       >
-        {runsLong && <TriangleAlert className="size-3" />}
+        {runsLong && <WarningIcon className="size-3" />}
         {meta.totalPages}
         {meta.hasMorePages && '+'} {meta.totalPages === 1 ? 'page' : 'pages'}
       </span>

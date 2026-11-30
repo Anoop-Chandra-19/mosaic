@@ -1,4 +1,4 @@
-import { ShieldCheck } from 'lucide-react';
+import { ShieldCheckIcon } from '@phosphor-icons/react';
 import { AppSwitch, Note, Text } from '@/components/ui-kit';
 import { MODEL_PROVIDER_OPTION_BY_ID } from '@/lib/modelProviderOptions';
 import { isLocalServerAddress } from '@shared/model-providers/serverAddress';
@@ -72,7 +72,7 @@ export function AiSection() {
 
   return (
     <>
-      <Note icon={ShieldCheck} className="mb-4">
+      <Note icon={ShieldCheckIcon} className="mb-4">
         Mosaic is a complete resume editor with AI switched off, and nothing is gated behind it.
         When it’s on, your resume text is sent to the provider you choose, and only when you ask for
         something.

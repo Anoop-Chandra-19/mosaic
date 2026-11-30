@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check } from 'lucide-react';
+import { CheckIcon } from '@phosphor-icons/react';
 import { AppButton, AppTextarea, Text } from '@/components/ui-kit';
 import { ShortcutKeys } from '@/components/ShortcutKeys';
 import type { Proposal, ProposalChange, ProposalVersion } from '@/types/agentProposal';
@@ -106,7 +106,7 @@ export function SuggestionEditor({ proposal, version, onDone }: SuggestionEditor
           Cancel
         </AppButton>
         <AppButton variant="kept" size="xs" disabled={!written} onClick={save}>
-          <Check />
+          <CheckIcon />
           Save
         </AppButton>
       </div>

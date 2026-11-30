@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Info } from 'lucide-react';
+import { InfoIcon } from '@phosphor-icons/react';
 import { AppButton, AppToggleGroup, AppToggleGroupItem, Text } from '@/components/ui-kit';
 import type { Proposal, ProposalVersion } from '@/types/agentProposal';
 import {
@@ -150,7 +150,7 @@ function readNowCaption(isMerge: boolean, isRebased: boolean, noun: TextNoun): s
 function RebasedNote({ proposal, noun }: { proposal: Proposal; noun: TextNoun }) {
   return (
     <div className="mb-1 flex flex-wrap items-start gap-x-1.75 gap-y-1 rounded-sm bg-line px-2.25 py-1.75">
-      <Info className="mt-0.75 size-3 shrink-0 text-ink-muted" />
+      <InfoIcon className="mt-0.75 size-3 shrink-0 text-ink-muted" />
       <Text variant="secondary" className="min-w-45 flex-1 text-ink-soft">
         Now shown against your edited {noun}. Keeping it replaces your edit; undo and history still
         have it.

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Download, Info, TriangleAlert, Upload } from 'lucide-react';
+import { DownloadSimpleIcon, InfoIcon, WarningIcon, UploadSimpleIcon } from '@phosphor-icons/react';
 import {
   AppButton,
   AppTooltip,
@@ -109,7 +109,7 @@ export function ImportExportSection({ onCloseSettings }: { onCloseSettings: () =
             else showToast('Nothing to export yet');
           }}
         >
-          <Download />
+          <DownloadSimpleIcon />
           Export…
         </AppButton>
       </SettingRow>
@@ -126,7 +126,7 @@ export function ImportExportSection({ onCloseSettings }: { onCloseSettings: () =
             openDialog({ kind: 'import', asNewOnly: !hasOpenTemplate });
           }}
         >
-          <Upload />
+          <UploadSimpleIcon />
           Import…
         </AppButton>
       </SettingRow>
@@ -192,13 +192,13 @@ export function ImportExportSection({ onCloseSettings }: { onCloseSettings: () =
       )}
 
       {failure ? (
-        <Note icon={TriangleAlert} tone="error" className="mt-4">
+        <Note icon={WarningIcon} tone="error" className="mt-4">
           The scheduled backup {formatRelativeTime(failure.at)} couldn’t be written.{' '}
           {failure.message}
         </Note>
       ) : (
         last && (
-          <Note icon={Info} className="mt-4 tabular-nums">
+          <Note icon={InfoIcon} className="mt-4 tabular-nums">
             Last backup:{' '}
             <b className="font-strong text-foreground">{formatRelativeTime(last.at)}</b> ·{' '}
             {formatCount(last.templates, 'template')}, {formatCount(last.versions, 'version')} ·{' '}

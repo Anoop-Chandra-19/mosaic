@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { X, type LucideIcon } from 'lucide-react';
+import { XIcon, type Icon as PhosphorIcon } from '@phosphor-icons/react';
 import { AppButton } from './AppButton';
 import { AppDialogDescription, AppDialogTitle } from './AppDialog';
 import { Text } from './Text';
@@ -22,7 +22,7 @@ export function DialogFrameHeader({
   closeLabel,
   onClose,
 }: {
-  icon: LucideIcon;
+  icon: PhosphorIcon;
   tone?: keyof typeof ICON_TONE;
   title: ReactNode;
   /**
@@ -43,7 +43,7 @@ export function DialogFrameHeader({
         <AppDialogDescription className="sr-only">{description}</AppDialogDescription>
       )}
       <AppButton variant="ghost" size="sm" shape="square" onClick={onClose} aria-label={closeLabel}>
-        <X className="size-4" />
+        <XIcon className="size-4" />
       </AppButton>
     </header>
   );

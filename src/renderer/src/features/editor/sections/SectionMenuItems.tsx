@@ -1,4 +1,4 @@
-import { Copy } from 'lucide-react';
+import { CopyIcon } from '@phosphor-icons/react';
 import {
   AppMenuItem,
   AppMenuSub,
@@ -40,7 +40,7 @@ export function AnotherLikeMenuItem({
   return (
     <AppMenuSub>
       <AppMenuSubTrigger>
-        <Copy />
+        <CopyIcon />
         Another like…
       </AppMenuSubTrigger>
       <AppMenuSubContent className="min-w-42.5">

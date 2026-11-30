@@ -5,7 +5,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from 'react';
-import { GripVertical } from 'lucide-react';
+import { DotsSixVerticalIcon } from '@phosphor-icons/react';
 import { AppButton } from '@/components/ui-kit';
 import { cn } from '@/lib/utils';
 import { HIDDEN_WHILE_READING } from '../editorClasses';
@@ -221,7 +221,7 @@ export function SortGripHandle({
         className
       )}
     >
-      <GripVertical className="size-3.5" />
+      <DotsSixVerticalIcon className="size-3.5" />
     </AppButton>
   );
 }

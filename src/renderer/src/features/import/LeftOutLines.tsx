@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, ChevronDown, Copy } from 'lucide-react';
+import { CheckIcon, CaretDownIcon, CopyIcon } from '@phosphor-icons/react';
 import {
   AppButton,
   AppCollapsible,
@@ -54,7 +54,7 @@ function PlaceLineMenu({
       <AppMenuTrigger asChild>
         <AppButton variant="ghost" size="xs" className="shrink-0">
           Add to
-          <ChevronDown className="size-2.75" />
+          <CaretDownIcon className="size-2.75" />
         </AppButton>
       </AppMenuTrigger>
       <AppMenuContent align="end" className="min-w-40">
@@ -176,7 +176,7 @@ export function LeftOutLines({
           </AppButton>
         </AppCollapsibleTrigger>
         <AppButton variant="ghost" size="xs" onClick={() => void copy()}>
-          {copyState === 'copied' ? <Check /> : <Copy />}
+          {copyState === 'copied' ? <CheckIcon /> : <CopyIcon />}
           {COPY_LABELS[copyState]}
         </AppButton>
       </div>

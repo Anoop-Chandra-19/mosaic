@@ -1,4 +1,4 @@
-import { ChevronDown } from 'lucide-react';
+import { CaretDownIcon } from '@phosphor-icons/react';
 import {
   AppButton,
   AppMenu,
@@ -31,7 +31,7 @@ export function ProviderMenu({
         <AppButton variant="field" size="sm" className="w-[13.375rem]" aria-label="Provider">
           {chosen.label}
           {chosen.trust === 'Local' && ' (local)'}
-          <ChevronDown className="size-3.25" />
+          <CaretDownIcon className="size-3.25" />
         </AppButton>
       </AppMenuTrigger>
       <AppMenuContent align="end" className="w-75">

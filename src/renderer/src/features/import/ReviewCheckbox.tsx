@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react';
+import { CheckIcon } from '@phosphor-icons/react';
 import { Checkbox as CheckboxPrimitive } from 'radix-ui';
 import { cn } from '@/lib/utils';
 
@@ -32,7 +32,7 @@ export function ReviewCheckbox({
         {isMixed ? (
           <i className="h-[0.09375rem] w-[0.4375rem] bg-ink-soft" />
         ) : (
-          <Check className="size-[0.5625rem]" strokeWidth={3.2} />
+          <CheckIcon className="size-[0.5625rem]" weight="bold" />
         )}
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>

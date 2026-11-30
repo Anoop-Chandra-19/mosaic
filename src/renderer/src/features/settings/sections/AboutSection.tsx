@@ -1,4 +1,4 @@
-import { ExternalLink } from 'lucide-react';
+import { ArrowSquareOutIcon } from '@phosphor-icons/react';
 import { AppButton, AppSwitch, Text } from '@/components/ui-kit';
 import { MosaicMark } from '@/components/MosaicMark';
 import { HISTORY_TIPS_LABEL } from '@/features/history/snapshotSettings';
@@ -35,7 +35,7 @@ export function AboutSection() {
         <AppButton variant="outline" size="sm" asChild>
           {/* Opens in the system browser: the app never navigates away from itself. */}
           <a href={SOURCE_URL} target="_blank" rel="noreferrer">
-            <ExternalLink />
+            <ArrowSquareOutIcon />
             GitHub
           </a>
         </AppButton>

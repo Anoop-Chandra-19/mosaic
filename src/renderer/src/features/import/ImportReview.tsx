@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlertTriangle, FileText, Info, Upload } from 'lucide-react';
+import { WarningIcon, FileTextIcon, InfoIcon, UploadSimpleIcon } from '@phosphor-icons/react';
 import { AppButton, DialogFrameFooter, DialogFrameHeader, Note, Text } from '@/components/ui-kit';
 import { getPrintableHeaderLines } from '@shared/resume/resumeHeader';
 import { getResumeSnapshot, useResumeStore } from '@/stores/resumeStore';
@@ -154,7 +154,7 @@ export function ImportReview({
   return (
     <div data-import-step="review" className="contents">
       <DialogFrameHeader
-        icon={Upload}
+        icon={UploadSimpleIcon}
         title="Import"
         description="Review what Mosaic found before importing it."
         closeLabel="Close import"
@@ -164,7 +164,7 @@ export function ImportReview({
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3.5 [scrollbar-gutter:stable]">
         <div className="mb-2.25 flex items-center justify-between gap-2">
           <p className="flex min-w-0 items-center gap-2">
-            <FileText className="size-3.5 shrink-0 text-ink-muted" />
+            <FileTextIcon className="size-3.5 shrink-0 text-ink-muted" />
             <Text variant="meta" className="truncate text-foreground">
               {source}
             </Text>
@@ -179,13 +179,13 @@ export function ImportReview({
           </AppButton>
         </div>
 
-        <Note icon={Info} className="mb-2.25">
+        <Note icon={InfoIcon} className="mb-2.25">
           This is what Mosaic read. Untick anything you don’t want, and open a row to check it;
           Source shows the lines it came from. Nothing is written until you import.
         </Note>
 
         {parsed.warnings.map((warning) => (
-          <Note key={warning} icon={AlertTriangle} tone="amber" className="mb-2.25">
+          <Note key={warning} icon={WarningIcon} tone="amber" className="mb-2.25">
             {warning}
           </Note>
         ))}

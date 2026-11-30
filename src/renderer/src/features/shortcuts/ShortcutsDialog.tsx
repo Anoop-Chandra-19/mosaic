@@ -1,4 +1,4 @@
-import { Keyboard } from 'lucide-react';
+import { KeyboardIcon } from '@phosphor-icons/react';
 import { AppButton, DialogFrameHeader, AppDialog, AppDialogContent } from '@/components/ui-kit';
 import { useDialog, useOverlayStore } from '@/stores/overlayStore';
 import { ShortcutsPanel } from './ShortcutsPanel';
@@ -17,7 +17,7 @@ export function ShortcutsDialog() {
         className="flex h-[min(37.25rem,86vh)] w-[min(53.75rem,96vw)] max-w-none flex-col gap-0 overflow-hidden p-0 sm:max-w-none"
       >
         <DialogFrameHeader
-          icon={Keyboard}
+          icon={KeyboardIcon}
           title="Keyboard shortcuts"
           description="Every keyboard shortcut in Mosaic, with a search and a lookup by keys."
           closeLabel="Close keyboard shortcuts"

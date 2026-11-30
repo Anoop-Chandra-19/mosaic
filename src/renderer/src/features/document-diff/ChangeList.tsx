@@ -19,7 +19,7 @@
  * their steps.
  */
 import type { ReactNode } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { CaretDownIcon } from '@phosphor-icons/react';
 import { AppButton, Text, textVariantClasses } from '@/components/ui-kit';
 import { ChangeCounts } from './ChangeCounts';
 import { cn } from '@/lib/utils';
@@ -128,7 +128,7 @@ export function ChangeList({
           onClick={() => onOpenChange(!isOpen)}
           className="flex min-w-0 shrink items-center gap-2 px-1.5 py-0.75 whitespace-nowrap"
         >
-          <ChevronDown
+          <CaretDownIcon
             aria-hidden
             className={cn(
               'size-3 shrink-0 text-ink-faint transition-transform duration-150',
@@ -174,7 +174,7 @@ export function ChangeList({
               aria-label="Previous change (p)"
               onClick={() => onStep(-1)}
             >
-              <ChevronDown className="size-3.25 rotate-180" />
+              <CaretDownIcon className="size-3.25 rotate-180" />
             </AppButton>
             <AppButton
               variant="ghost"
@@ -183,7 +183,7 @@ export function ChangeList({
               aria-label="Next change (n)"
               onClick={() => onStep(1)}
             >
-              <ChevronDown className="size-3.25" />
+              <CaretDownIcon className="size-3.25" />
             </AppButton>
           </>
         )}

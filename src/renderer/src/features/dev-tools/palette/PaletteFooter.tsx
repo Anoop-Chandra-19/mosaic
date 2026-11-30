@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react';
+import { CheckIcon } from '@phosphor-icons/react';
 import { AppButton, textVariantClasses } from '@/components/ui-kit';
 import { ShortcutKeys } from '@/components/ShortcutKeys';
 import { cn } from '@/lib/utils';
@@ -41,7 +41,7 @@ export function PaletteFooter({ keys, here, isCopied, onCopy }: PaletteFooterPro
         <AppButton variant="outline" size="2xs" onClick={onCopy} className="shrink-0">
           {isCopied ? (
             <>
-              <Check />
+              <CheckIcon />
               Copied
             </>
           ) : (

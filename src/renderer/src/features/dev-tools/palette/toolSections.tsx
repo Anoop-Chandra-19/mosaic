@@ -1,4 +1,4 @@
-import { History } from 'lucide-react';
+import { ClockCounterClockwiseIcon } from '@phosphor-icons/react';
 import { Text, textVariantClasses } from '@/components/ui-kit';
 import { ShortcutKeys } from '@/components/ShortcutKeys';
 import { cn } from '@/lib/utils';
@@ -69,7 +69,7 @@ export function buildToolSections(
             tool={{ ...tool, steps: undefined, keys: undefined }}
             args={describeRecentArgs(tool, run)}
             description={isLast ? 'Runs again with the same choices.' : tool.description}
-            icon={<History className="text-ink-faint" />}
+            icon={<ClockCounterClockwiseIcon className="text-ink-faint" />}
             end={isLast && <ShortcutKeys combos={['Enter']} />}
           />
         ),

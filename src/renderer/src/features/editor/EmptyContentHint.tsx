@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react';
+import { PlusIcon } from '@phosphor-icons/react';
 import {
   AppButton,
   Text,
@@ -62,7 +62,7 @@ export function EmptyContentHint() {
         <AppMenu>
           <AppMenuTrigger asChild>
             <AppButton variant="dashed" size="xs" shape="pill" className="font-regular">
-              <Plus />
+              <PlusIcon />
               Something else
             </AppButton>
           </AppMenuTrigger>

@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode, Ref } from 'react';
-import { ChevronRight, X } from 'lucide-react';
+import { CaretRightIcon, XIcon } from '@phosphor-icons/react';
 import { AppButton, Text } from '@/components/ui-kit';
 import { cn } from '@/lib/utils';
 
@@ -73,7 +73,7 @@ export function TourCard({
           title="Close the tour  Esc"
           onClick={onClose}
         >
-          <X />
+          <XIcon />
         </AppButton>
       </div>
       <Text as="h4" id={titleId} variant="editor" className="mb-1.25 block">
@@ -104,7 +104,7 @@ export function TourCard({
         )}
         <AppButton ref={primaryRef} size="xs" onClick={onPrimary}>
           {primaryLabel}
-          {isPrimaryOnward && <ChevronRight />}
+          {isPrimaryOnward && <CaretRightIcon />}
         </AppButton>
       </div>
     </div>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { TriangleAlert } from 'lucide-react';
+import { WarningIcon } from '@phosphor-icons/react';
 import { AppButton, Text } from '@/components/ui-kit';
 import { formatShortcutLabel, readShortcutCombo } from '@/lib/keyboardShortcuts';
 import {
@@ -136,7 +136,7 @@ function ConflictNote({ combo, takenBy, onPickAnother, onReassign }: ConflictNot
   return (
     <div className="mt-2 rounded-sm border border-warn-line bg-warn-soft px-2.5 py-2.25">
       <Text as="p" variant="secondary" className="flex items-center gap-1.5 font-strong text-warn">
-        <TriangleAlert className="size-3.25 shrink-0" />
+        <WarningIcon className="size-3.25 shrink-0" />
         {formatShortcutLabel(combo)} is taken
       </Text>
       <Text as="p" variant="secondary" className="mt-0.75 text-ink-soft">

@@ -1,15 +1,15 @@
-import type { LucideIcon } from 'lucide-react';
+import type { Icon as PhosphorIcon } from '@phosphor-icons/react';
 import {
-  Clock,
-  Contrast,
-  Database,
-  FileText,
-  Info,
-  Keyboard,
-  Settings,
-  Shield,
-  Sparkles,
-} from 'lucide-react';
+  ClockIcon,
+  CircleHalfIcon,
+  DatabaseIcon,
+  FileTextIcon,
+  InfoIcon,
+  KeyboardIcon,
+  GearIcon,
+  ShieldIcon,
+  SparkleIcon,
+} from '@phosphor-icons/react';
 import type { SettingsSectionId } from '@/types/settings';
 
 export interface SettingsSection {
@@ -17,7 +17,7 @@ export interface SettingsSection {
   label: string;
   /** The line under the section's heading. */
   description: string;
-  icon: LucideIcon;
+  icon: PhosphorIcon;
 }
 
 export interface SettingsGroup {
@@ -34,33 +34,33 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
         id: 'general',
         label: 'General',
         description: 'How Mosaic behaves on this computer.',
-        icon: Settings,
+        icon: GearIcon,
       },
       {
         id: 'appearance',
         label: 'Appearance',
         description: 'Chrome only. The resume page is always black on white.',
-        icon: Contrast,
+        icon: CircleHalfIcon,
       },
       {
         id: 'document',
         label: 'Document',
         description: 'How the page is set up. Its metrics stay on the 18pt leading grid.',
-        icon: FileText,
+        icon: FileTextIcon,
       },
       {
         id: 'history',
         label: 'History',
         description:
           'Your draft is written to disk as you type, always, with nothing to turn on. History is separate: the versions you name, plus automatic snapshots at the moments below. Every row can be named or deleted.',
-        icon: Clock,
+        icon: ClockIcon,
       },
       {
         id: 'keys',
         label: 'Keyboard shortcuts',
         // The section adds the keys that open the sheet, as they are bound now.
         description: 'Every shortcut, grouped by where it works.',
-        icon: Keyboard,
+        icon: KeyboardIcon,
       },
     ],
   },
@@ -71,7 +71,7 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
         id: 'ai',
         label: 'AI assistant',
         description: 'Optional, bring-your-own-key, and reviewable.',
-        icon: Sparkles,
+        icon: SparkleIcon,
       },
     ],
   },
@@ -83,13 +83,13 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
         label: 'Import & export',
         description:
           'Your content is yours. Everything here works offline, and nothing is locked to Mosaic.',
-        icon: Database,
+        icon: DatabaseIcon,
       },
       {
         id: 'privacy',
         label: 'Privacy',
         description: 'Mosaic has no account, no telemetry, and no server.',
-        icon: Shield,
+        icon: ShieldIcon,
       },
     ],
   },
@@ -100,7 +100,7 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
         id: 'about',
         label: 'About',
         description: 'Local-first resume builder.',
-        icon: Info,
+        icon: InfoIcon,
       },
     ],
   },

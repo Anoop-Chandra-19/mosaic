@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { ChevronLeft, Sparkles, SquarePen, X } from 'lucide-react';
+import { CaretLeftIcon, SparkleIcon, NotePencilIcon, XIcon } from '@phosphor-icons/react';
 import { AppButton, AppTooltip, Text } from '@/components/ui-kit';
 import { coverFromStart } from '@/lib/motion/presenceMotions';
 import { usePresenceMotion } from '@/lib/motion/usePresenceMotion';
@@ -26,7 +26,7 @@ import { stopAgentRun, useRunningHere, useRunningRun } from './useRunningRun';
 function Spark() {
   return (
     <span className="flex size-5 shrink-0 items-center justify-center rounded-sm border border-amber-line bg-amber-soft text-amber">
-      <Sparkles className="size-3" />
+      <SparkleIcon className="size-3" />
     </span>
   );
 }
@@ -128,7 +128,7 @@ export function AgentPane() {
                 onClick={goBack}
                 aria-label="Back to the conversation"
               >
-                <ChevronLeft className="size-3.5" />
+                <CaretLeftIcon className="size-3.5" />
               </AppButton>
             </AppTooltip>
             <Text as="h2" variant="secondary" className="font-strong text-foreground">
@@ -146,7 +146,7 @@ export function AgentPane() {
         <div className="flex shrink-0 items-center gap-0.5">
           {isListOpen ? (
             <AppButton variant="outline" size="xs" onClick={startNew} aria-label="New conversation">
-              <SquarePen />
+              <NotePencilIcon />
               New
             </AppButton>
           ) : (
@@ -158,7 +158,7 @@ export function AgentPane() {
                 onClick={startNew}
                 aria-label="New conversation"
               >
-                <SquarePen className="size-3.5" />
+                <NotePencilIcon className="size-3.5" />
               </AppButton>
             </AppTooltip>
           )}
@@ -170,7 +170,7 @@ export function AgentPane() {
             aria-label="Close assistant"
             title={`Close  ${closeKeys}`.trim()}
           >
-            <X className="size-3.5" />
+            <XIcon className="size-3.5" />
           </AppButton>
         </div>
       </header>

@@ -1,4 +1,4 @@
-import { Check, ChevronDown } from 'lucide-react';
+import { CheckIcon, CaretDownIcon } from '@phosphor-icons/react';
 import {
   AppButton,
   AppMenu,
@@ -70,7 +70,7 @@ export function ImportModeButton({
             title="Import as a new template, replace this resume, or add to it"
             className="ml-px rounded-l-none px-1.75"
           >
-            <ChevronDown className="size-3" />
+            <CaretDownIcon className="size-3" />
           </AppButton>
         </AppMenuTrigger>
         <AppMenuContent side="top" align="end" className="w-75">
@@ -83,7 +83,7 @@ export function ImportModeButton({
               className="grid grid-cols-[0.875rem_minmax(0,1fr)] items-center gap-x-1.75 gap-y-px py-1.5"
             >
               <span className="grid place-items-center text-foreground">
-                {option.id === mode && <Check className="size-3" />}
+                {option.id === mode && <CheckIcon className="size-3" />}
               </span>
               <span className="font-control text-foreground">{option.label}</span>
               <span />

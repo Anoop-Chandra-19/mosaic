@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { CaretRightIcon } from '@phosphor-icons/react';
 import { prefersReducedMotion } from '@/lib/motion/motionTiming';
 import { cn } from '@/lib/utils';
 
@@ -55,7 +55,7 @@ export function EditorFold({ isOpen, id, className, children }: EditorFoldProps)
 /** Turns with the fold instead of swapping icons. */
 export function FoldChevron({ isOpen }: { isOpen: boolean }) {
   return (
-    <ChevronRight
+    <CaretRightIcon
       className={cn(
         'size-3 transition-transform duration-200 ease-settle motion-reduce:transition-none',
         isOpen && 'rotate-90'

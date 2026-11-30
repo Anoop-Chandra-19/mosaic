@@ -1,5 +1,14 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, Ellipsis, Eye, EyeOff, Pencil, Plus, Trash2 } from 'lucide-react';
+import {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  DotsThreeIcon,
+  EyeIcon,
+  EyeSlashIcon,
+  PencilSimpleIcon,
+  PlusIcon,
+  TrashIcon,
+} from '@phosphor-icons/react';
 import {
   AppButton,
   AppTooltip,
@@ -205,7 +214,7 @@ export function SectionItem({
                 : 'Leave this whole section off the resume'
             }
           >
-            {isHidden ? <EyeOff className="size-3" /> : <Eye className="size-3" />}
+            {isHidden ? <EyeSlashIcon className="size-3" /> : <EyeIcon className="size-3" />}
           </AppButton>
           <AppButton
             variant="ghost"
@@ -216,7 +225,7 @@ export function SectionItem({
             title="Add entry"
             className={HIDDEN_WHILE_READING}
           >
-            <Plus className="size-3" />
+            <PlusIcon className="size-3" />
           </AppButton>
           {isInUse ? (
             <AppMenu open={isMenuOpen} onOpenChange={setMenuOpen}>
@@ -228,7 +237,7 @@ export function SectionItem({
                   aria-label={`${section.label} actions`}
                   className={HIDDEN_WHILE_READING}
                 >
-                  <Ellipsis />
+                  <DotsThreeIcon />
                 </AppButton>
               </AppMenuTrigger>
               <AppMenuContent
@@ -242,7 +251,7 @@ export function SectionItem({
                 }}
               >
                 <AppMenuItem onSelect={() => toggleSection(section.id)}>
-                  {isHidden ? <Eye /> : <EyeOff />}
+                  {isHidden ? <EyeIcon /> : <EyeSlashIcon />}
                   {hiddenLabel}
                 </AppMenuItem>
                 <AppMenuItem
@@ -250,20 +259,20 @@ export function SectionItem({
                     renameAfterMenu.current = true;
                   }}
                 >
-                  <Pencil />
+                  <PencilSimpleIcon />
                   Rename section
                 </AppMenuItem>
                 <AppMenuItem onSelect={handleAddEntry}>
-                  <Plus />
+                  <PlusIcon />
                   Add entry
                 </AppMenuItem>
                 <AppMenuSeparator />
                 <AppMenuItem disabled={isFirst} onSelect={onMoveUp}>
-                  <ArrowUp />
+                  <ArrowUpIcon />
                   Move up
                 </AppMenuItem>
                 <AppMenuItem disabled={isLast} onSelect={onMoveDown}>
-                  <ArrowDown />
+                  <ArrowDownIcon />
                   Move down
                 </AppMenuItem>
                 <AppMenuSeparator />
@@ -274,7 +283,7 @@ export function SectionItem({
                     setConfirmOpen(true);
                   }}
                 >
-                  <Trash2 />
+                  <TrashIcon />
                   Delete section…
                 </AppMenuItem>
               </AppMenuContent>

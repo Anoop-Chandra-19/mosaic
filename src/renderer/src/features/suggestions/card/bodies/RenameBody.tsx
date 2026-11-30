@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRightIcon } from '@phosphor-icons/react';
 import { Text } from '@/components/ui-kit';
 import { DIFF_MARKS } from '@/features/document-diff/diffMarks';
 import { cn } from '@/lib/utils';
@@ -33,7 +33,7 @@ export function RenameBody({ proposal, version, isEditing, onEditingChange }: Su
           <Text variant="title" className={DIFF_MARKS.removed}>
             {change.before}
           </Text>
-          <ArrowRight className="size-3 text-ink-faint" />
+          <ArrowRightIcon className="size-3 text-ink-faint" />
           <Text variant="title" className={cn(DIFF_MARKS.added, 'font-strong')}>
             {change.after}
           </Text>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { TriangleAlert } from 'lucide-react';
+import { WarningIcon } from '@phosphor-icons/react';
 import { AppButton, Note, Text } from '@/components/ui-kit';
 import { useListMotion, useSwapMotion } from '@/lib/motion/useListMotion';
 import { agentService } from '@/lib/services/agentService';
@@ -60,7 +60,7 @@ function NothingYet({ onOpenNew }: { onOpenNew: () => void }) {
 function CouldNotRead({ failure, onTryAgain }: { failure: string | null; onTryAgain: () => void }) {
   return (
     <div className="m-3">
-      <Note icon={TriangleAlert} tone="warn" role="alert">
+      <Note icon={WarningIcon} tone="warn" role="alert">
         <Text as="p" variant="strong">
           Couldn’t read your conversations
         </Text>

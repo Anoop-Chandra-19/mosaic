@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pencil } from 'lucide-react';
+import { PencilSimpleIcon } from '@phosphor-icons/react';
 import { AppButton, AppInput, Text } from '@/components/ui-kit';
 import { ADDED_ROW } from '@/features/document-diff/diffMarks';
 import { cn } from '@/lib/utils';
@@ -63,7 +63,7 @@ function HeadingField({
       className="group/heading -ml-1 gap-1.5 rounded-[0.25rem] px-1 py-px"
     >
       <Text variant="title">{label}</Text>
-      <Pencil className="size-2.75 text-ink-faint opacity-0 group-hover/heading:opacity-100" />
+      <PencilSimpleIcon className="size-2.75 text-ink-faint opacity-0 group-hover/heading:opacity-100" />
     </AppButton>
   );
 }

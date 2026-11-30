@@ -1,23 +1,23 @@
 import {
-  BadgeCheck,
-  BriefcaseBusiness,
-  CodeXml,
-  Globe,
-  Mail,
-  MapPin,
-  Phone,
-  Type,
-  type LucideIcon,
-} from 'lucide-react';
+  SealCheckIcon,
+  BriefcaseIcon,
+  CodeIcon,
+  GlobeIcon,
+  EnvelopeIcon,
+  MapPinIcon,
+  PhoneIcon,
+  TextTIcon,
+  type Icon as PhosphorIcon,
+} from '@phosphor-icons/react';
 import type { HeaderItemKind } from '@shared/types/resume';
 
-export const HEADER_ICONS: Record<HeaderItemKind, LucideIcon> = {
-  phone: Phone,
-  email: Mail,
-  linkedin: BriefcaseBusiness,
-  github: CodeXml,
-  site: Globe,
-  location: MapPin,
-  auth: BadgeCheck,
-  custom: Type,
+export const HEADER_ICONS: Record<HeaderItemKind, PhosphorIcon> = {
+  phone: PhoneIcon,
+  email: EnvelopeIcon,
+  linkedin: BriefcaseIcon,
+  github: CodeIcon,
+  site: GlobeIcon,
+  location: MapPinIcon,
+  auth: SealCheckIcon,
+  custom: TextTIcon,
 };

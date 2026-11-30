@@ -1,4 +1,4 @@
-import { Lock, TriangleAlert } from 'lucide-react';
+import { LockIcon, WarningIcon } from '@phosphor-icons/react';
 import { Text } from '@/components/ui-kit';
 import { cn } from '@/lib/utils';
 import type { ProposalFlag } from '@/types/agentProposal';
@@ -18,7 +18,7 @@ export function SuggestionFlags({
     <div className={cn('flex flex-col gap-1.25', isCompact ? 'mt-1.5' : 'mt-2.5')}>
       {flags.map((flag) => {
         const isBlocking = flag.kind === 'unfilledGap';
-        const Icon = isBlocking ? Lock : TriangleAlert;
+        const Icon = isBlocking ? LockIcon : WarningIcon;
         return (
           <div
             key={flag.kind}

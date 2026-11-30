@@ -1,5 +1,5 @@
 import { useId, useState, type KeyboardEvent } from 'react';
-import { Eye, EyeOff } from 'lucide-react';
+import { EyeIcon, EyeSlashIcon } from '@phosphor-icons/react';
 import {
   AppButton,
   AppInput,
@@ -85,7 +85,7 @@ export function HeaderItemEditor({
           aria-label={item.shown ? 'Leave off the page' : 'Put back on the page'}
           title={item.shown ? LEAVE_OFF_HINT : undefined}
         >
-          {item.shown ? <Eye /> : <EyeOff />}
+          {item.shown ? <EyeIcon /> : <EyeSlashIcon />}
         </AppButton>
       </div>
       <div className="mb-1.5 flex items-start gap-2">

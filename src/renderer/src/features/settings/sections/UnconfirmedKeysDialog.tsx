@@ -1,4 +1,4 @@
-import { KeyRound } from 'lucide-react';
+import { KeyIcon } from '@phosphor-icons/react';
 import {
   AppButton,
   AppDialog,
@@ -29,7 +29,7 @@ export function UnconfirmedKeysDialog({
     <AppDialog open={providers.length > 0} onOpenChange={(isOpen) => !isOpen && onClose()}>
       <AppDialogContent showCloseButton={false} className="w-[min(32.5rem,96vw)] gap-0 p-0">
         <DialogFrameHeader
-          icon={KeyRound}
+          icon={KeyIcon}
           title="Check your keychain"
           closeLabel={closeLabel}
           onClose={onClose}

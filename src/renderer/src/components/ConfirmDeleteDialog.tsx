@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Trash2 } from 'lucide-react';
+import { TrashIcon } from '@phosphor-icons/react';
 import { AppButton } from '@/components/kit/AppButton';
 import { AppDialog, AppDialogContent, AppDialogDescription } from '@/components/kit/AppDialog';
 import {
@@ -48,7 +48,7 @@ export function ConfirmDeleteDialog({
     <AppDialog open={open} onOpenChange={(isOpen) => (isOpen ? onOpenChange(true) : close())}>
       <AppDialogContent showCloseButton={false} className="w-[min(32.5rem,96vw)] gap-0 p-0">
         <DialogFrameHeader
-          icon={Trash2}
+          icon={TrashIcon}
           tone="danger"
           title={title}
           closeLabel="Close"
@@ -63,7 +63,7 @@ export function ConfirmDeleteDialog({
             Cancel
           </AppButton>
           <AppButton variant="destructive" size="sm" disabled={isDeleting} onClick={confirm}>
-            <Trash2 />
+            <TrashIcon />
             {confirmLabel}
           </AppButton>
         </DialogFrameFooter>

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { RotateCw } from 'lucide-react';
+import { ArrowClockwiseIcon } from '@phosphor-icons/react';
 import {
   AppButton,
   AppInput,
@@ -141,7 +141,7 @@ export function OllamaModelRow({
         disabled={!active || checking}
         onClick={refresh}
       >
-        <RotateCw />
+        <ArrowClockwiseIcon />
       </AppButton>
     </SettingRow>
   );

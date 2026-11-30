@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Settings } from 'lucide-react';
+import { GearIcon } from '@phosphor-icons/react';
 import { useOverlayStore } from '@/stores/overlayStore';
 import {
   AppButton,
@@ -43,7 +43,7 @@ export function SettingsDialog() {
         className="flex h-[min(37.5rem,90vh)] w-[min(54rem,96vw)] max-w-none flex-col gap-0 overflow-hidden p-0 sm:max-w-none"
       >
         <DialogFrameHeader
-          icon={Settings}
+          icon={GearIcon}
           title="Settings"
           description="How Mosaic behaves, looks, and handles your data on this computer."
           closeLabel="Close settings"

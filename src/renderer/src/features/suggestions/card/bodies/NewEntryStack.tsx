@@ -1,12 +1,12 @@
 import { use } from 'react';
 import {
-  Check,
-  ChevronDown,
-  ChevronRight,
-  Lock,
-  TriangleAlert,
-  type LucideIcon,
-} from 'lucide-react';
+  CheckIcon,
+  CaretDownIcon,
+  CaretRightIcon,
+  LockIcon,
+  WarningIcon,
+  type Icon as PhosphorIcon,
+} from '@phosphor-icons/react';
 import { AppButton, Text } from '@/components/ui-kit';
 import { cn } from '@/lib/utils';
 import type { Proposal, ProposalVersion } from '@/types/agentProposal';
@@ -150,7 +150,7 @@ function BulletFlagCount({
   count,
   title,
 }: {
-  icon: LucideIcon;
+  icon: PhosphorIcon;
   count: number;
   title: string;
 }) {
@@ -196,7 +196,7 @@ function EntryRow({
   const factCount = listWrittenFacts(entry.draft).length;
   const { numbersToFill, toCheck } = readBulletFlags(version, entry.ids.bulletIds);
   const isJustAdded = version.lateIds?.includes(entry.ids.entryId) ?? false;
-  const Chevron = isOpen ? ChevronDown : ChevronRight;
+  const Chevron = isOpen ? CaretDownIcon : CaretRightIcon;
   return (
     <div className={cn(isOpen && 'bg-add-soft shadow-[inset_2px_0_0_var(--add)]')}>
       <AppButton
@@ -220,7 +220,7 @@ function EntryRow({
         </span>
         {isJustAdded && <CardTag>{labelLateAddition(proposal, version)}</CardTag>}
         <BulletFlagCount
-          icon={Lock}
+          icon={LockIcon}
           count={numbersToFill.length}
           title={
             numbersToFill.length === 1
@@ -229,7 +229,7 @@ function EntryRow({
           }
         />
         <BulletFlagCount
-          icon={TriangleAlert}
+          icon={WarningIcon}
           count={toCheck.length}
           title={`${toCheck.length} ${plural(toCheck.length, 'thing', 'things')} to check in its bullets`}
         />
@@ -242,7 +242,11 @@ function EntryRow({
             {factCount - factsLeftCount} of {factCount}
           </Text>
         ) : (
-          <Check aria-label="Every fact confirmed" className="size-3 shrink-0 text-add" />
+          <CheckIcon
+            aria-hidden={false}
+            aria-label="Every fact confirmed"
+            className="size-3 shrink-0 text-add"
+          />
         )}
       </AppButton>
       {isOpen && (

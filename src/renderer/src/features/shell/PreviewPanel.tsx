@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { TriangleAlert } from 'lucide-react';
+import { WarningIcon } from '@phosphor-icons/react';
 import { Text, AppToggleGroup, AppToggleGroupItem } from '@/components/ui-kit';
 import { PageZoomControl } from '@/features/preview/PageZoomControl';
 import { ResumePreview } from '@/features/preview/ResumePreview';
@@ -111,7 +111,7 @@ export function PreviewPanel() {
                 : 'border-transparent bg-line text-ink-soft'
             )}
           >
-            {runsLong && <TriangleAlert className="size-3" />}
+            {runsLong && <WarningIcon className="size-3" />}
             {meta.totalPages}
             {meta.hasMorePages && '+'} {meta.totalPages === 1 ? 'page' : 'pages'}
           </span>

@@ -101,7 +101,8 @@ when called, never at import. State several screens share goes through a store
   note owns opt-in fade presence and retains its content on its own root; don't add a
   motion wrapper at the call site. Omit `isShown` for a static note.
 - Never edit `src/components/ui/` (shadcn-managed). Customize app wrappers, usage, or theme
-  tokens instead. Lucide supplies icons.
+  tokens instead. Phosphor supplies icons. A shadcn part that arrives importing Lucide has
+  those imports switched to Phosphor, the one edit `components/ui/` takes.
 - `bunx shadcn@latest add <component>` keeps upstream imports, including `cn` from `cn`
   (`@/lib/utils` re-exports it). Ask before adding dependencies; move the renderer packages
   shadcn adds from `dependencies` to `devDependencies` and synchronize both lockfiles.

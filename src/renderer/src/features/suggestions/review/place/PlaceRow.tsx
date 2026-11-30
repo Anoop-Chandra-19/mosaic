@@ -1,4 +1,4 @@
-import { Lock, TriangleAlert } from 'lucide-react';
+import { LockIcon, WarningIcon } from '@phosphor-icons/react';
 import { AppButton, Text } from '@/components/ui-kit';
 import { cn } from '@/lib/utils';
 import type { Proposal } from '@/types/agentProposal';
@@ -28,7 +28,7 @@ export function PlaceRow({ proposal, draft, isSelected, onClick, className }: Pl
   const version = readActiveVersion(proposal);
   const flags = state === 'stale' || state === 'dropped' ? [] : version.flags;
   const factsLeft = state === 'waiting' ? findUnconfirmedFacts(version).length : 0;
-  const FlagIcon = needsNumber(proposal) ? Lock : TriangleAlert;
+  const FlagIcon = needsNumber(proposal) ? LockIcon : WarningIcon;
   return (
     <AppButton
       variant="ghost"

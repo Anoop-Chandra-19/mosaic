@@ -1,5 +1,5 @@
 import { useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
-import { Search } from 'lucide-react';
+import { MagnifyingGlassIcon } from '@phosphor-icons/react';
 import { AppButton, AppInput, Text, textVariantClasses } from '@/components/ui-kit';
 import { isSameShortcut, readShortcutCombo } from '@/lib/keyboardShortcuts';
 import {
@@ -162,7 +162,7 @@ export function ShortcutsPanel({ isEmbedded = false, place, footerAction }: Shor
         )}
       >
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-2.25 size-3.25 -translate-y-1/2 text-ink-faint" />
+          <MagnifyingGlassIcon className="pointer-events-none absolute top-1/2 left-2.25 size-3.25 -translate-y-1/2 text-ink-faint" />
           <AppInput
             value={query}
             spellCheck={false}

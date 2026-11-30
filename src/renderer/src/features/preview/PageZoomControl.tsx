@@ -1,4 +1,4 @@
-import { Minus, Plus } from 'lucide-react';
+import { MinusIcon, PlusIcon } from '@phosphor-icons/react';
 import { AppButton } from '@/components/ui-kit';
 import { shortcutLabel } from '@/lib/keyboardShortcuts';
 import { PREVIEW_ZOOM_RANGE } from '@/stores/uiStore';
@@ -45,7 +45,7 @@ export function PageZoomControl({
         disabled={isTextRead || value <= PREVIEW_ZOOM_RANGE.min}
         onClick={() => onStep(-1)}
       >
-        <Minus className={icon} />
+        <MinusIcon className={icon} />
       </AppButton>
       <AppButton
         variant="ghost"
@@ -70,7 +70,7 @@ export function PageZoomControl({
         disabled={value >= PREVIEW_ZOOM_RANGE.max}
         onClick={() => onStep(1)}
       >
-        <Plus className={icon} />
+        <PlusIcon className={icon} />
       </AppButton>
     </span>
   );

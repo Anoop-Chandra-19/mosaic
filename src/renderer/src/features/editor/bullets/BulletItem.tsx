@@ -1,16 +1,16 @@
 import { useContext, useRef, useState, type KeyboardEvent } from 'react';
 import {
-  ArrowDown,
-  ArrowUp,
-  Copy,
-  Ellipsis,
-  Eye,
-  EyeOff,
-  Merge,
-  Pencil,
-  Split,
-  Trash2,
-} from 'lucide-react';
+  ArrowDownIcon,
+  ArrowUpIcon,
+  CopyIcon,
+  DotsThreeIcon,
+  EyeIcon,
+  EyeSlashIcon,
+  ArrowsMergeIcon,
+  PencilSimpleIcon,
+  ArrowsSplitIcon,
+  TrashIcon,
+} from '@phosphor-icons/react';
 import {
   AppButton,
   AppTooltip,
@@ -260,7 +260,7 @@ export function BulletItem({
                     aria-label="Bullet actions"
                     className={HIDDEN_WHILE_READING}
                   >
-                    <Ellipsis />
+                    <DotsThreeIcon />
                   </AppButton>
                 </AppMenuTrigger>
                 <AppMenuContent
@@ -275,7 +275,7 @@ export function BulletItem({
                   }}
                 >
                   <AppMenuItem onSelect={toggle}>
-                    {bullet.selected ? <EyeOff /> : <Eye />}
+                    {bullet.selected ? <EyeSlashIcon /> : <EyeIcon />}
                     {bullet.selected ? 'Leave off the resume' : 'Put on the resume'}
                   </AppMenuItem>
                   <AppMenuItem
@@ -283,11 +283,11 @@ export function BulletItem({
                       afterMenu.current = () => setEditing({});
                     }}
                   >
-                    <Pencil />
+                    <PencilSimpleIcon />
                     Edit text
                   </AppMenuItem>
                   <AppMenuItem onSelect={duplicate}>
-                    <Copy />
+                    <CopyIcon />
                     Duplicate
                   </AppMenuItem>
                   <AppMenuSeparator />
@@ -297,7 +297,7 @@ export function BulletItem({
                       afterMenu.current = () => setEditing({ startsSplitting: true });
                     }}
                   >
-                    <Split />
+                    <ArrowsSplitIcon />
                     Split bullet
                   </AppMenuItem>
                   <AppMenuItem
@@ -306,21 +306,21 @@ export function BulletItem({
                       afterMenu.current = () => startMerge?.(bullet.text);
                     }}
                   >
-                    <Merge />
+                    <ArrowsMergeIcon />
                     Merge with bullet below
                   </AppMenuItem>
                   <AppMenuSeparator />
                   <AppMenuItem disabled={isFirst} onSelect={onMoveUp}>
-                    <ArrowUp />
+                    <ArrowUpIcon />
                     Move up
                   </AppMenuItem>
                   <AppMenuItem disabled={isLast} onSelect={onMoveDown}>
-                    <ArrowDown />
+                    <ArrowDownIcon />
                     Move down
                   </AppMenuItem>
                   <AppMenuSeparator />
                   <AppMenuItem variant="destructive" onSelect={remove}>
-                    <Trash2 />
+                    <TrashIcon />
                     Delete bullet
                   </AppMenuItem>
                 </AppMenuContent>

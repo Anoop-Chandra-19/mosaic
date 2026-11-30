@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Square } from 'lucide-react';
+import { SquareIcon } from '@phosphor-icons/react';
 import { AppButton, AppTextarea, Text } from '@/components/ui-kit';
 import { dismissNotice, type NoticeSource } from '@/stores/agentNoticeStore';
 import { startNewConversation, useConversationStore } from '@/stores/conversationStore';
@@ -98,7 +98,7 @@ export function AgentPromptBox() {
             <Text variant="meta">{running ? 'Esc' : 'Enter'}</Text>
             {running ? (
               <AppButton size="xs" variant="outline" onClick={() => stopAgentRun(running.runId)}>
-                <Square className="size-2.5 fill-current" />
+                <SquareIcon className="size-2.5" weight="fill" />
                 Stop
               </AppButton>
             ) : (

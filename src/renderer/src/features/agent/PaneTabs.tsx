@@ -1,5 +1,5 @@
 import type { Ref } from 'react';
-import { ChevronRight, MessageSquare } from 'lucide-react';
+import { CaretRightIcon, ChatIcon } from '@phosphor-icons/react';
 import {
   AppButton,
   AppTabs,
@@ -43,9 +43,9 @@ export function PaneTabs({ sessionsRef, onOpenSessions }: PaneTabsProps) {
         <div className="absolute right-2 bottom-0 flex">
           <AppTooltip content="All conversations">
             <AppButton ref={sessionsRef} variant="tab" shape="tab" onClick={onOpenSessions}>
-              <MessageSquare className="size-3" />
+              <ChatIcon className="size-3" />
               Sessions
-              <ChevronRight className="size-2.5 text-ink-faint" />
+              <CaretRightIcon className="size-2.5 text-ink-faint" />
             </AppButton>
           </AppTooltip>
         </div>

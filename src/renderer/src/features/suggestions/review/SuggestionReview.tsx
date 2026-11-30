@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
-import { Check } from 'lucide-react';
+import { CheckIcon } from '@phosphor-icons/react';
 import { AppButton, AppTooltip, Text } from '@/components/ui-kit';
 import { formatPaneWidth, startPaneResize } from '@/lib/paneResize';
 import { matchesAction } from '@/stores/shortcutBindings';
@@ -455,7 +455,7 @@ function NothingWaiting({ onBack }: { onBack: () => void }) {
   return (
     <div className="m-auto flex max-w-75 flex-col items-center gap-2 p-6 text-center">
       <span className="grid size-9 place-items-center rounded-[0.625rem] bg-line text-ink-muted">
-        <Check className="size-4.5" />
+        <CheckIcon className="size-4.5" />
       </span>
       <Text as="p" variant="title">
         Nothing waiting

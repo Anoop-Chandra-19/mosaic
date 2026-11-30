@@ -1,4 +1,4 @@
-import { Eye, EyeOff } from 'lucide-react';
+import { EyeIcon, EyeSlashIcon } from '@phosphor-icons/react';
 import { DIFF_MARKS } from '@/features/document-diff/diffMarks';
 import { cn } from '@/lib/utils';
 import { BlockBody } from './BlockBody';
@@ -17,7 +17,7 @@ export function SelectBody(props: SuggestionBodyProps) {
       <SuggestedText className={cn(!change.selected && DIFF_MARKS.removed)}>
         {change.before}
       </SuggestedText>
-      <TagLine icon={change.selected ? Eye : EyeOff}>
+      <TagLine icon={change.selected ? EyeIcon : EyeSlashIcon}>
         {change.selected
           ? 'Back on the page.'
           : 'Off the page, still in your content. Show it again from the editor any time.'}
