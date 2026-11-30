@@ -12,6 +12,7 @@
     "db:freeze": "node scripts/freeze-migrations.ts",
     "build": "tsc -b && electron-vite build",
     "preview": "electron-vite preview",
+    "icon": "electron scripts/app-icon/renderAppIcon.ts",
     "package": "tsc -b && electron-vite build --mode release && electron-builder",
     "lint": "eslint .",
     "check:deps": "depcruise --config .dependency-cruiser.cjs src",
