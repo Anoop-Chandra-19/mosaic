@@ -26,6 +26,8 @@ import {
   type HelpMenuCommand,
   MODEL_PROVIDERS_CHANNELS,
   SECRETS_CHANNELS,
+  WINDOW_THEME,
+  type WindowTheme,
 } from '@shared/ipc/appChannels';
 import {
   AGENT_CHANNELS,
@@ -165,6 +167,8 @@ contextBridge.exposeInMainWorld('mosaic', {
   ...(dev && { dev }),
   app: {
     eraseAll: (): Promise<EraseResult> => ipcRenderer.invoke(ERASE_ALL),
+    /** The theme changed; main recolours the window and its buttons. */
+    setWindowTheme: (theme: WindowTheme): Promise<void> => ipcRenderer.invoke(WINDOW_THEME, theme),
     /** A Help menu item was chosen. */
     onHelpMenu: (answer: (command: HelpMenuCommand) => void) => {
       if (helpMenuRegistered) return;

@@ -1,5 +1,6 @@
 import { CaretLeftIcon, WarningIcon } from '@phosphor-icons/react';
 import { AppButton, AppToggleGroup, AppToggleGroupItem, Text } from '@/components/ui-kit';
+import { TitleBar } from '@/components/TitleBar';
 import { transitionClasses } from '@/features/view-transitions/transitionClasses';
 import { formatCount } from '@/lib/formatCount';
 import { cn } from '@/lib/utils';
@@ -89,9 +90,9 @@ export function ReviewBar({
     onDroppedAll(ids);
   };
   return (
-    <header
+    <TitleBar
       className={cn(
-        'flex shrink-0 items-center justify-between gap-3.5 border-b border-line bg-background px-3 py-2.25',
+        'flex items-center justify-between gap-3.5 py-2.25',
         transitionClasses({ name: 'bar', motion: 'lockstep' })
       )}
     >
@@ -154,7 +155,7 @@ export function ReviewBar({
           )}
         </div>
       )}
-    </header>
+    </TitleBar>
   );
 }
 

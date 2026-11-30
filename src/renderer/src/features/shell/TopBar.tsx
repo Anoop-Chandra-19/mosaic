@@ -10,6 +10,7 @@ import {
 } from '@phosphor-icons/react';
 import { AppButton, Text } from '@/components/ui-kit';
 import { MosaicMark } from '@/components/MosaicMark';
+import { TitleBar } from '@/components/TitleBar';
 import { redoShortcutLabel, shortcutLabel } from '@/lib/keyboardShortcuts';
 import { useOverlayStore } from '@/stores/overlayStore';
 import { usePreviewStore } from '@/stores/previewStore';
@@ -43,7 +44,7 @@ export function TopBar() {
   const previewing = usePreviewStore((s) => s.preview !== null);
 
   return (
-    <header className="flex h-[3.125rem] shrink-0 items-center justify-between gap-3 border-b border-line bg-background pr-2.5 pl-3">
+    <TitleBar className="flex h-[3.125rem] items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-2.25">
         <MosaicMark size="sm" />
         <Text variant="editor">Mosaic</Text>
@@ -160,6 +161,6 @@ export function TopBar() {
           Export
         </AppButton>
       </div>
-    </header>
+    </TitleBar>
   );
 }
