@@ -203,6 +203,12 @@ test('hiding and showing the sidebar and the assistant each run one transition',
   await page.reload();
   const pane = page.getByRole('complementary', { name: 'Assistant' });
   await expect(pane).toBeVisible();
+  // Open and close a dialog first: the pane must still slide after a dialog has closed.
+  await page.getByRole('main').click({ position: { x: 20, y: 200 } });
+  await page.keyboard.press('Control+s');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
   const paneTransitions = await watchTransitions(page);
 
   await page.keyboard.press('Control+\\');
