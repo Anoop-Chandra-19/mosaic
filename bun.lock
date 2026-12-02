@@ -29,7 +29,7 @@
         "cmdk": "^1.1.1",
         "cn": "^0.3.3",
         "dependency-cruiser": "^18.9.0",
-        "electron": "^44.12.0",
+        "electron": "^45.6.0",
         "electron-builder": "^26.18.0",
         "electron-vite": "^5.0.0",
         "eslint": "^9.39.5",
@@ -41,7 +41,7 @@
         "immer": "^11.2.14",
         "lint-staged": "^16.4.0",
         "oxfmt": "0.72.0",
-        "pdfjs-dist": "6.3.289",
+        "pdfjs-dist": "^6.3.289",
         "radix-ui": "^1.8.1",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
@@ -1026,7 +1026,7 @@
 
     "ejs": ["ejs@3.1.10", "", { "dependencies": { "jake": "^10.8.5" }, "bin": "bin/cli.js" }, "sha512-UeJmFfOrAQS8OJWPZ4qtgHyWExa088/MtK5UEyoJGFH67cDEXkZSviOiKRCZ4Xij0zxI3JECgYs3oKx+AizQBA=="],
 
-    "electron": ["electron@44.12.0", "", { "dependencies": { "@electron-internal/extract-zip": "^1.0.1", "@electron/get": "^5.0.0", "@types/node": "^24.9.0" }, "bin": { "electron": "cli.js", "install-electron": "install.js" } }, "sha512-phTGrXLGfgkEwjuBZNgfVs0a5fdvjktJacvB+dDirGuLJ0V5Q+SV9edrsw4qfH0Xt+S3jd+IA+UHIuCs8VvSjQ=="],
+    "electron": ["electron@45.6.0", "", { "dependencies": { "@electron-internal/extract-zip": "^1.0.1", "@electron/get": "^5.0.0", "@types/node": "^24.9.0" }, "bin": { "electron": "cli.js", "install-electron": "install.js" } }, "sha512-VdYIieKa8Ym/xH5PSaxguULWw1UA8MI9/EJO3h7H/JkUMNKAPhHoeEj4E/qEleexDBADoyhLcvpJ/KKdZ0LBBg=="],
 
     "electron-builder": ["electron-builder@26.18.1", "", { "dependencies": { "app-builder-lib": "26.18.1", "builder-util": "26.18.1", "builder-util-runtime": "9.7.1", "chalk": "^4.1.2", "ci-info": "^4.2.0", "dmg-builder": "26.18.1", "fs-extra": "^10.1.0", "lazy-val": "^1.0.5", "simple-update-notifier": "2.0.0", "yargs": "^17.6.2" }, "bin": { "electron-builder": "cli.js", "install-app-deps": "install-app-deps.js" } }, "sha512-uA3To9X/D4ozwP8k/o/MCfKi/xETyPV0FkhTaqdgIT679uexsQ8QFE+PhF8x6PY8W1jIJrw9/yadTuOWTpmAew=="],
 
