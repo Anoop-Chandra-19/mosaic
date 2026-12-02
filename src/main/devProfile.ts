@@ -9,12 +9,12 @@ import { app } from 'electron';
 /**
  * The app ID unpackaged runs give Linux desktops, after the convention for development
  * builds. Installed Mosaic uses `desktopName` from package.json, `dev.anoopchandra.Mosaic`.
- * Sharing it let launchers and docks mistake a dev window for the installed app, and focus
- * it instead of starting Mosaic.
+ * They need different IDs. With the same ID, launchers and docks think a dev window is the
+ * installed app, and focus that window instead of starting Mosaic.
  */
 const DEV_DESKTOP_NAME = 'dev.anoopchandra.Mosaic.Devel.desktop';
 
-/** Must run before `ready`: windows take their Wayland app_id and X11 WM_CLASS from it. */
+/** Call this before `ready`. Windows take their Wayland app_id and X11 WM_CLASS from this name. */
 export function nameDevAppForLinuxDesktops(): void {
   if (!app.isPackaged && process.platform === 'linux') app.setDesktopName(DEV_DESKTOP_NAME);
 }

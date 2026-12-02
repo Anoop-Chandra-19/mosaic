@@ -29,6 +29,9 @@ import {
 import { ReadBoundary } from '@/components/ReadBoundary';
 import { formatRelativeTime } from '@shared/time/formatTime';
 import { cn } from '@/lib/utils';
+import { easeHeightChanges } from '@/lib/motion/easeHeightChanges';
+import { foldAway } from '@/lib/motion/presenceMotions';
+import { usePresenceMotion } from '@/lib/motion/usePresenceMotion';
 import { useOverlayStore } from '@/stores/overlayStore';
 import { usePreviewStore } from '@/stores/previewStore';
 import { attempt, showToast } from '@/stores/toastStore';
@@ -160,9 +163,17 @@ export function TemplateCard({ template, active, expanded, onToggle }: TemplateC
   };
 
   const Chevron = expanded ? CaretDownIcon : CaretRightIcon;
+  // The history stays on screen while its space folds closed. The card eases its height when
+  // the history opens, loads, and closes.
+  const {
+    shown: shownHistory,
+    isLeaving: isHistoryLeaving,
+    ref: historyRef,
+  } = usePresenceMotion(expanded ? template.id : null, template.id, foldAway);
 
   return (
     <div
+      ref={easeHeightChanges}
       className={cn(
         // Clip, not hidden: a card that could scroll would pin the history's day headers
         // inside itself instead of to the sidebar.
@@ -281,9 +292,12 @@ export function TemplateCard({ template, active, expanded, onToggle }: TemplateC
         </div>
       </div>
 
-      {expanded && (
+      {shownHistory && (
         <div
-          className="border-t border-line bg-background px-3 pt-2.5 pb-3"
+          ref={historyRef}
+          inert={isHistoryLeaving}
+          aria-hidden={isHistoryLeaving || undefined}
+          className="overflow-clip border-t border-line bg-background px-3 pt-2.5 pb-3 animate-in fade-in-0 duration-200 motion-reduce:animate-none"
           {...(active && tourTargetProps('history'))}
         >
           <div className="flex items-center justify-between">
