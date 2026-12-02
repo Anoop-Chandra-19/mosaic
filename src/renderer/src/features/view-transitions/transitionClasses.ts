@@ -24,6 +24,7 @@ const MOTION_CLASS = {
   reclaim: '[view-transition-class:reclaim]',
   fade: '[view-transition-class:fade]',
   'slide-away slide-in': '[view-transition-class:slide-away_slide-in]',
+  'slide-away slide-in at-end': '[view-transition-class:slide-away_slide-in_at-end]',
   lockstep: '[view-transition-class:lockstep]',
   // Move without stretching the content; at-end keeps it aligned to the right edge.
   glide: '[view-transition-class:glide]',

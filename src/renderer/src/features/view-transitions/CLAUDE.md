@@ -30,7 +30,9 @@ CSS uses motion names, not element or feature names. Add complete class strings 
 - `surfaceAround.ts`: whether a matching view is requested, visible, or still closing.
 - `pageHandoff.ts`: prepares the preview and transfers the page's transition name to
   history/review. Its sets list which views share the page and which open at fit zoom.
-- `sideHandover.ts`: enables separate side-panel animations for review, not history.
+- `sideHandover.ts`: how the side panels leave for a view that replaces the workspace. They
+  slide off to their edges by default (`slide`); review's inspector takes the assistant's
+  column instead (`handover`). A new view in `REPLACES_THE_WORKSPACE` slides them too.
 - `useSettledSurface.ts`: the current view after its animation finishes; used by the tour.
 - `whenViewTransitionsSettle.ts`: waits for the current transition to finish.
 - `changeInViewTransition.ts`: animates updates React does not already animate.
@@ -45,7 +47,7 @@ CSS uses motion names, not element or feature names. Add complete class strings 
 | `handoff`                           | Move the page between containers                              | Preview ↔ history/review    |
 | `handoff in-place`                  | Move the existing page without two images                     | Side-panel layout changes   |
 | `step` + `step-back`/`step-forward` | Slide from the left/right                                     | Review page ↔ cards         |
-| `slide-in`, `slide-away`            | Slide a panel left; `at-end` slides right                     | Side panels                 |
+| `slide-in`, `slide-away`            | Slide a panel left; `at-end` slides right                     | Side panels; history        |
 | `reclaim`                           | Resize into space beside a panel                              | History list                |
 | `glide`                             | Move content without stretching; `at-end` aligns right        | Preview bar ends            |
 | `crossfade` (type)                  | Fade between the UI before and after an update                | Tour ending; Apply and undo |
@@ -82,7 +84,7 @@ CSS uses motion names, not element or feature names. Add complete class strings 
 - A page/card step must not replay the inspector's vertical push.
 - Use local motion (`lib/motion/stepIn.ts`) for repeated history-version key presses.
   View transitions would block each press.
-- Use `useIsSideHandover` for side-panel transition names. Use `useIsSurfaceAround` to
+- Use `useSideExit` for side-panel transition names and their motion. Use `useIsSurfaceAround` to
   disable the preview bar's separate animations while any surface is opening, open, or closing.
 - Animate the preview bar's ends separately with `glide`; one image would stretch the bar.
 - Reduced motion disables animations, not the view change.

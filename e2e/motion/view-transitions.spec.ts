@@ -16,23 +16,55 @@ interface Started {
   ran: boolean | null;
 }
 
+/** The side panels' transition names, whose animations `takeSideAnimations` reports. */
+const SIDE_NAMES = ['sidebar', 'assist'];
+
 async function watchTransitions(page: Page) {
-  await page.evaluate(() => {
+  await page.evaluate((sideNames) => {
     const started: { types: string[]; ran: boolean | null }[] = [];
-    (window as unknown as { started: typeof started }).started = started;
+    const sideAnimations: string[][] = [];
+    const watched = window as unknown as {
+      started: typeof started;
+      sideAnimations: typeof sideAnimations;
+    };
+    watched.started = started;
+    watched.sideAnimations = sideAnimations;
     const start = document.startViewTransition.bind(document);
     document.startViewTransition = ((options: { types?: string[] }) => {
       const record = { types: [...(options?.types ?? [])], ran: null as boolean | null };
       started.push(record);
       const transition = start(options as never);
       transition.ready.then(
-        () => (record.ran = true),
+        () => {
+          record.ran = true;
+          sideAnimations.push(readSideAnimations());
+        },
         () => (record.ran = false)
       );
       return transition;
     }) as typeof document.startViewTransition;
-  });
+
+    /** Each side panel's animations, as `pseudo-element animation`, sorted. */
+    function readSideAnimations(): string[] {
+      return document
+        .getAnimations()
+        .flatMap((animation) => {
+          const pseudo = (animation.effect as KeyframeEffect | null)?.pseudoElement ?? '';
+          const isSide = sideNames.some((name) => pseudo.endsWith(`(${name})`));
+          const name = (animation as CSSAnimation).animationName;
+          return isSide && name ? [`${pseudo} ${name}`] : [];
+        })
+        .sort();
+    }
+  }, SIDE_NAMES);
   return {
+    /** What the side panels animated in each transition that ran since the last call. */
+    async takeSideAnimations(): Promise<string[][]> {
+      return page.evaluate(() => {
+        const watched = window as unknown as { sideAnimations: string[][] };
+        return watched.sideAnimations.splice(0);
+      });
+    },
     /** The transitions started since the last call, once each has run or been skipped. */
     async take(count: number): Promise<Started[]> {
       await page.waitForFunction(
@@ -218,6 +250,21 @@ test('hiding and showing the sidebar and the assistant each run one transition',
   await page.keyboard.press('Control+\\');
   await expect(pane).toBeVisible();
   expect(await paneTransitions.take(1)).toEqual([{ types: [], ran: true }]);
+  await paneTransitions.takeSideAnimations();
+
+  // The history slides both panels off to their own edges, and back when it closes.
+  await page.keyboard.press('Control+Shift+H');
+  await expect(page.getByRole('region', { name: /^History of/ })).toBeVisible();
+  await page.keyboard.press('Control+Shift+H');
+  await expect(page.getByRole('region', { name: /^History of/ })).toBeHidden();
+  expect(await paneTransitions.take(2)).toEqual([
+    { types: [], ran: true },
+    { types: [], ran: true },
+  ]);
+  expect(await paneTransitions.takeSideAnimations()).toEqual([
+    ['::view-transition-old(assist) slide-away', '::view-transition-old(sidebar) slide-away'],
+    ['::view-transition-new(assist) slide-in', '::view-transition-new(sidebar) slide-in'],
+  ]);
   expect(errors).toEqual([]);
 });
 
