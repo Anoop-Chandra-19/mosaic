@@ -1,9 +1,23 @@
 import path from 'node:path';
 import { app } from 'electron';
 
-// Unpackaged runs (`bun run dev`, `preview`) keep their data in the repo's gitignored
-// .dev-data/, apart from an installed Mosaic's; `bun run dev:reset` wipes it. An explicit
-// --user-data-dir (the e2e tests) wins.
+// Unpackaged runs (`bun run dev`, `preview`, the e2e tests) are kept apart from an installed
+// Mosaic. They keep their data in the repo's gitignored .dev-data/, which `bun run dev:reset`
+// wipes; an explicit --user-data-dir (the e2e tests) wins. On Linux they also name
+// themselves with an ID of their own.
+
+/**
+ * The app ID unpackaged runs give Linux desktops, after the convention for development
+ * builds. Installed Mosaic uses `desktopName` from package.json, `dev.anoopchandra.Mosaic`.
+ * Sharing it let launchers and docks mistake a dev window for the installed app, and focus
+ * it instead of starting Mosaic.
+ */
+const DEV_DESKTOP_NAME = 'dev.anoopchandra.Mosaic.Devel.desktop';
+
+/** Must run before `ready`: windows take their Wayland app_id and X11 WM_CLASS from it. */
+export function nameDevAppForLinuxDesktops(): void {
+  if (!app.isPackaged && process.platform === 'linux') app.setDesktopName(DEV_DESKTOP_NAME);
+}
 
 /** Must run before the single-instance lock, which lives in the profile. */
 export function redirectDevProfile(): void {
