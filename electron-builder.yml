@@ -26,7 +26,8 @@ npmRebuild: false
 linux:
   target: AppImage
   category: Office
-  # Rendered with build/icon.png by `bun run icon`: one PNG per size the desktop picks from.
+  # `bun run icon` writes these with build/icon.png. There is one PNG for each size, and the
+  # desktop picks the size it needs.
   icon: build/icons
   # Linux desktops find a window's icon through the .desktop file named after its app_id
   # (WM_CLASS on X11). Electron takes both from `desktopName`; this names the file to match.
@@ -37,20 +38,23 @@ flatpak:
   runtime: org.freedesktop.Platform
   sdk: org.freedesktop.Sdk
   runtimeVersion: '26.08'
-  # Electron's base app for Flatpak: zypak, which runs Chromium's sandbox inside Flatpak's.
+  # Electron's base app for Flatpak. It includes zypak, which lets Chromium's sandbox run
+  # inside the Flatpak sandbox.
   base: org.electronjs.Electron2.BaseApp
   baseVersion: '26.08'
-  # The branch installs follow for updates; changing it after a release strands them.
+  # Installed copies take updates from this branch. If it changes after a release, those
+  # copies stop getting updates.
   branch: stable
-  # Only what Mosaic uses. No folder access: the Open and Save dialogs go through the
-  # desktop's file portal, which grants the one file the user picks. Mosaic's own data
-  # goes in ~/.var/app/dev.anoopchandra.Mosaic/, which Flatpak gives every app.
+  # Mosaic asks only for what it uses. It has no folder access: the Open and Save dialogs
+  # go through the desktop's file portal, which grants the one file the user picks.
+  # Mosaic's own data goes in ~/.var/app/dev.anoopchandra.Mosaic/, which Flatpak gives
+  # every app.
   finishArgs:
     - --socket=wayland
     - --socket=fallback-x11
     - --share=ipc
     - --device=dri
-    # The assistant's model providers, and a model server the user runs.
+    # The assistant needs the network to reach model providers and a model server the user runs.
     - --share=network
     # API keys go in the desktop's keychain through the Secret Service.
     - --talk-name=org.freedesktop.secrets

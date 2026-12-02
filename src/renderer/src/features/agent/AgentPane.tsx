@@ -92,7 +92,8 @@ export function AgentPane() {
       }}
       className={cn(
         'relative flex shrink-0 flex-col border-l border-line bg-pane @max-5xl/workspace:absolute @max-5xl/workspace:inset-y-0 @max-5xl/workspace:right-0 @max-5xl/workspace:z-20 @max-5xl/workspace:shadow-overlay',
-        // Hands this column to the review's inspector, or slides off to the right for history.
+        // For review, the pane gives its column to the review's inspector. For history, it slides
+        // off to the right.
         transitionClasses({
           name: 'assist',
           motion: sideExit === 'slide' ? 'slide-away slide-in at-end' : 'handover-upper',
