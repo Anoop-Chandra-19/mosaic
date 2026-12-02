@@ -13,9 +13,12 @@ import { CurrentChange, useChangeCursor } from '@/features/document-diff/changeC
 import { decorateChanges } from '@/features/document-diff/changeDecorations';
 import { putGoneBack } from '@/features/document-diff/pageMarks';
 import {
-  useVersionPreviewComparison,
+  useVersionComparison,
   type VersionPreviewComparison,
 } from '@/features/history/useVersionPreviewComparison';
+import { easeHeightChanges } from '@/lib/motion/easeHeightChanges';
+import { foldAway } from '@/lib/motion/presenceMotions';
+import { usePresenceMotion } from '@/lib/motion/usePresenceMotion';
 import { VersionPreviewBanner } from '@/features/history/VersionPreviewBanner';
 import { useIsPageHandedOff } from '@/features/view-transitions/pageHandoff';
 import { tourTargetProps } from '@/features/onboarding/tourTargets';
@@ -24,8 +27,8 @@ import { transitionClasses } from '@/features/view-transitions/transitionClasses
 import { usePreviewStore } from '@/stores/previewStore';
 import { useUiStore } from '@/stores/uiStore';
 
-// A part of the bar that gives way as the preview narrows: it fades while its width (and
-// the margin after it) closes, so its neighbours slide over, then can't be focused.
+// A part of the bar that hides as the preview narrows. It fades while its width and the
+// margin after it close, so the parts beside it slide over. Once hidden, it can't be focused.
 const COLLAPSIBLE =
   'max-w-40 overflow-hidden transition-[max-width,margin,opacity,visibility] duration-180 ease-settle motion-reduce:transition-none';
 const COLLAPSE_BELOW_MD = `${COLLAPSIBLE} @max-md/preview:invisible @max-md/preview:mr-0 @max-md/preview:max-w-0 @max-md/preview:opacity-0`;
@@ -48,7 +51,19 @@ export function PreviewPanel() {
   const meta = usePreviewStore((s) => s.previewMeta);
   const setMeta = usePreviewStore((s) => s.setPreviewMeta);
   const isMarked = usePreviewStore((s) => s.arePreviewMarksShown);
-  const comparison = useVersionPreviewComparison();
+  // The banner keeps the version on screen while it folds away, after the store has let it go.
+  // Everything else shows the draft as soon as the reading ends.
+  const {
+    shown: bannerPreview,
+    isLeaving: isBannerLeaving,
+    ref: bannerRef,
+  } = usePresenceMotion(
+    usePreviewStore((s) => s.preview),
+    'version-preview',
+    foldAway
+  );
+  const bannerComparison = useVersionComparison(bannerPreview);
+  const comparison = isBannerLeaving ? null : bannerComparison;
   const preview = comparison?.preview;
   // No place is being read until the first step or click.
   const changeCursor = useChangeCursor(
@@ -61,8 +76,9 @@ export function PreviewPanel() {
   const shown = useFitPreviewForHandoff(scrollRef);
   const isPageHandedOff = useIsPageHandedOff();
   const isSidePanelMoving = useIsSidePanelMoving();
-  // The bar's two ends glide as the sidebar or the pane come and go, and the page stays one
-  // image; while a surface does, the bar moves with the workspace and the page is handed off.
+  // When only the sidebar or the assistant pane opens or closes, the bar's two ends glide and
+  // the page stays one image. When a view such as history opens or closes, the bar moves with
+  // the workspace and the page moves into that view.
   const isOnlySidesMoving = !useIsSurfaceAround(() => true);
 
   useEffect(() => {
@@ -70,7 +86,7 @@ export function PreviewPanel() {
     document.documentElement.dataset.paperSize = paperSize;
   }, [paperSize]);
 
-  // One page is the thing to aim for, so anything longer is called out rather than stated.
+  // A resume should fit on one page, so a longer one gets a warning style, not just a count.
   const runsLong = meta.totalPages > 1;
 
   return (
@@ -79,15 +95,26 @@ export function PreviewPanel() {
       className="@container/preview flex flex-1 flex-col overflow-hidden bg-background"
       {...tourTargetProps('preview')}
     >
-      {comparison && (
-        <VersionPreviewBanner
-          key={comparison.preview.version.id}
-          comparison={comparison}
-          pageRef={scrollRef}
-          cursor={changeCursor.index}
-          onCursorChange={changeCursor.moveTo}
-        />
-      )}
+      {/* The panel eases its height as the banner arrives or changes, so the page below
+          moves down instead of jumping. */}
+      <div ref={easeHeightChanges} className="shrink-0 overflow-clip">
+        {bannerComparison && (
+          <div
+            ref={bannerRef}
+            inert={isBannerLeaving}
+            aria-hidden={isBannerLeaving || undefined}
+            className="flow-root overflow-clip animate-in fade-in-0 duration-200 motion-reduce:animate-none"
+          >
+            <VersionPreviewBanner
+              key={bannerComparison.preview.version.id}
+              comparison={bannerComparison}
+              pageRef={scrollRef}
+              cursor={changeCursor.index}
+              onCursorChange={changeCursor.moveTo}
+            />
+          </div>
+        )}
+      </div>
       <div className="flex h-10 shrink-0 items-center justify-between gap-2.5 border-b border-line bg-background px-3">
         <div
           className={cn(
@@ -99,7 +126,7 @@ export function PreviewPanel() {
             })
           )}
         >
-          {/* "Reading v7" stays at any width: it's what says this isn't the draft. */}
+          {/* "Reading v7" stays at any width, because it is what tells the user this isn't the draft. */}
           <Text variant="eyebrow" className={cn('mr-2 truncate', !preview && COLLAPSE_BELOW_MD)}>
             {preview ? `Reading ${preview.label}` : 'Live Preview'}
           </Text>
@@ -127,7 +154,7 @@ export function PreviewPanel() {
             })
           )}
         >
-          {/* A narrow preview gives the page all the room it has; zooming can wait. */}
+          {/* A narrow preview hides the zoom control, so the page gets all the room there is. */}
           <div className={cn('mr-1.5', COLLAPSE_BELOW_SM)}>
             <PageZoomControl
               value={previewZoom}
@@ -173,7 +200,7 @@ export function PreviewPanel() {
         <CurrentChange
           value={{
             currentId: changeCursor.currentId,
-            // With the page held to pan, a click is the end of a drag.
+            // While the page is held to pan, a click ends a drag and doesn't pick a change.
             pick: (id) => !canvas.readyToPan && changeCursor.pick(id),
           }}
         >

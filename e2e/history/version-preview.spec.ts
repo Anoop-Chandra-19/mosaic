@@ -47,6 +47,13 @@ test('a version read in the sheet is marked against the draft and stepped throug
   await expect(sheet).toContainText('2 places');
   await expect(pageMarks(page).first()).toBeVisible();
 
+  // The page moves down while the banner's space eases open, so wait for it to stop before
+  // measuring where the bar is.
+  await sheet.evaluate((main) =>
+    Promise.all(
+      (main.firstElementChild?.getAnimations() ?? []).map((animation) => animation.finished)
+    )
+  );
   // The bar in the margin says on hover what the line does.
   const bar = await sheet.locator('[data-preview-stack] .w-\\[2\\.5px\\]').first().boundingBox();
   if (!bar) throw new Error('No bar in the margin');
