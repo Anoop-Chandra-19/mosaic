@@ -31,6 +31,29 @@ linux:
   # Linux desktops find a window's icon through the .desktop file named after its app_id
   # (WM_CLASS on X11). Electron takes both from `desktopName`; this names the file to match.
   syncDesktopName: true
+# `bun run package:flatpak`. Building needs flatpak-builder, and Flathub as a remote for the
+# runtime and Electron base app, which are installed for the current user on the first build.
+flatpak:
+  runtime: org.freedesktop.Platform
+  sdk: org.freedesktop.Sdk
+  runtimeVersion: '26.08'
+  # Electron's base app for Flatpak: zypak, which runs Chromium's sandbox inside Flatpak's.
+  base: org.electronjs.Electron2.BaseApp
+  baseVersion: '26.08'
+  # The branch installs follow for updates; changing it after a release strands them.
+  branch: stable
+  # Only what Mosaic uses. No folder access: the Open and Save dialogs go through the
+  # desktop's file portal, which grants the one file the user picks. Mosaic's own data
+  # goes in ~/.var/app/dev.anoopchandra.Mosaic/, which Flatpak gives every app.
+  finishArgs:
+    - --socket=wayland
+    - --socket=fallback-x11
+    - --share=ipc
+    - --device=dri
+    # The assistant's model providers, and a model server the user runs.
+    - --share=network
+    # API keys go in the desktop's keychain through the Secret Service.
+    - --talk-name=org.freedesktop.secrets
 mac:
   target: dmg
   category: public.app-category.productivity
