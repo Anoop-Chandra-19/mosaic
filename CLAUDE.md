@@ -162,6 +162,11 @@ Someone new should understand a module, and how its files connect, in about 30 m
 - Write comments in plain, direct language. Name the thing or action instead of using vague
   phrases or clever shorthand. Explain intent, constraints, units, and compatibility rules;
   don't restate what the code already makes clear.
+- Comments are full sentences with a subject and a verb. Not fragments ("Only what Mosaic
+  uses."), not compressed clauses ("Kept while its space folds closed"), and not figurative
+  verbs ("strands them", "stands on", "hands over"): say what happens.
+- When a change edits a file, rewrite that file's comments and error messages that don't
+  meet these rules, in the same change. Don't sweep files the change doesn't otherwise touch.
 - Write errors in plain, specific language: name what failed and, for mismatches, show
   expected and received values (`Expected new content IDs for "entry", received "split"`).
   Distinguish missing values from wrong ones, and internal bugs from user-correctable
