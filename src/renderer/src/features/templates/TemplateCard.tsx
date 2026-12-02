@@ -1,7 +1,5 @@
 import { useState, type ComponentProps } from 'react';
 import {
-  CaretDownIcon,
-  CaretRightIcon,
   ClockIcon,
   CopyIcon,
   DownloadSimpleIcon,
@@ -26,6 +24,7 @@ import {
   Badge,
   Text,
 } from '@/components/ui-kit';
+import { FoldChevron } from '@/components/FoldChevron';
 import { ReadBoundary } from '@/components/ReadBoundary';
 import { formatRelativeTime } from '@shared/time/formatTime';
 import { cn } from '@/lib/utils';
@@ -105,7 +104,7 @@ export function TemplateCard({ template, active, expanded, onToggle }: TemplateC
       'Could not open that template'
     );
 
-  /** The version in the sheet, or else the newest one. */
+  /** Exports the version being read in the sheet, or the newest version when none is. */
   const exportVersion = async () => {
     try {
       const target =
@@ -162,7 +161,6 @@ export function TemplateCard({ template, active, expanded, onToggle }: TemplateC
     void attempt(deleting, 'Could not delete the template');
   };
 
-  const Chevron = expanded ? CaretDownIcon : CaretRightIcon;
   // The history stays on screen while its space folds closed. The card eases its height when
   // the history opens, loads, and closes.
   const {
@@ -175,8 +173,8 @@ export function TemplateCard({ template, active, expanded, onToggle }: TemplateC
     <div
       ref={easeHeightChanges}
       className={cn(
-        // Clip, not hidden: a card that could scroll would pin the history's day headers
-        // inside itself instead of to the sidebar.
+        // The card uses clip rather than hidden overflow. A card that could scroll would pin
+        // the history's day headers inside itself instead of to the sidebar.
         '@container overflow-clip rounded-[0.5625rem] border bg-pane-raised transition-colors duration-120',
         active ? 'border-amber-line' : 'border-line hover:border-line-strong'
       )}
@@ -192,7 +190,7 @@ export function TemplateCard({ template, active, expanded, onToggle }: TemplateC
           aria-label={`${expanded ? 'Hide' : 'Show'} history of ${template.name}`}
           className="-mx-1 -mt-0.5"
         >
-          <Chevron className="size-3.5" />
+          <FoldChevron isOpen={expanded} className="size-3.5" />
         </AppButton>
 
         <div className="min-w-0 flex-1">

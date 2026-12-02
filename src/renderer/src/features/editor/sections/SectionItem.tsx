@@ -39,7 +39,8 @@ import {
 } from '../editorClasses';
 import { useEditorMenu } from '../useEditorMenu';
 import { useRowInUse } from '../useRowInUse';
-import { EditorFold, FoldChevron } from '../EditorFold';
+import { FoldChevron } from '@/components/FoldChevron';
+import { EditorFold } from '../EditorFold';
 import { InlineEditField } from '../InlineEditField';
 import { swapNeighbours } from '../sort-list/listOrder';
 import { SortGripHandle, SortList, type SortGrip } from '../sort-list/SortList';
@@ -49,19 +50,20 @@ import { EntryCard } from './EntryCard';
 
 interface SectionItemProps {
   section: ResumeSection;
-  /** Just added and still unnamed: show the name open for editing. */
+  /** True when the section was just added and has no name yet. Its name field opens for editing. */
   nameAtStart?: boolean;
   isFirst: boolean;
   isLast: boolean;
   onMoveUp: () => void;
   onMoveDown: () => void;
-  /** Its place in the outline, so it can be dragged. */
+  /** The section's place in the outline, which dragging uses. */
   grip: SortGrip;
 }
 
 /**
- * A section in the outline: a row that opens and closes, with its shown/total count and,
- * on hover, leave-off, add-entry, and a menu. Renaming is in the menu.
+ * A section in the outline. Its row opens and closes the section, and shows how many of its
+ * entries are on the page out of the total. On hover, the row shows buttons that leave the
+ * section off the page, add an entry, and open a menu. Renaming is in the menu.
  */
 export function SectionItem({
   section,
@@ -84,7 +86,8 @@ export function SectionItem({
   const rowRef = useRef<HTMLDivElement>(null);
   const isLanding = useOutlineStore((s) => s.addedSection?.id === section.id);
   const clearAddedSection = useOutlineStore((s) => s.clearAddedSection);
-  // Just added from a menu: into view, and washed once, so it's clear where it went.
+  // A section just added from a menu scrolls into view and is washed with colour once, so the
+  // user can see where it went.
   useEffect(() => {
     const row = rowRef.current;
     if (!isLanding || !row) return;
@@ -93,7 +96,8 @@ export function SectionItem({
     clearAddedSection();
   }, [isLanding, clearAddedSection]);
   const [confirmOpen, setConfirmOpen] = useState(false);
-  // Mounted once asked for, then kept so it can animate closed.
+  // The confirmation mounts the first time it is asked for. It then stays mounted so it can
+  // animate closed.
   const [isConfirmMounted, setIsConfirmMounted] = useState(false);
   const { isMenuOpen, isMenuVisible, setMenuOpen, finishMenuClose } = useEditorMenu();
   const { isInUse, rowProps } = useRowInUse(isMenuVisible || grip.lifted);
@@ -101,7 +105,8 @@ export function SectionItem({
   const renameAfterMenu = useRef(false);
 
   const isHidden = section.hidden === true;
-  // A rename, a move, leaving the page, or something new suggested for this section.
+  // Whether the assistant suggests a change to this section: a rename, a move, leaving it off
+  // the page, or something new.
   const suggestion = useSuggestionDot(section.id);
   const shownCount = section.items.filter((entry) => entry.selected).length;
   // A custom section has no kind to go by, so its icon shows its shape.
@@ -132,7 +137,7 @@ export function SectionItem({
       onOpenChange={(next) => setOpen(section.id, next)}
       className="mb-0.75"
     >
-      {/* The whole row opens and closes the section; its buttons do their own thing. */}
+      {/* Clicking anywhere on the row opens and closes the section. The row's buttons do only their own actions. */}
       <div
         ref={rowRef}
         {...rowProps}
@@ -176,7 +181,8 @@ export function SectionItem({
           <Text
             variant="editor"
             className={cn(
-              // Struck only while off: a selection paints even a transparent line.
+              // The line-through is added only while the section is off the page. A text
+              // selection would paint the line even if it were transparent.
               'min-w-0 truncate transition-colors duration-200',
               isHidden && 'text-ink-faint line-through decoration-line-heavy'
             )}
@@ -343,18 +349,19 @@ export function SectionItem({
   );
 }
 
-/** Room left above a row brought into its pane, so what's above it still shows. */
+/** The space left above a row scrolled into its pane, so what is above it still shows. */
 const LANDING_OFFSET_PX = 56;
-/** How far inside the pane's edges a row counts as in view, and close enough to its place. */
+/** How far inside the pane's edges a row must be to count as in view, or as close enough to its place. */
 const IN_VIEW_MARGIN_PX = 8;
-/** How long a row brought into view is kept there while what the scroll passed is drawn. */
+/** How long a row scrolled into view is held there while the entries the scroll passed are drawn. */
 const LANDING_SETTLE_MS = 1500;
 
 /**
- * Scrolls the pane that holds `row` to it, when it is out of sight; nothing else moves.
- * Entries off screen hold a guessed height until they are drawn (`EntryCard`), so as they
- * come into view they take their real one and push the row on: while the pane's content
- * keeps changing size, it aims again, once any smooth scroll has ended.
+ * Scrolls the pane that holds `row` to it, when the row is out of sight. Nothing else moves.
+ * Entries off screen have a guessed height until they are drawn (`EntryCard`). As they come
+ * into view they take their real height, which pushes the row further down. So while the
+ * pane's content keeps changing size, this scrolls to the row again after any smooth scroll
+ * has ended.
  */
 function showInPane(row: HTMLElement) {
   let pane = row.parentElement;
@@ -381,8 +388,8 @@ function showInPane(row: HTMLElement) {
       pane.scrollTo({ top });
       return;
     }
-    // A long way: jump to a pane short of it, rather than draw every entry on the way, and
-    // glide the rest.
+    // For a long distance, jump to one pane's height short of the row, so the entries on the
+    // way aren't all drawn, and scroll smoothly for the rest.
     if (Math.abs(distance) > pane.clientHeight) {
       pane.scrollTo({ top: top - Math.sign(distance) * pane.clientHeight });
       requestAnimationFrame(aim);

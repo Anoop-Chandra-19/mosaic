@@ -1,23 +1,26 @@
 import { useState, type ReactNode } from 'react';
-import { CaretRightIcon } from '@phosphor-icons/react';
 import { prefersReducedMotion } from '@/lib/motion/motionTiming';
 import { cn } from '@/lib/utils';
 
 interface EditorFoldProps {
   isOpen: boolean;
-  /** For the trigger's `aria-controls`. */
+  /** The ID the trigger's `aria-controls` points to. */
   id?: string;
   className?: string;
   children: ReactNode;
 }
 
 /**
- * Eases between no height and its own, and leaves the page once closed. Clips with room to
- * spare for an editor's ring and a row's hover fill.
+ * A fold eases between no height and its full height, and is removed from the page once it
+ * has closed. Its clipping leaves room for an editor's focus ring and a row's hover fill.
  *
- * Plain CSS rather than Radix's collapsible content, which measures itself as it mounts: a
- * long resume mounts dozens of folds at once, and each measure forced a layout of its own.
- * A fold that mounts open doesn't ease in; one opened later grows from nothing.
+ * The fold is a flow root, so its content's top margin stays inside it and eases with it.
+ * Clipping alone does not hold margins in, so a margin would show outside the closed fold
+ * and disappear in one frame when the fold is removed.
+ *
+ * It uses plain CSS rather than Radix's collapsible content, which measures itself as it
+ * mounts. A long resume mounts dozens of folds at once, and each measurement forced a layout
+ * of its own. A fold that mounts open doesn't ease in; one opened later grows from nothing.
  */
 export function EditorFold({ isOpen, id, className, children }: EditorFoldProps) {
   const [shownOpen, setShownOpen] = useState(isOpen);
@@ -41,7 +44,7 @@ export function EditorFold({ isOpen, id, className, children }: EditorFoldProps)
       onTransitionEnd={finishClosing}
       onTransitionCancel={finishClosing}
       className={cn(
-        'overflow-clip [overflow-clip-margin:0.375rem] [interpolate-size:allow-keywords] transition-[height] duration-200 ease-settle motion-reduce:transition-none',
+        'flow-root overflow-clip [overflow-clip-margin:0.375rem] [interpolate-size:allow-keywords] transition-[height] duration-200 ease-settle motion-reduce:transition-none',
         isOpen ? 'h-auto' : 'h-0',
         hasToggled && 'starting:h-0',
         className
@@ -49,17 +52,5 @@ export function EditorFold({ isOpen, id, className, children }: EditorFoldProps)
     >
       {children}
     </div>
-  );
-}
-
-/** Turns with the fold instead of swapping icons. */
-export function FoldChevron({ isOpen }: { isOpen: boolean }) {
-  return (
-    <CaretRightIcon
-      className={cn(
-        'size-3 transition-transform duration-200 ease-settle motion-reduce:transition-none',
-        isOpen && 'rotate-90'
-      )}
-    />
   );
 }
