@@ -1,6 +1,6 @@
 import { MOTION_EASE, MOTION_MS, prefersReducedMotion } from './motionTiming';
 
-/** Something inside is already animating its height, such as a fold opening. */
+/** Whether something inside the box is already animating its height, such as a fold opening. */
 function isGrowingOnItsOwn(box: HTMLElement): boolean {
   return box
     .getAnimations({ subtree: true })
@@ -15,13 +15,13 @@ function isGrowingOnItsOwn(box: HTMLElement): boolean {
 interface Watch {
   observer: ResizeObserver;
   easing: Animation | null;
-  /** Ref callbacks holding it; a component may detach and reattach its ref as it renders. */
+  /** How many ref callbacks hold this watch. A component may detach and reattach its ref while it renders. */
   holders: number;
 }
 
 /**
- * One watch per box, kept across ref reattachments: a fresh one would measure the box after
- * the very change it should ease.
+ * One watch for each box, kept when its ref is reattached. A new watch would first measure
+ * the box after the change it should ease, so that change would not ease.
  */
 const watches = new WeakMap<HTMLElement, Watch>();
 
@@ -29,8 +29,6 @@ function watchHeight(box: HTMLElement): Watch {
   let shownPx = box.offsetHeight;
   const watch: Watch = { observer: undefined!, easing: null, holders: 0 };
   watch.observer = new ResizeObserver(() => {
-    // Our own easing resizes the box every frame; its end is where the next change starts.
-    if (watch.easing) return;
     const fromPx = shownPx;
     const toPx = box.offsetHeight;
     shownPx = toPx;
@@ -41,8 +39,17 @@ function watchHeight(box: HTMLElement): Watch {
       duration: MOTION_MS.height,
       easing: MOTION_EASE,
     });
+    // The easing changes the box's size in this same frame, which makes the browser warn
+    // that it could not report a resize. So the box is not watched while it eases. When
+    // watching starts again, the observer reports the box's size right away, so a change
+    // made during the easing still eases, starting from where this easing ended.
+    watch.observer.unobserve(box);
     watch.easing = easing;
-    const settle = () => (watch.easing = null);
+    const settle = () => {
+      if (watch.easing !== easing) return;
+      watch.easing = null;
+      if (watch.holders > 0) watch.observer.observe(box);
+    };
     easing.addEventListener('finish', settle);
     easing.addEventListener('cancel', settle);
   });
@@ -51,10 +58,10 @@ function watchHeight(box: HTMLElement): Watch {
 }
 
 /**
- * A ref callback for a box whose height follows its content, such as a dialog: when the
- * content makes it jump, the height eases from the old size to the new one instead of
- * snapping. A change something inside already animates, like a fold, is left to it.
- * Nothing waits on the easing, so it never holds up input.
+ * A ref callback for a box whose height follows its content, such as a dialog. When the
+ * content changes the box's height, the box eases from the old height to the new one
+ * instead of jumping. If something inside already animates its height, like a fold, the
+ * change is left to that animation. Nothing waits for the easing, so it never delays input.
  */
 export function easeHeightChanges(box: HTMLElement | null) {
   if (!box) return;
@@ -68,7 +75,8 @@ export function easeHeightChanges(box: HTMLElement | null) {
 
   return () => {
     held.holders--;
-    // A reattachment comes straight after the detachment, before this runs.
+    // When a ref is reattached, the new attachment runs right after the detachment, before
+    // this check, so a reattached box keeps its watch.
     queueMicrotask(() => {
       if (held.holders > 0) return;
       held.observer.disconnect();
