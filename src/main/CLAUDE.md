@@ -114,6 +114,8 @@ No ORM: `db/` is the layer every other module goes through, and ESLint enforces 
   keyring, which forgets keys at logout. `osKeyring.ts` spots that in `/proc/keys`, undoes
   the write, and reports the keychain unavailable.
 - The keychain service is `Mosaic (dev)` for unpackaged runs and `Mosaic` when installed.
+  On Linux, unpackaged runs also take their own app ID, `dev.anoopchandra.Mosaic.Devel`
+  (`devProfile.ts`), so desktops never mistake a dev window for the installed app.
   e2e launches have no D-Bus session, so they never reach the desktop's keychain.
 - macOS ties keychain access to the code signature: release builds need a stable signing
   identity, or users are asked again after each update.
