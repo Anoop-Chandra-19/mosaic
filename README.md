@@ -52,7 +52,7 @@ are in progress.
 
 ## Tech Stack
 
-- Electron 44 via electron-vite: main process, sandboxed preload, React renderer
+- Electron 45 via electron-vite: main process, sandboxed preload, React renderer
 - SQLite (better-sqlite3) in the main process for all data
 - The providers' own SDKs (OpenAI's so far) for the assistant, in the main process
 - React 19 + React Compiler, TypeScript, Tailwind CSS v4 (CSS-first)

@@ -29,6 +29,7 @@
     "check:speed": "electron-vite build && node scripts/run-under-load.ts scripts/speed-check/playwright.config.ts",
     "check:memory": "electron-vite build && playwright test -c scripts/memory-check/playwright.config.ts",
     "check:transcript": "electron-vite build && node scripts/run-under-load.ts scripts/transcript-check/playwright.config.ts",
+    "postinstall": "install-electron",
     "prepare": "husky"
   },
   "dependencies": {

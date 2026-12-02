@@ -34,7 +34,7 @@ Paths below are relative to the repository root. Read the relevant files before 
 
 ## Architecture and boundaries
 
-- Electron 44 + electron-vite: `src/main/`, sandboxed `src/preload/`, and
+- Electron 45 + electron-vite: `src/main/`, sandboxed `src/preload/`, and
   `src/renderer/index.html` + `src/renderer/src/`. Root `e2e/` tests the whole built app;
   `scripts/` holds release helpers and six checks run by hand, never in CI: the transcript check
   (`scripts/transcript-check/`, the assistant's pane under 2,000 messages), the agent evals
@@ -89,8 +89,10 @@ Bun and npm both work (Node ≥ 22.18): `bun run <script>` = `npm run <script>`;
   are a provider's SDK; renderer modules go in
   `devDependencies` because Vite bundles them.
 - After dependency changes, run `bun install`, then `npm install --package-lock-only`;
-  include both lockfiles. No install scripts are needed; npm 11 skipped-script notices
+  include both lockfiles. Dependencies need no install scripts; npm 11 skipped-script notices
   are expected. Bun's `trustedDependencies` allows better-sqlite3 builds without prebuilds.
+  Electron 45 has no install script, so the root `postinstall` runs `install-electron` to
+  download its binary; `electron-vite dev` fails with "Electron uninstall" without it.
 - Hooks enforce ESLint + Oxfmt on staged files and conventional commit messages.
 
 ## Data safety
