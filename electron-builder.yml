@@ -1,4 +1,7 @@
-appId: io.github.anoop-chandra-19.mosaic
+# Reverse DNS of anoopchandra.dev. It names Mosaic to each operating system, and on Linux it
+# must match `desktopName` in package.json. Changing it after a release makes installed copies
+# a different app.
+appId: dev.anoopchandra.Mosaic
 productName: Mosaic
 directories:
   output: release
@@ -23,6 +26,11 @@ npmRebuild: false
 linux:
   target: AppImage
   category: Office
+  # Rendered with build/icon.png by `bun run icon`: one PNG per size the desktop picks from.
+  icon: build/icons
+  # Linux desktops find a window's icon through the .desktop file named after its app_id
+  # (WM_CLASS on X11). Electron takes both from `desktopName`; this names the file to match.
+  syncDesktopName: true
 mac:
   target: dmg
   category: public.app-category.productivity

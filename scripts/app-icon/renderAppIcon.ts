@@ -2,14 +2,17 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { app, BrowserWindow } from 'electron';
+import { app, BrowserWindow, type NativeImage } from 'electron';
 
 /*
  * Renders the app icon to `build/icon.png`: the M mark from the top bar
  * (`src/renderer/src/components/MosaicMark.tsx`), drawn large. electron-builder makes the
  * Windows .ico and macOS .icns from this file, and the window uses it for its own icon.
+ * It also writes the Linux icon set to `build/icons/`, one PNG per standard size, because
+ * Linux desktops pick an icon by size and some ignore icons larger than 512px.
  *
- * Run with `bun run icon` after changing the mark, then commit `build/icon.png`.
+ * Run with `bun run icon` after changing the mark, then commit `build/icon.png` and
+ * `build/icons/`.
  */
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
@@ -18,9 +21,12 @@ const FONT_FILE = path.join(
   'src/renderer/public/fonts/source-sans-3/SourceSans3-Upright.woff2'
 );
 const OUTPUT_FILE = path.join(ROOT, 'build/icon.png');
+const LINUX_ICONS_FOLDER = path.join(ROOT, 'build/icons');
 
 /** The PNG's size. electron-builder needs at least 512px; 1024px covers every platform. */
 const ICON_SIZE_PX = 1024;
+/** The sizes Linux icon themes use; electron-builder installs each as `<size>x<size>.png`. */
+const LINUX_ICON_SIZES_PX = [16, 24, 32, 48, 64, 128, 256, 512];
 /** The square's size inside the PNG: Apple's icon grid leaves this margin around it. */
 const MARK_SIZE_PX = 824;
 
@@ -69,15 +75,49 @@ function buildMarkHtml(): string {
     font-weight: ${MARK_PROPORTIONS.fontWeight};
     font-size: ${MARK_SIZE_PX * MARK_PROPORTIONS.fontSize}px;
     line-height: ${MARK_PROPORTIONS.lineHeight};
+    visibility: hidden;
   }
+  /* Shown only once its font has loaded, so the next frame painted is the finished mark. */
+  .mark.is-ready { visibility: visible; }
 </style>
 </head>
 <body><div class="mark">M</div></body>
 </html>`;
 }
 
-/** Loads the mark in a hidden window and returns it as a PNG of `ICON_SIZE_PX`. */
-async function renderMarkPng(): Promise<Buffer> {
+/** How long to wait for the shown mark to be painted before giving up. */
+const PAINT_TIMEOUT_MS = 10_000;
+
+/**
+ * Shows the mark and returns the first frame the offscreen window paints after that. Since
+ * Electron 45, `capturePage()` fails with "UnknownVizError", so the frame comes from the
+ * `paint` event instead.
+ */
+function showMarkAndReadFrame(win: BrowserWindow): Promise<NativeImage> {
+  return new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => {
+      win.webContents.off('paint', handlePaint);
+      reject(new Error(`The mark was not painted within ${PAINT_TIMEOUT_MS} ms`));
+    }, PAINT_TIMEOUT_MS);
+    function handlePaint(
+      _event: Electron.Event,
+      _dirtyRect: Electron.Rectangle,
+      image: NativeImage
+    ) {
+      if (image.isEmpty()) return;
+      clearTimeout(timeout);
+      win.webContents.off('paint', handlePaint);
+      resolve(image);
+    }
+    win.webContents.on('paint', handlePaint);
+    void win.webContents.executeJavaScript(
+      `document.querySelector('.mark').classList.add('is-ready')`
+    );
+  });
+}
+
+/** Loads the mark in a hidden window and returns it as an image of `ICON_SIZE_PX`. */
+async function renderMarkImage(): Promise<NativeImage> {
   const htmlFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'mosaic-icon-')), 'mark.html');
   fs.writeFileSync(htmlFile, buildMarkHtml());
   const win = new BrowserWindow({
@@ -96,27 +136,38 @@ async function renderMarkPng(): Promise<Buffer> {
       `document.fonts.ready.then(() => document.fonts.check("700 100px 'Source Sans 3'"))`
     );
     if (!isFontLoaded) throw new Error(`Could not load the mark's font from ${FONT_FILE}`);
-    const image = await win.webContents.capturePage();
+    const image = await showMarkAndReadFrame(win);
     const { width } = image.getSize();
-    const sized =
-      width === ICON_SIZE_PX ? image : image.resize({ width: ICON_SIZE_PX, quality: 'best' });
-    return sized.toPNG();
+    return width === ICON_SIZE_PX ? image : image.resize({ width: ICON_SIZE_PX, quality: 'best' });
   } finally {
     win.destroy();
     fs.rmSync(path.dirname(htmlFile), { recursive: true, force: true });
   }
 }
 
+/** Replaces `build/icons/` with the mark scaled to each of `LINUX_ICON_SIZES_PX`. */
+function writeLinuxIcons(mark: NativeImage): void {
+  fs.rmSync(LINUX_ICONS_FOLDER, { recursive: true, force: true });
+  fs.mkdirSync(LINUX_ICONS_FOLDER, { recursive: true });
+  for (const sizePx of LINUX_ICON_SIZES_PX) {
+    const icon = mark.resize({ width: sizePx, height: sizePx, quality: 'best' });
+    fs.writeFileSync(path.join(LINUX_ICONS_FOLDER, `${sizePx}x${sizePx}.png`), icon.toPNG());
+  }
+}
+
 app.disableHardwareAcceleration();
 void app.whenReady().then(async () => {
   try {
+    const mark = await renderMarkImage();
     fs.mkdirSync(path.dirname(OUTPUT_FILE), { recursive: true });
-    fs.writeFileSync(OUTPUT_FILE, await renderMarkPng());
+    fs.writeFileSync(OUTPUT_FILE, mark.toPNG());
     console.log(`Wrote ${path.relative(ROOT, OUTPUT_FILE)}`);
+    writeLinuxIcons(mark);
+    console.log(`Wrote ${path.relative(ROOT, LINUX_ICONS_FOLDER)}/`);
+    app.exit(0);
   } catch (error) {
     console.error(error);
-    process.exitCode = 1;
-  } finally {
-    app.quit();
+    // Electron ignores `process.exitCode`, so a failure has to set the code here.
+    app.exit(1);
   }
 });
