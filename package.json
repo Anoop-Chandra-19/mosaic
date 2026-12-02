@@ -1,6 +1,7 @@
 {
   "name": "mosaic",
   "productName": "Mosaic",
+  "desktopName": "dev.anoopchandra.Mosaic.desktop",
   "description": "Local-first resume builder",
   "private": true,
   "version": "0.0.0",

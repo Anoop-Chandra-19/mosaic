@@ -162,7 +162,7 @@ graphs, dependency checks, the React Compiler, and end-to-end tests.
 | `bun run dev:reset`        | Delete development data and dev keys; start fresh      |
 | `bun run build`            | Type-check and build main, preload, and renderer       |
 | `bun run package`          | Build an installer into `release/`                     |
-| `bun run icon`             | Render the app icon (`build/icon.png`) from the M mark |
+| `bun run icon`             | Render the app icon (`build/icon.png`, `build/icons/`) |
 | `bun run test`             | Unit tests                                             |
 | `bun run test:e2e`         | Build, then run end-to-end tests headlessly (Linux)    |
 | `bun run check:typing`     | Build, then check the preview keeps up with typing     |
