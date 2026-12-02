@@ -29,7 +29,7 @@ import { ContentTab } from '@/features/editor/ContentTab';
 import { AddSectionMenu } from '@/features/editor/sections/AddSectionMenu';
 import { TemplatesTab } from '@/features/templates/TemplatesTab';
 import { SIDEBAR_TAB_TARGET, tourTargetProps } from '@/features/onboarding/tourTargets';
-import { useIsSideHandover } from '@/features/view-transitions/sideHandover';
+import { useSideExit } from '@/features/view-transitions/sideHandover';
 import { transitionClasses } from '@/features/view-transitions/transitionClasses';
 import { useIsWorkspaceReplaced } from '@/features/view-transitions/useShownSurface';
 import { formatPaneWidth, startPaneResize } from '@/lib/paneResize';
@@ -64,7 +64,7 @@ export function Sidebar() {
   const shouldShowPreview = useUiStore((s) => s.shouldShowPreview);
   const preview = usePreviewStore((s) => s.preview);
   const sidebarRef = useRef<HTMLElement>(null);
-  const isSideHandover = useIsSideHandover();
+  const sideExit = useSideExit();
   const isWorkspaceReplaced = useIsWorkspaceReplaced();
 
   const active = tabs.find((tab) => tab.id === activeSidebarTab) ?? tabs[0];
@@ -88,7 +88,7 @@ export function Sidebar() {
           transitionClasses({
             name: 'sidebar',
             motion: 'slide-away slide-in',
-            isActive: isSideHandover && !isWorkspaceReplaced,
+            isActive: sideExit !== null && !isWorkspaceReplaced,
           })
         )}
       >

@@ -17,8 +17,13 @@ const REPLACES_THE_WORKSPACE: ReadonlySet<WorkspaceSurface['kind']> = new Set([
   'review',
 ]);
 
+/** Whether a view replaces the workspace instead of leaving it visible behind. */
+export function replacesTheWorkspace(surface: WorkspaceSurface): boolean {
+  return REPLACES_THE_WORKSPACE.has(surface.kind);
+}
+
 /** Whether the current view replaces the workspace instead of leaving it visible behind. */
 export function useIsWorkspaceReplaced(): boolean {
   const shown = useShownSurface();
-  return shown !== null && REPLACES_THE_WORKSPACE.has(shown.kind);
+  return shown !== null && replacesTheWorkspace(shown);
 }

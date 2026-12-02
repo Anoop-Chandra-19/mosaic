@@ -6,7 +6,7 @@ import { usePresenceMotion } from '@/lib/motion/usePresenceMotion';
 import { formatPaneWidth, startPaneResize } from '@/lib/paneResize';
 import { shortModelName } from '@/lib/shortModelName';
 import { useShortcutLabel } from '@/stores/shortcutBindings';
-import { useIsSideHandover } from '@/features/view-transitions/sideHandover';
+import { useSideExit } from '@/features/view-transitions/sideHandover';
 import { transitionClasses } from '@/features/view-transitions/transitionClasses';
 import { useIsWorkspaceReplaced } from '@/features/view-transitions/useShownSurface';
 import { cn } from '@/lib/utils';
@@ -57,7 +57,7 @@ export function AgentPane() {
   const paneRef = useRef<HTMLElement>(null);
   const tab = useAgentPaneStore((s) => s.tab);
   const closeKeys = useShortcutLabel('toggleAssistant');
-  const isSideHandover = useIsSideHandover();
+  const sideExit = useSideExit();
   const isWorkspaceReplaced = useIsWorkspaceReplaced();
   const conversationId = useConversationStore((s) => s.conversationId);
   const { isListOpen, failedOpenId, switchRef, openList, goBack, startNew, open, leaveDeleted } =
@@ -92,11 +92,11 @@ export function AgentPane() {
       }}
       className={cn(
         'relative flex shrink-0 flex-col border-l border-line bg-pane @max-5xl/workspace:absolute @max-5xl/workspace:inset-y-0 @max-5xl/workspace:right-0 @max-5xl/workspace:z-20 @max-5xl/workspace:shadow-overlay',
-        // Animate the switch between this pane and the suggestion review inspector.
+        // Hands this column to the review's inspector, or slides off to the right for history.
         transitionClasses({
           name: 'assist',
-          motion: 'handover-upper',
-          isActive: isSideHandover && !isWorkspaceReplaced,
+          motion: sideExit === 'slide' ? 'slide-away slide-in at-end' : 'handover-upper',
+          isActive: sideExit !== null && !isWorkspaceReplaced,
         })
       )}
       style={{ width: formatPaneWidth(widthPx, AGENT_PANE_WIDTH) }}
