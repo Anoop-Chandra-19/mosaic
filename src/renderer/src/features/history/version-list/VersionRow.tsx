@@ -1,4 +1,5 @@
-import { CaretDownIcon, CaretRightIcon, FloppyDiskIcon, SparkleIcon } from '@phosphor-icons/react';
+import { FloppyDiskIcon, SparkleIcon } from '@phosphor-icons/react';
+import { FoldChevron } from '@/components/FoldChevron';
 import { AppButton, Text, type TextVariant } from '@/components/ui-kit';
 import { ChangeCounts } from '@/features/document-diff/ChangeCounts';
 import { tourTargetProps } from '@/features/onboarding/tourTargets';
@@ -12,8 +13,9 @@ import { VersionDeleteConfirm } from './VersionDeleteConfirm';
 import { VersionNameField, VersionNameKeys } from './VersionNameField';
 
 /**
- * Tags only where the source is news. Named versions and plain edits need none: the dot
- * and the weight of the summary already say which they are.
+ * A row shows a tag only when its source tells the user something new. Named versions and
+ * plain edits have no tag, because the mark and the summary's weight already say which
+ * they are.
  */
 const SOURCE_TAGS: Partial<Record<VersionSource, string>> = {
   import: 'import',
@@ -35,12 +37,15 @@ const TAG_TONES: Partial<Record<VersionSource, string>> = {
   assistant: 'border-amber-line text-amber',
 };
 
-/** Snapshots of content itself: a tick across the line. The rest mark a moment. */
+/**
+ * The sources that snapshot the content itself. Their rows get a tick across the line. The
+ * other sources mark a moment, such as an import, and get a mark of their own.
+ */
 const CONTENT_SOURCES: ReadonlySet<VersionSource> = new Set<VersionSource>(['edit', 'assistant']);
 
 /**
- * The row's mark on the rail. Each fills the same 12px slot, and only named versions are
- * nodes; the rest sit across the line, so it reads unbroken.
+ * The row's mark on the rail. Each mark fills the same 12px slot. Only named versions are
+ * drawn as nodes on the line. The other marks sit across it, so the line looks unbroken.
  */
 type RailMark = 'tick' | 'newest' | 'named' | 'leftOff' | 'event';
 
@@ -65,7 +70,7 @@ const RAIL_MARKS: Record<RailMark, string> = {
     'mt-1.5 mr-0.75 ml-0.5 size-[0.4375rem] rounded-[0.09375rem] bg-background shadow-[inset_0_0_0_1.5px_var(--ink-faint),0_0_0_2px_var(--background)]',
 };
 
-/** Amber is only ever the version being read. */
+/** Amber is used only for the mark of the version being read. */
 const SELECTED_RAIL_MARKS: Record<RailMark, string> = {
   tick: 'bg-amber',
   newest: 'bg-amber',
@@ -91,9 +96,9 @@ function railMarkClasses(
 }
 
 /**
- * A number with revisions: the rail thickens for its row, and its newest revision is a
- * mark across that stretch. A session closed by a stop or a "before" row is capped with
- * that row's square instead.
+ * The mark of a number with revisions. The rail is thicker along that number's row, and its
+ * newest revision is a mark across that part of the rail. When a stop or a "before" row
+ * closed the editing session, that row's square ends the stretch instead.
  */
 type NumberMark = 'tick' | 'newest' | 'event' | 'leftOff';
 
@@ -113,7 +118,7 @@ const NUMBER_MARKS: Record<NumberMark, string> = {
     'before:-left-0.5 before:top-[0.6875rem] before:size-[0.4375rem] before:rounded-[0.09375rem] before:bg-ink-muted before:shadow-[0_0_0_2px_var(--background)]',
 };
 
-/** Amber only on the mark of the revision being read, never the whole stretch. */
+/** Amber is used only on the mark of the revision being read, never on the whole stretch. */
 const SELECTED_NUMBER_MARKS: Record<NumberMark, string> = {
   tick: 'before:bg-amber',
   newest: 'before:bg-amber',
@@ -131,7 +136,7 @@ function numberMarkClasses(newest: VersionMeta, isHead: boolean, isSelected: boo
   );
 }
 
-/** An earlier revision's mark: a notch inside its number's stretch, or its own square. */
+/** The mark of an earlier revision. It is a notch inside its number's stretch, or a square of its own. */
 const REVISION_MARKS: Record<RailMark, string> = {
   tick: '-left-[1.375rem] top-[0.65625rem] h-px w-[0.3125rem] bg-ink-muted',
   newest: '-left-[1.375rem] top-[0.65625rem] h-px w-[0.3125rem] bg-ink-muted',
@@ -148,7 +153,10 @@ const SELECTED_REVISION_MARKS: Record<RailMark, string> = {
   named: 'shadow-[0_0_0_1.5px_var(--amber),0_0_0_3px_var(--background)]',
 };
 
-/** "v12.1", the revision a step fainter so the number reads first. In an open number, the reverse. */
+/**
+ * A label such as "v12.1". The revision is a step fainter than the number, so the number is
+ * read first. In a number that is open, the revision is the stronger of the two.
+ */
 function VersionLabel({ label, isRevision }: { label: string; isRevision: boolean }) {
   const [number, revision] = label.split('.');
   if (revision === undefined) return <span>{label}</span>;
@@ -163,9 +171,9 @@ function VersionLabel({ label, isRevision }: { label: string; isRevision: boolea
   );
 }
 
-/** A number's row, standing for its newest revision with the earlier ones under it. */
+/** A number's row. It shows the newest revision, and the earlier ones open under it. */
 export interface NumberRowInfo {
-  /** The number's title: what its editing did, never a closing row's own words. */
+  /** The number's title. It says what the editing did, never a closing row's own words. */
   title: string;
   earlierCount: number;
   /** When its first revision was taken. */
@@ -174,7 +182,7 @@ export interface NumberRowInfo {
   onToggle: () => void;
 }
 
-/** "9:02 AM to 9:40 AM" for a number edited within a day; otherwise the row's own time. */
+/** Returns "9:02 AM to 9:40 AM" for a number edited within one day, and otherwise the row's own time. */
 function describeNumberTime(number: NumberRowInfo, newest: VersionMeta, time: string): string {
   const from = formatTimeOfDay(number.firstAt);
   const to = formatTimeOfDay(newest.createdAt);
@@ -183,7 +191,7 @@ function describeNumberTime(number: NumberRowInfo, newest: VersionMeta, time: st
   return isSameDay && from !== to ? `${from} to ${to}` : time;
 }
 
-/** A named version's summary carries the row; a row inside a run is a step smaller. */
+/** A named version's summary is the strongest text in its row. A row inside a fold is a step smaller. */
 function summaryVariant(isNamed: boolean, isNested: boolean): TextVariant {
   if (isNamed) return 'strong';
   return isNested ? 'secondary' : 'body';
@@ -205,7 +213,7 @@ function PreviewDistance() {
   );
 }
 
-/** What a row can do with its version; the list's owner passes the same to every row. */
+/** What a row can do with its version. The list's owner passes the same actions to every row. */
 export interface VersionRowActions {
   /** Only the open template's versions can be read in the sheet. */
   canPreview: boolean;
@@ -215,28 +223,31 @@ export interface VersionRowActions {
   onDuplicate: (version: VersionMeta) => void;
 }
 
-/** A row open for naming, or asking before a named version is deleted. One at a time. */
+/** A row is open for naming, or is asking before a named version is deleted. Only one row is open at a time. */
 export type VersionRowMode = 'name' | 'delete';
 
 interface VersionRowProps extends VersionRowActions {
   version: VersionMeta;
   isHead: boolean;
-  /** Inside an open fold: no dot of its own, a tick to its line instead. */
+  /** True inside an open fold. The row has no mark of its own, and a tick joins it to the fold's line. */
   isNested: boolean;
-  /** Stands for a number with earlier revisions. */
+  /** Set when the row shows a number that has earlier revisions. */
   number?: NumberRowInfo | null;
-  /** An earlier revision, listed under its number. */
+  /** True for an earlier revision, listed under its number. */
   isRevision?: boolean;
-  /** The history tour's example: read, never restored, named or deleted. */
+  /** True for the history tour's example, which can be read but not restored, named or deleted. */
   isReadOnly?: boolean;
-  /** In the full view, reading shows the version beside the list, not in the sheet. */
+  /** True in the full view, where reading shows the version beside the list, not in the sheet. */
   isWide: boolean;
   label: string;
   time: string;
   mode: VersionRowMode | null;
-  /** Named a moment ago: it washes amber once. */
+  /** True when the version was named a moment ago. The row washes amber once. */
   isJustNamed: boolean;
-  /** The full view's selected row, with all details on: what it changed from the one before. */
+  /**
+   * What the version changed from the one before. Only the full view's selected row has
+   * this, and only with all details on.
+   */
   counts?: Record<ChangeTone, number> | null;
   onModeChange: (mode: VersionRowMode | null) => void;
   onName: (version: VersionMeta, name: string) => void;
@@ -272,17 +283,17 @@ export function VersionRow({
   const isPreviewing = previewId === version.id;
   const isConfirming = mode === 'delete';
   const railMark = chooseRailMark(version, isHead);
-  const NumberChevron = number?.isOpen ? CaretDownIcon : CaretRightIcon;
 
   return (
     <li
       data-version-id={version.id}
-      // Landmarks of the full history only: the sidebar's rows stay in the tree behind it.
+      // Only the full history's rows are tour landmarks. The sidebar's rows stay mounted behind
+      // the full history, so they must not be marked too.
       {...tourTargetProps(
         isWide && isNamed && 'namedVersion',
         isWide && isPreviewing && 'readVersion'
       )}
-      // A pointer shortcut for the Read button, which is what the keyboard reaches.
+      // Clicking the row does what the Read button does. Keyboard users reach the button.
       onClick={
         onSelect &&
         ((event) => {
@@ -407,7 +418,7 @@ export function VersionRow({
                   )}
                 >
                   {number.earlierCount} earlier
-                  <NumberChevron aria-hidden className="size-2.5" />
+                  <FoldChevron isOpen={number.isOpen} className="size-2.5" />
                 </AppButton>
               )}
               {!mode && isHead && <span className="text-amber">newest</span>}

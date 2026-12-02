@@ -1,12 +1,6 @@
 import { use } from 'react';
-import {
-  CheckIcon,
-  CaretDownIcon,
-  CaretRightIcon,
-  LockIcon,
-  WarningIcon,
-  type Icon as PhosphorIcon,
-} from '@phosphor-icons/react';
+import { CheckIcon, LockIcon, WarningIcon, type Icon as PhosphorIcon } from '@phosphor-icons/react';
+import { FoldChevron } from '@/components/FoldChevron';
 import { AppButton, Text } from '@/components/ui-kit';
 import { cn } from '@/lib/utils';
 import type { Proposal, ProposalVersion } from '@/types/agentProposal';
@@ -196,7 +190,6 @@ function EntryRow({
   const factCount = listWrittenFacts(entry.draft).length;
   const { numbersToFill, toCheck } = readBulletFlags(version, entry.ids.bulletIds);
   const isJustAdded = version.lateIds?.includes(entry.ids.entryId) ?? false;
-  const Chevron = isOpen ? CaretDownIcon : CaretRightIcon;
   return (
     <div className={cn(isOpen && 'bg-add-soft shadow-[inset_2px_0_0_var(--add)]')}>
       <AppButton
@@ -209,7 +202,7 @@ function EntryRow({
           !isOpen && 'hover:bg-line'
         )}
       >
-        <Chevron className="size-3 shrink-0 text-ink-faint" />
+        <FoldChevron isOpen={isOpen} className="text-ink-faint" />
         <span className="flex min-w-0 flex-1 flex-col">
           <Text variant="strong" className="truncate">
             {entry.draft.frame.title}

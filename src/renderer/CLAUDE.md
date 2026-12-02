@@ -80,7 +80,8 @@ when called, never at import. State several screens share goes through a store
   are exposed from the typography helper. Implementations and internals use direct file imports,
   never back through `ui-kit.ts`. Their unit tests live in `components/kit/__tests__/`;
   `components/__tests__/ui-kit.test.ts` stays with the public entry point.
-- Higher-level components `ConfirmDeleteDialog`, `HeaderLinkControls`, `ReadBoundary`,
+- Higher-level components `ConfirmDeleteDialog`, `FoldChevron` (the turning chevron on
+  anything that opens and closes), `HeaderLinkControls`, `ReadBoundary`,
   `MosaicMark`, `ShortcutKeys`, `TitleBar`, `TracingDots`, and the hook `useNoSelectionBehindLayers` stay at the `components/` root,
   use direct imports, and are not exported by `ui-kit.ts`. Raw shadcn parts remain in
   `components/ui/`, separate from the app's implementations in `components/kit/`.

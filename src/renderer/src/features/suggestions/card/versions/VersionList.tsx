@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CaretDownIcon, CaretRightIcon } from '@phosphor-icons/react';
+import { FoldChevron } from '@/components/FoldChevron';
 import { AppButton, Text } from '@/components/ui-kit';
 import { cn } from '@/lib/utils';
 import type { Proposal, ProposalVersion } from '@/types/agentProposal';
@@ -28,7 +28,6 @@ export function VersionList({ proposal, shown, onShow }: VersionListProps) {
   const { versions } = proposal;
   if (versions.length < 2 || proposal.isStale) return null;
   const keptId = proposal.status === 'accepted' ? proposal.keptVersionId : null;
-  const Chevron = isOpen ? CaretDownIcon : CaretRightIcon;
   return (
     <div className="mb-1">
       <AppButton
@@ -38,7 +37,7 @@ export function VersionList({ proposal, shown, onShow }: VersionListProps) {
         onClick={() => setIsOpen(!isOpen)}
         className="-ml-1.5"
       >
-        <Chevron className="size-2.75" />
+        <FoldChevron isOpen={isOpen} className="size-2.75" />
         {isOpen ? 'Hide the versions' : `${versions.length} versions`}
         {!isOpen && keptId && (
           <span className="text-ink-faint">

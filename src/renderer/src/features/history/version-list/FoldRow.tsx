@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
-import { CaretDownIcon, CaretRightIcon } from '@phosphor-icons/react';
+import { FoldChevron } from '@/components/FoldChevron';
 import { AppButton, Text } from '@/components/ui-kit';
 import { formatShortDate } from '@shared/time/formatTime';
 import { cn } from '@/lib/utils';
 import type { VersionMeta } from '@shared/types/db';
 import { versionLabel } from '@/lib/versionLabel';
 
-/** "Aug 3 to Aug 28" for a fold of a month. */
+/** Describes the dates a fold spans, such as "Aug 3 to Aug 28". */
 function describeSpan(oldest: VersionMeta, newest: VersionMeta): string {
   const from = formatShortDate(oldest.createdAt);
   const to = formatShortDate(newest.createdAt);
@@ -14,7 +14,7 @@ function describeSpan(oldest: VersionMeta, newest: VersionMeta): string {
 }
 
 interface FoldRowProps {
-  /** The newest revision of each number it holds, newest first. */
+  /** Holds the newest revision of each number in the fold, newest first. */
   numbers: VersionMeta[];
   isOpen: boolean;
   onToggle: () => void;
@@ -22,15 +22,15 @@ interface FoldRowProps {
 }
 
 /**
- * Old automatic snapshots folded between two named versions, opening in place. The rail
- * thickens for the row, dotted, so it reads as held rather than continuous.
+ * A row that holds old automatic snapshots between two named versions, and opens in place
+ * to show them. The rail is thicker and dotted along the row, so it looks held rather than
+ * continuous.
  */
 export function FoldRow({ numbers, isOpen, onToggle, children }: FoldRowProps) {
   const newest = numbers[0];
   const oldest = numbers.at(-1)!;
-  const Chevron = isOpen ? CaretDownIcon : CaretRightIcon;
   return (
-    // Lets a reveal find the fold that holds a version.
+    // A reveal uses these IDs to find the fold that holds a version.
     <li data-version-ids={numbers.map((version) => version.id).join(' ')}>
       <AppButton
         variant="ghost"
@@ -42,7 +42,7 @@ export function FoldRow({ numbers, isOpen, onToggle, children }: FoldRowProps) {
         <span
           aria-hidden
           className={cn(
-            // Centred on the rail in whole pixels, as the row marks are.
+            // The dotted line is centred on the rail in whole pixels, like the row marks.
             'relative z-1 -my-1.25 mr-1.25 ml-1 w-0.75 shrink-0 self-stretch',
             isOpen
               ? 'bg-[repeating-linear-gradient(to_bottom,var(--ink-faint)_0_3px,transparent_3px_6px)]'
@@ -69,7 +69,7 @@ export function FoldRow({ numbers, isOpen, onToggle, children }: FoldRowProps) {
         >
           {isOpen ? 'hide' : 'open'}
         </Text>
-        <Chevron aria-hidden className="mt-1 size-3 text-ink-faint" />
+        <FoldChevron isOpen={isOpen} className="mt-1 text-ink-faint" />
       </AppButton>
       {isOpen && <ol className="mt-px mb-1.5 ml-5.25 border-l border-line pl-3">{children}</ol>}
     </li>
