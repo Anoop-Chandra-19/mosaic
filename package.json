@@ -15,6 +15,7 @@
     "preview": "electron-vite preview",
     "icon": "electron scripts/app-icon/renderAppIcon.ts",
     "package": "tsc -b && electron-vite build --mode release && electron-builder",
+    "package:flatpak": "tsc -b && electron-vite build --mode release && electron-builder --linux flatpak",
     "lint": "eslint .",
     "check:deps": "depcruise --config .dependency-cruiser.cjs src",
     "graph": "node scripts/graphify.ts",
