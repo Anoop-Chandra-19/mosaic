@@ -15,6 +15,20 @@ function titleRevisions(revisions: VersionMeta[]): string {
   return (revisions.find((version) => version.source === 'edit') ?? revisions[0]).summary;
 }
 
+/**
+ * The box of earlier revisions eases its height and bottom margin in CSS, so the rows below
+ * it slide down instead of jumping, while `stagger` brings in the revisions and the stretch.
+ * The CSS durations match `stretchEnter` and `stretchExit` in `motionTiming.ts`, so the box
+ * finishes closing as presence removes it. A transition reverses from where it is, so a
+ * quick toggle never jumps.
+ *
+ * The box starts at the list's left edge, with padding in place of a margin, so the stretch
+ * and the revisions' marks sit inside it. It clips while it eases, with room for the marks'
+ * outlines.
+ */
+const EARLIER_REVISIONS_CLASSES =
+  'relative mb-2.5 h-auto overflow-clip pl-8.25 [overflow-clip-margin:0.375rem] [interpolate-size:allow-keywords] transition-[height,margin-bottom] duration-180 ease-settle starting:mb-0 starting:h-0 data-[state=closed]:mb-0 data-[state=closed]:h-0 data-[state=closed]:duration-120 data-[state=closed]:ease-in motion-reduce:transition-none';
+
 interface NumberRowProps {
   /** Newest first, at least two. */
   revisions: VersionMeta[];
@@ -55,14 +69,14 @@ export function NumberRow({ revisions, isNested, isOpen, onToggle, renderRow }: 
           data-state={isLeaving ? 'closed' : 'open'}
           inert={isLeaving}
           aria-hidden={isLeaving || undefined}
-          className="relative mb-2.5 ml-5.25 pl-3"
+          className={EARLIER_REVISIONS_CLASSES}
         >
           {/* The number's stretch runs as a bounded block: a named number has none. */}
           {hasStretch && (
             <i
               aria-hidden
               data-presence-stretch
-              className="absolute -top-px bottom-0.5 -left-4.25 w-0.75 origin-top rounded-b-[0.125rem] bg-line-heavy"
+              className="absolute -top-px bottom-0.5 left-1 w-0.75 origin-top rounded-b-[0.125rem] bg-line-heavy"
             />
           )}
           <ol data-presence-list>
