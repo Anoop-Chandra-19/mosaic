@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process';
 import type { Readable } from 'node:stream';
+import { pinProcessTreeToCore, readAppCore } from './pinToAppCore';
 
 const START_TIMEOUT_MS = 10_000;
 const STOP_TIMEOUT_MS = 2_000;
@@ -71,6 +72,9 @@ export async function startXvfb(): Promise<{ display: string; stop: () => Promis
       server.once('error', onError);
       server.once('exit', onExit);
     });
+    // Under load, the display draws on the app's core, as a desktop's would on a slow laptop.
+    const appCore = readAppCore();
+    if (appCore !== undefined) pinProcessTreeToCore(server.pid!, appCore);
     return { display, stop };
   } catch (error) {
     await stop();
