@@ -3,7 +3,7 @@ import {
   ClockIcon,
   CircleHalfIcon,
   DatabaseIcon,
-  FileTextIcon,
+  FileIcon,
   InfoIcon,
   KeyboardIcon,
   GearIcon,
@@ -46,7 +46,7 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
         id: 'document',
         label: 'Document',
         description: 'How the page is set up. Its metrics stay on the 18pt leading grid.',
-        icon: FileTextIcon,
+        icon: FileIcon,
       },
       {
         id: 'history',
