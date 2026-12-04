@@ -30,7 +30,7 @@ import { useResumeStore } from '@/stores/resumeStore';
 import { useUiStore } from '@/stores/uiStore';
 import type { ContactInfo, LinkColor, LinkStyle } from '@shared/types/resume';
 import { HIDDEN_WHILE_READING } from '../editorClasses';
-import { EditorFold } from '../EditorFold';
+import { Fold } from '@/components/Fold';
 import { InlineEditField } from '../InlineEditField';
 import { showName } from '../liveEdits';
 import { HeaderLineBlock } from './HeaderLineBlock';
@@ -182,7 +182,7 @@ export function ResumeHeaderCard({ contact: shown }: { contact?: ContactInfo }) 
         </div>
       </AppTooltip>
 
-      <EditorFold isOpen={open} id={foldId}>
+      <Fold isOpen={open} id={foldId}>
         <ListMotionContext value={linesMotion}>
           <div ref={linesRef} className="relative mt-2.5">
             {header.lines.map((line) => (
@@ -203,7 +203,7 @@ export function ResumeHeaderCard({ contact: shown }: { contact?: ContactInfo }) 
             </AppButton>
           </div>
         </ListMotionContext>
-      </EditorFold>
+      </Fold>
     </AppCollapsible>
   );
 }

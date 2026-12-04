@@ -36,7 +36,7 @@ import { EditorCheckbox } from '../EditorCheckbox';
 import { EDITOR_CONTROL_REVEAL_CLASSES, HIDDEN_WHILE_READING } from '../editorClasses';
 import { useEditorMenu } from '../useEditorMenu';
 import { useRowInUse } from '../useRowInUse';
-import { EditorFold } from '../EditorFold';
+import { Fold } from '@/components/Fold';
 import { InlineEditField } from '../InlineEditField';
 import { showEntryFields, showNewBullet } from '../liveEdits';
 import { swapNeighbours } from '../sort-list/listOrder';
@@ -219,7 +219,7 @@ export function EntryCard({
 
           {/* A left-off entry keeps its bullets, but folded away until it is back on. */}
           {!isTextOnly && (
-            <EditorFold isOpen={entry.selected}>
+            <Fold isOpen={entry.selected}>
               <ListMotionContext value={motion}>
                 <div
                   ref={listRef}
@@ -283,7 +283,7 @@ export function EntryCard({
                   />
                 </div>
               </ListMotionContext>
-            </EditorFold>
+            </Fold>
           )}
         </div>
 

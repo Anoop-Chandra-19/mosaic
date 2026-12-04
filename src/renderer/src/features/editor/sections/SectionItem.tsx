@@ -40,7 +40,7 @@ import {
 import { useEditorMenu } from '../useEditorMenu';
 import { useRowInUse } from '../useRowInUse';
 import { FoldChevron } from '@/components/FoldChevron';
-import { EditorFold } from '../EditorFold';
+import { Fold } from '@/components/Fold';
 import { InlineEditField } from '../InlineEditField';
 import { swapNeighbours } from '../sort-list/listOrder';
 import { SortGripHandle, SortList, type SortGrip } from '../sort-list/SortList';
@@ -300,7 +300,7 @@ export function SectionItem({
         </div>
       </div>
 
-      <EditorFold isOpen={open} id={foldId}>
+      <Fold isOpen={open} id={foldId}>
         <div ref={entriesRef} className="relative">
           {section.items.length === 0 ? (
             <Text
@@ -334,7 +334,7 @@ export function SectionItem({
             />
           )}
         </div>
-      </EditorFold>
+      </Fold>
 
       {isConfirmMounted && (
         <ConfirmDeleteDialog

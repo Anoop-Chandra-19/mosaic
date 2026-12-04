@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { prefersReducedMotion } from '@/lib/motion/motionTiming';
 import { cn } from '@/lib/utils';
 
-interface EditorFoldProps {
+interface FoldProps {
   isOpen: boolean;
   /** The ID the trigger's `aria-controls` points to. */
   id?: string;
@@ -12,7 +12,8 @@ interface EditorFoldProps {
 
 /**
  * A fold eases between no height and its full height, and is removed from the page once it
- * has closed. Its clipping leaves room for an editor's focus ring and a row's hover fill.
+ * has closed. Its clipping leaves room for a field's focus ring and a row's hover fill. The
+ * editor's sections and entries use it, and so do the history's folds of old snapshots.
  *
  * The fold is a flow root, so its content's top margin stays inside it and eases with it.
  * Clipping alone does not hold margins in, so a margin would show outside the closed fold
@@ -22,7 +23,7 @@ interface EditorFoldProps {
  * mounts. A long resume mounts dozens of folds at once, and each measurement forced a layout
  * of its own. A fold that mounts open doesn't ease in; one opened later grows from nothing.
  */
-export function EditorFold({ isOpen, id, className, children }: EditorFoldProps) {
+export function Fold({ isOpen, id, className, children }: FoldProps) {
   const [shownOpen, setShownOpen] = useState(isOpen);
   const [hasToggled, setHasToggled] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
