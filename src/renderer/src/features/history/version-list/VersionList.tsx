@@ -43,47 +43,63 @@ export interface HistoryReveal {
 }
 
 interface VersionListProps extends VersionRowActions {
-  /** Newest first. */
+  /** The versions are ordered newest first. */
   versions: VersionMeta[];
   /**
-   * A template that is not open: its newest dozen and no filter bar, so two sticky strips
-   * never share the sidebar.
+   * Set for a template that is not open. The list shows its newest dozen versions and no
+   * filter bar, so the sidebar never holds two sticky strips at once.
    */
   isCompact?: boolean;
   /**
-   * The full view's list: a range of the history that grows at either end, rows that
-   * select on click, and day groups even while filtered, since there is room for them.
+   * Set for the full view's list. It shows a range of the history that grows at either end,
+   * rows select on click, and day groups stay even while filtered, since there is room.
    */
   isWide?: boolean;
   initialFilter?: HistoryFilter;
   reveal?: HistoryReveal | null;
-  /** Wide only: a click anywhere on a row selects it, as its Read button does. */
+  /** In the full view, a click anywhere on a row selects it, as its Read button does. */
   onSelect?: (version: VersionMeta) => void;
   /** Tells the opener which filter is on, so the full view can start from it. */
   onOpenFullHistory?: (filter: HistoryFilter) => void;
-  /** The fold note's "change". Without it, Settings opens on History. */
+  /** Runs when the fold note's "change" link is clicked. Without it, Settings opens on History. */
   onChangeFolding?: () => void;
-  /** Shown on the row being read: what it changed from the one before it. */
+  /** The row being read shows these counts of what changed from the version before it. */
   selectedCounts?: Record<ChangeTone, number> | null;
-  /** The history tour's example: rows read, nothing on them changes, no tips. */
+  /**
+   * Set for the history tour's example. Its rows can be read, but nothing on them can be
+   * changed and no tips show.
+   */
   isReadOnly?: boolean;
 }
 
-/** A template's history until the count line is worth its row. */
+/** A history with this many versions or fewer has no count line, which isn't worth a row yet. */
 const SHORT_HISTORY = 8;
 /** Under this many versions there is little to explain: a line under the list, not tips. */
 const JUST_STARTED_HISTORY = 4;
 /** A list this long has scrolled far enough that its end is worth saying. */
 const END_LINE_ROWS = 60;
+/**
+ * The full view mounts up to 150 rows, but only a screenful shows. The browser skips the
+ * layout and painting of a day or month that is off screen, and uses its last drawn height
+ * in its place, or about a day's height before it has been drawn. Every row stays mounted,
+ * so find, jumps and the keyboard reach all of them. The groups also clip what they paint,
+ * with a margin that leaves room for the rail's marks at the list's left edge.
+ */
+const OFFSCREEN_GROUP_CLASSES =
+  '[content-visibility:auto] [contain-intrinsic-size:auto_7rem] [overflow-clip-margin:0.5rem]';
 
 /**
- * What opens under a key: a number's earlier revisions under its first revision's id, which
- * stays the same as revisions join it; a fold under its oldest number's.
+ * Each thing that opens has a key. A number's earlier revisions open under its first
+ * revision's id, which stays the same as revisions join it. A fold opens under its oldest
+ * number's key.
  */
 const numberKey = (revisions: VersionMeta[]) => revisions.at(-1)!.id;
 const foldKey = (numbers: VersionMeta[][]) => numberKey(numbers.at(-1)!);
 
-/** The keys to open so a version's row shows: its fold, and its number when it is an earlier revision. */
+/**
+ * Lists the keys to open so a version's row shows: its fold, and its number when it is an
+ * earlier revision.
+ */
 function findHolderKeys(groups: HistoryGroup[], versionId: string): string[] {
   const isEarlierIn = (revisions: VersionMeta[]) =>
     revisions.slice(1).some((version) => version.id === versionId);
@@ -101,7 +117,10 @@ function findHolderKeys(groups: HistoryGroup[], versionId: string): string[] {
   return [];
 }
 
-/** Under a history just started, in place of tips: what will collect here, and the tour. */
+/**
+ * A history that has just started shows this note in place of tips. It says what will
+ * collect here and offers the tour.
+ */
 function JustStartedNote() {
   return (
     <div className="mx-0.5 mt-3 flex flex-col items-start gap-2 rounded-[0.5625rem] border border-dashed border-line-strong p-3">
@@ -118,8 +137,9 @@ function JustStartedNote() {
 }
 
 /**
- * One history, two layers: auto versions Mosaic takes on its own (import, restore) sit
- * quiet; named versions are the user's own bookmarks — bold, with the amber mark.
+ * One history shows two kinds of version. Mosaic takes automatic versions on its own, such
+ * as on import or restore, and draws them in a quiet style. Named versions are the user's
+ * own bookmarks, drawn bold with the amber mark.
  */
 export function VersionList({
   versions,
@@ -159,7 +179,8 @@ export function VersionList({
     setHandledReveal(reveal);
     if (reveal) {
       let index = matched.findIndex((version) => version.id === reveal.versionId);
-      // Asked for a version the filter hides: the filter gives way, not the request.
+      // When the requested version is hidden by the filter, the filter is cleared and the
+      // request is kept.
       if (index < 0) {
         setFilterOnly(NO_HISTORY_FILTER);
         setIsSearching(false);
@@ -241,8 +262,8 @@ export function VersionList({
     const label = formatMonth(group.key);
     if (months.at(-1)?.label !== label) months.push({ label, key: group.key });
   }
-  // The strip is sticky, so a scrolled-to heading stops below it rather than under it, and
-  // a row below the heading too (2rem).
+  // The filter strip is sticky, so a heading scrolled to stops below the strip rather than
+  // under it. A row scrolled to also stops 2rem lower, below its heading.
   const scrollMargin = isSearching ? 'scroll-mt-[5.125rem]' : 'scroll-mt-10.5';
   const rowScrollMargin = !hasFilterBar
     ? '[&_li]:scroll-mt-8'
@@ -358,7 +379,7 @@ export function VersionList({
             key={`${group.isPastFold ? 'month' : 'day'}-${group.key}`}
             data-group={group.key}
             aria-label={group.label}
-            className={scrollMargin}
+            className={cn(scrollMargin, isWide && OFFSCREEN_GROUP_CLASSES)}
           >
             {index === foldNoteIndex && (
               <Text
@@ -401,7 +422,8 @@ export function VersionList({
                 const itemTip = !isWide && historyItemKey(item) === tipKey && renderTip();
                 if (item.kind === 'number') {
                   return (
-                    // Keyed as NumberRow is, by its first revision: a new one keeps the row.
+                    // This is keyed as NumberRow is, by its first revision, so a new revision
+                    // keeps the same row.
                     <Fragment key={numberKey(item.revisions)}>
                       {renderNumber(item.revisions, false)}
                       {itemTip}
