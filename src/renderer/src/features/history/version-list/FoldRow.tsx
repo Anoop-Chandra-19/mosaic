@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
+import { Fold } from '@/components/Fold';
 import { FoldChevron } from '@/components/FoldChevron';
 import { AppButton, Text } from '@/components/ui-kit';
 import { formatShortDate } from '@shared/time/formatTime';
@@ -29,6 +30,7 @@ interface FoldRowProps {
 export function FoldRow({ numbers, isOpen, onToggle, children }: FoldRowProps) {
   const newest = numbers[0];
   const oldest = numbers.at(-1)!;
+  const foldId = useId();
   return (
     // A reveal uses these IDs to find the fold that holds a version.
     <li data-version-ids={numbers.map((version) => version.id).join(' ')}>
@@ -36,6 +38,7 @@ export function FoldRow({ numbers, isOpen, onToggle, children }: FoldRowProps) {
         variant="ghost"
         shape="text"
         aria-expanded={isOpen}
+        aria-controls={foldId}
         onClick={onToggle}
         className="group/held flex w-full items-start gap-2.5 px-0 py-1.25"
       >
@@ -71,7 +74,9 @@ export function FoldRow({ numbers, isOpen, onToggle, children }: FoldRowProps) {
         </Text>
         <FoldChevron isOpen={isOpen} className="mt-1 text-ink-faint" />
       </AppButton>
-      {isOpen && <ol className="mt-px mb-1.5 ml-5.25 border-l border-line pl-3">{children}</ol>}
+      <Fold isOpen={isOpen} id={foldId}>
+        <ol className="mt-px mb-1.5 ml-5.25 border-l border-line pl-3">{children}</ol>
+      </Fold>
     </li>
   );
 }
