@@ -7,6 +7,7 @@ import {
   type ElectronApplication,
   type Page,
 } from '@playwright/test';
+import { pinProcessTreeToCore, readAppCore } from './pinToAppCore';
 import { startXvfb } from './startXvfb';
 
 const APP_DIR = path.resolve(import.meta.dirname, '../..');
@@ -116,6 +117,8 @@ async function launchApp(
     if (!existingUserDataDir) removeAppProfile(userDataDir);
     throw error;
   });
+  const appCore = readAppCore();
+  if (appCore !== undefined) pinProcessTreeToCore(app.process().pid!, appCore);
   const page = await app.firstWindow();
   const errors: string[] = [];
   page.on('console', (message) => {

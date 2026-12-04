@@ -47,6 +47,11 @@ bun run check:speed
 bun run check:speed --load 6
 ```
 
+Under `--load`, only the app and its display run on the loaded core; the test runner runs on
+the others, so it needs at least two cores. Playwright still runs each locator's query inside
+the page, on the app's core, so timed flows wait on CSS selectors: a role or text query over
+the full history or the preview's pages took a third or more of a flow's time.
+
 Each builds first. Each run is kept in `out/speed-check/last.json`, and the next prints its
 change against it in brackets; compare runs made the same way, loaded or not.
 

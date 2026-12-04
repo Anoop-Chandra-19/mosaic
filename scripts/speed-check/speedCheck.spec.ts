@@ -217,8 +217,13 @@ test('the worst the app should see, and input faster than it keeps up', async ()
   };
   const rows: FlowResult[] = [];
   const sidebar = page.getByRole('complementary');
-  const history = page.getByRole('region', { name: /^History of / });
-  const settings = page.getByRole('dialog', { name: 'Settings' });
+  // Playwright runs a locator's query inside the page, on the app's core. A role or text
+  // query reads every element's accessible name or text, and over the full history or the
+  // preview's ten pages that took a third or more of a flow's time. These waits use CSS.
+  const history = page.locator('[role="region"][aria-label^="History of "]');
+  const historyRows = page.locator('[data-full-history-list] [data-version-id]');
+  const settings = page.locator('[role="dialog"]:has([aria-label="Settings sections"])');
+  const savedPdfToast = page.locator('[role="status"] span', { hasText: /^Saved .*\.pdf$/ });
   const sheets = page.locator('[data-preview-page-content]');
 
   await page.getByRole('button', { name: /Blank resume/ }).click();
@@ -251,10 +256,7 @@ test('the worst the app should see, and input faster than it keeps up', async ()
   rows.push(
     await timeFlow(watch, `open a history of ${VERSIONS}`, async () => {
       await page.keyboard.press('Control+Shift+H');
-      await history
-        .getByRole('button', { name: /^Read / })
-        .first()
-        .waitFor({ state: 'attached' });
+      await historyRows.first().waitFor({ state: 'attached' });
     })
   );
   rows.push(
@@ -346,7 +348,7 @@ test('the worst the app should see, and input faster than it keeps up', async ()
 
   rows.push(
     await timeFlow(watch, 'open and close Settings', async () => {
-      await page.getByRole('button', { name: 'Open settings' }).click();
+      await page.locator('[aria-label="Open settings"]').click();
       await settings.waitFor();
       await page.keyboard.press('Escape');
       await settings.waitFor({ state: 'detached' });
@@ -358,13 +360,13 @@ test('the worst the app should see, and input faster than it keeps up', async ()
   await exporting.getByRole('radio', { name: /^PDF/ }).click();
   rows.push(
     await timeFlow(watch, `save the PDF of ${WORST_CASE_BULLETS} bullets`, async () => {
-      await exporting.getByRole('button', { name: 'Save PDF' }).click();
-      await page.getByText(/^Saved .*\.pdf$/).waitFor();
+      await page.locator('[role="dialog"] button', { hasText: 'Save PDF' }).click();
+      await savedPdfToast.waitFor();
     })
   );
 
   // The PDF just saved, read back: every bullet, laid out as Mosaic prints it.
-  const savedName = (await page.getByText(/^Saved .*\.pdf$/).textContent())!.slice('Saved '.length);
+  const savedName = (await savedPdfToast.textContent())!.slice('Saved '.length);
   await openWith(app, path.join(userDataDir, savedName));
   await page.getByRole('button', { name: 'Import resume' }).click();
   rows.push(
