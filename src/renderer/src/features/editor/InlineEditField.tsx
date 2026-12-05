@@ -5,7 +5,7 @@ import type { LiveEdit } from '@/stores/liveEditStore';
 import { useLiveEdit } from './useLiveEdit';
 
 /**
- * The design's three sizes of editable text: a name or title, a line of body text, and the
+ * The design has three sizes of editable text: a name or title, a line of body text, and the
  * meta under an entry's title (`.emeta`), which sits tighter.
  */
 const VARIANTS = {
@@ -20,10 +20,10 @@ interface InlineEditFieldProps {
   /** The text's role, at rest and while it is edited. */
   variant?: keyof typeof VARIANTS;
   placeholder?: string;
-  /** Layout around the text, at rest. */
+  /** Classes for the layout around the text while it is at rest. */
   className?: string;
   as?: 'span' | 'div' | 'h3';
-  /** Open for editing when first shown, with the text selected so typing replaces it. */
+  /** True to open for editing when first shown, with the text selected so typing replaces it. */
   openAtStart?: boolean;
   /** Called when editing ends, saved or not. */
   onClose?: () => void;
@@ -34,8 +34,9 @@ interface InlineEditFieldProps {
 }
 
 /**
- * Text that turns into a field when clicked — the design's `.inline-edit`: its role's ink,
- * brightening on a hover fill, bleeding past its box so the text stays aligned with its row.
+ * Shows text that turns into a field when clicked (the design's `.inline-edit`). It uses its
+ * role's text colour, which brightens over a fill on hover. The fill extends past the text's
+ * box, so the text stays aligned with its row.
  */
 export function InlineEditField({
   value,
@@ -74,14 +75,14 @@ export function InlineEditField({
         aria-label={label}
         className={cn(
           textVariantClasses(role),
-          // As wide as its text, up to the row; past that it wraps.
+          // The field is as wide as its text, up to the row's width. Past that, it wraps.
           'min-h-0 w-auto max-w-full min-w-12 flex-none px-1.5 py-0.75 wrap-anywhere text-foreground'
         )}
       />
     );
   }
 
-  // Empty, the placeholder already says it.
+  // An empty field has no tooltip, because its placeholder already says what to do.
   return (
     <AppTooltip content={value ? 'Click to edit' : undefined}>
       <Tag

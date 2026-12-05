@@ -124,9 +124,12 @@ export function Sidebar() {
           )}
         </div>
 
+        {/* The tab panels scroll. Their background is opaque, in the sidebar's own colour, so
+            Chromium can scroll them as their own layer and keep subpixel text. With a
+            transparent background, every scroll step repainted the whole window. */}
         <AppTabsContent
           value="content"
-          className="overflow-y-auto px-2.5 pb-3.5 @container/pane"
+          className="overflow-y-auto bg-pane px-2.5 pb-3.5 @container/pane"
           {...tourTargetProps('content')}
         >
           {preview && <ReadingVersionNote preview={preview} />}
@@ -136,7 +139,10 @@ export function Sidebar() {
             <ContentTab doc={preview?.version.doc} />
           </div>
         </AppTabsContent>
-        <AppTabsContent value="templates" className="overflow-y-auto px-2.5 pb-3.5 @container/pane">
+        <AppTabsContent
+          value="templates"
+          className="overflow-y-auto bg-pane px-2.5 pb-3.5 @container/pane"
+        >
           <TemplatesTab />
         </AppTabsContent>
       </AppTabs>

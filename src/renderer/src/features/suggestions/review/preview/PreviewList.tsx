@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { AppButton, Text } from '@/components/ui-kit';
+import { afterScrolling, runWhenPointerSettles } from '@/lib/scrollingMark';
 import { cn } from '@/lib/utils';
 import type { Proposal } from '@/types/agentProposal';
 import type { ResumeData } from '@shared/types/resume';
@@ -20,14 +21,14 @@ interface PreviewListProps {
   onHover: (id: string | null) => void;
   editingId: string | null;
   onEditingChange: (id: string | null) => void;
-  /** Back to On the page, with this one selected. */
+  /** Goes back to On the page with this suggestion selected. */
   onShowOnPage: (id: string) => void;
 }
 
 /**
- * The inspector in Preview: the list only, each row saying why it is or isn't on the page.
- * A row opens in place, one at a time, into a compact card to change it here; the page
- * follows.
+ * Shows the inspector in Preview: the list of suggestions, each row saying why it is or isn't
+ * on the page. One row at a time opens in place into a compact card for changing the
+ * suggestion here, and the page updates to match.
  */
 export function PreviewList({
   proposals,
@@ -41,15 +42,31 @@ export function PreviewList({
   onShowOnPage,
 }: PreviewListProps) {
   const listRef = useRef<HTMLDivElement>(null);
+  const cancelRowHover = useRef<(() => void) | null>(null);
+  const cancelHoverAfterScroll = useRef<(() => void) | null>(null);
   const notShown = proposals.filter((proposal) => notes.get(proposal.id)?.isOnPage === false);
 
-  // The open row comes into view at the top, opened from a key or from the bar.
+  // The open row scrolls into view when it is opened from a key or from the bar.
   useEffect(() => {
     if (!openId) return;
     listRef.current
       ?.querySelector(`[data-preview-row="${CSS.escape(openId)}"]`)
       ?.scrollIntoView({ block: 'nearest' });
   }, [openId]);
+
+  // Hovering a row marks its suggestion on the page. While the list scrolls, rows move under
+  // a pointer that is standing still, so the mark is cleared. Once the scrolling stops, the
+  // row the pointer is over gets the mark.
+  const handleScroll = () => {
+    const list = listRef.current;
+    if (!list) return;
+    onHover(null);
+    cancelHoverAfterScroll.current?.();
+    cancelHoverAfterScroll.current = afterScrolling(list, () => {
+      const row = list.querySelector<HTMLElement>('[data-preview-row]:hover');
+      onHover(row?.dataset.previewRow ?? null);
+    });
+  };
 
   return (
     <>
@@ -62,7 +79,7 @@ export function PreviewList({
           Open one to change it here. The page follows.
         </Text>
       </div>
-      <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto p-1.5">
+      <div ref={listRef} onScroll={handleScroll} className="min-h-0 flex-1 overflow-y-auto p-1.5">
         {proposals.map((proposal, index) => {
           const isOpen = proposal.id === openId;
           const isEditing = editingId === proposal.id;
@@ -73,8 +90,17 @@ export function PreviewList({
             <div
               key={proposal.id}
               data-preview-row={proposal.id}
-              onPointerEnter={() => onHover(proposal.id)}
-              onPointerLeave={() => onHover(null)}
+              onPointerEnter={(event) => {
+                cancelRowHover.current?.();
+                cancelRowHover.current = runWhenPointerSettles(event.currentTarget, () =>
+                  onHover(proposal.id)
+                );
+              }}
+              onPointerLeave={() => {
+                cancelRowHover.current?.();
+                cancelRowHover.current = null;
+                onHover(null);
+              }}
               className={cn(
                 'relative scroll-mt-1 border-y border-transparent',
                 isOpen &&
@@ -134,7 +160,7 @@ export function PreviewList({
   );
 }
 
-/** Whether it is on the page, and why not, or how it is shown there. */
+/** Shows whether the suggestion is on the page, and why not, or how it is shown there. */
 function NoteTag({ note }: { note: PreviewNote | undefined }) {
   if (!note) return null;
   const label = note.isOnPage ? 'in preview' : 'not in this preview';

@@ -111,6 +111,10 @@ when called, never at import. State several screens share goes through a store
   queries. No `tailwind.config.js` or legacy plugins. One exception:
   `features/view-transitions/viewTransitions.css`, since `::view-transition-*`
   pseudo-elements and their keyframes can't be utilities.
+- Hover styles never show inside a box that is scrolling: `index.css` redefines the `hover`
+  variant to leave out boxes marked `data-scrolling` (`lib/scrollingMark.ts`), because
+  Chromium's hover lags behind the pointer while content scrolls under it. Code that reacts to
+  the pointer entering an element in a scrolling box uses `runWhenPointerSettles`.
 - `className` for anything chosen from a known set, animations and transitions included;
   `style` (or `element.animate()`) only for values computed at runtime, like a dragged
   width or a scroll offset.

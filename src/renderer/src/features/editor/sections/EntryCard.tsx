@@ -47,22 +47,22 @@ interface EntryCardProps {
   entry: ResumeEntry;
   sectionId: string;
   layout: SectionLayout;
-  /** The whole section is left off, so its entries are toned down with it. */
+  /** True when the whole section is left off, so its entries are toned down too. */
   isSectionHidden?: boolean;
   isFirst: boolean;
   isLast: boolean;
   onMoveUp: () => void;
   onMoveDown: () => void;
-  /** Its place in the section's list, so the card can be dragged by its heading. */
+  /** The entry's place in the section's list, which dragging the card by its heading uses. */
   grip: SortGrip;
 }
 
-/** The design's `.emeta` fields: only as wide as their text. */
+/** These are the design's `.emeta` fields, which are only as wide as their text. */
 const META_FIELD = 'max-w-full flex-none';
 
 /**
- * An entry in the outline, hanging off its section's rail: its checkbox, its heading's
- * parts, its bullets, and — floating top-right on hover — its menu.
+ * Shows an entry in the outline, attached to its section's rail: its checkbox, its heading's
+ * parts and its bullets. On hover, its menu floats at the top-right.
  */
 export function EntryCard({
   entry,
@@ -82,20 +82,23 @@ export function EntryCard({
   const addBullet = useResumeStore((s) => s.addBullet);
   const reorderBullets = useResumeStore((s) => s.reorderBullets);
   const [confirmOpen, setConfirmOpen] = useState(false);
-  // Mounted once asked for, then kept so it can animate closed.
+  // The confirmation mounts the first time it is asked for, then stays mounted so it can
+  // animate closed.
   const [isConfirmMounted, setIsConfirmMounted] = useState(false);
   const { isMenuOpen, isMenuVisible, setMenuOpen, finishMenuClose } = useEditorMenu();
   const { isInUse, rowProps } = useRowInUse(isMenuVisible || grip.lifted);
-  // Alt+Enter on a bullet: an empty editor under it, which adds a bullet there once saved.
+  // Alt+Enter on a bullet opens an empty editor under it, which adds a bullet there once
+  // saved.
   const [addingAfterId, setAddingAfterIdNow] = useState<string | null>(null);
   const isTextOnly = layout === 'lines';
-  // The design fades a left-off entry; the repo's rule is tones, not opacity, so every
-  // ink in it drops to the faintest.
+  // The design fades a left-off entry. The project uses tones instead of opacity, so every
+  // text colour in it drops to the faintest.
   const isDimmed = !entry.selected || isSectionHidden;
   const update = (patch: Partial<ResumeEntry>) => updateEntry(sectionId, entry.id, patch);
   const paperSize = useUiStore((s) => s.paperSize);
   const headingLines = isTextOnly ? null : countHeadingLines(entry, paperSize);
-  // A line's own suggestion, or an entry's: leaving the page, coming back, a new bullet.
+  // This is a suggestion for a line or for the entry: leaving the page, coming back, or a new
+  // bullet.
   const suggestion = useSuggestionDot(entry.id);
 
   const { motion, listRef, shownIds, isMerging, bulletRowProps } = useSplitAndMergeBullets(
@@ -114,7 +117,7 @@ export function EntryCard({
     if (next) reorderBullets(sectionId, entry.id, next);
   };
 
-  // With focus anywhere in the entry, except a field being typed in.
+  // This handles keys while focus is anywhere in the entry, except a field being typed in.
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (isTypingField(event.target)) return;
     if (!matchesAction(event.nativeEvent, 'duplicateEntry')) return;
@@ -124,9 +127,10 @@ export function EntryCard({
   };
 
   return (
-    // Off screen, the browser skips the entry's style and layout: a long resume holds
-    // thousands of elements here, and a change that reaches the whole page (a dialog's
-    // pointer block) would otherwise visit every one. It keeps the height it last had.
+    // Off screen, the browser skips the entry's style and layout. A long resume holds
+    // thousands of elements here, and a change that reaches the whole page (such as a
+    // dialog blocking the pointer) would otherwise visit every one. The entry keeps the
+    // height it last had.
     <div
       onKeyDown={handleKeyDown}
       {...rowProps}
@@ -136,8 +140,9 @@ export function EntryCard({
       )}
     >
       <div className="flex items-start gap-2">
-        {/* The controls align to the heading line, not the card: an entry grows downward
-            with its meta and bullets, so centring on the box would drift them off. */}
+        {/* The controls align to the heading line, not the card. An entry grows downward with
+            its meta and bullets, so centring them on the box would move them away from the
+            heading. */}
         <SortGripHandle
           grip={grip}
           label="Drag entry to reorder"
@@ -217,7 +222,7 @@ export function EntryCard({
             </div>
           )}
 
-          {/* A left-off entry keeps its bullets, but folded away until it is back on. */}
+          {/* A left-off entry keeps its bullets, but they stay folded until it is back on. */}
           {!isTextOnly && (
             <Fold isOpen={entry.selected}>
               <ListMotionContext value={motion}>
@@ -229,7 +234,8 @@ export function EntryCard({
                     ids={shownIds}
                     kind="bullet"
                     className="flex flex-col gap-(--density-row)"
-                    // Mid-merge the list lacks the folded-in bullet, which an order would drop.
+                    // During a merge, the list lacks the merged bullet, and an order would drop
+                    // it.
                     onReorder={(ids) => isMerging || reorderBullets(sectionId, entry.id, ids)}
                     renderRow={(id, grip) => {
                       const index = entry.bullets.findIndex((bullet) => bullet.id === id);
@@ -287,7 +293,7 @@ export function EntryCard({
           )}
         </div>
 
-        {/* Floats over the heading's top-right corner in a raised card, on hover. */}
+        {/* On hover, the menu floats over the heading's top-right corner in a raised card. */}
         {isInUse && (
           <div
             className={cn(

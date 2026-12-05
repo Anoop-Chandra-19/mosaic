@@ -50,7 +50,10 @@ import { EntryCard } from './EntryCard';
 
 interface SectionItemProps {
   section: ResumeSection;
-  /** True when the section was just added and has no name yet. Its name field opens for editing. */
+  /**
+   * True when the section was just added and has no name yet. Its name field opens for
+   * editing.
+   */
   nameAtStart?: boolean;
   isFirst: boolean;
   isLast: boolean;
@@ -137,7 +140,8 @@ export function SectionItem({
       onOpenChange={(next) => setOpen(section.id, next)}
       className="mb-0.75"
     >
-      {/* Clicking anywhere on the row opens and closes the section. The row's buttons do only their own actions. */}
+      {/* Clicking anywhere on the row opens and closes the section. The row's buttons do only
+          their own actions. */}
       <div
         ref={rowRef}
         {...rowProps}
@@ -349,11 +353,17 @@ export function SectionItem({
   );
 }
 
-/** The space left above a row scrolled into its pane, so what is above it still shows. */
+/** This space is left above a row scrolled into its pane, so what is above it still shows. */
 const LANDING_OFFSET_PX = 56;
-/** How far inside the pane's edges a row must be to count as in view, or as close enough to its place. */
+/**
+ * How far inside the pane's edges a row must be to count as in view, or as close enough to
+ * its place.
+ */
 const IN_VIEW_MARGIN_PX = 8;
-/** How long a row scrolled into view is held there while the entries the scroll passed are drawn. */
+/**
+ * How long a row scrolled into view is held there while the entries that the scroll passed
+ * are drawn.
+ */
 const LANDING_SETTLE_MS = 1500;
 
 /**
