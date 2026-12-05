@@ -82,7 +82,7 @@ when called, never at import. State several screens share goes through a store
   `components/__tests__/ui-kit.test.ts` stays with the public entry point.
 - Higher-level components `ConfirmDeleteDialog`, `Fold` (a box that eases its height open
   and closed), `FoldChevron` (the turning chevron on anything that opens and closes), `HeaderLinkControls`, `ReadBoundary`,
-  `MosaicMark`, `ShortcutKeys`, `TitleBar`, `TracingDots`, and the hook `useNoSelectionBehindLayers` stay at the `components/` root,
+  `MosaicMark`, `ShortcutKeys`, `TitleBar`, `TracingDots`, `WindowButtons`, and the hook `useNoSelectionBehindLayers` stay at the `components/` root,
   use direct imports, and are not exported by `ui-kit.ts`. Raw shadcn parts remain in
   `components/ui/`, separate from the app's implementations in `components/kit/`.
 - Use Radix/shadcn primitives (new-york, zinc base), not hand-rolled equivalents, through

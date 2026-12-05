@@ -8,6 +8,8 @@ import {
   Text,
 } from '@/components/ui-kit';
 import { AGENT_PANE_WIDTH, SIDEBAR_WIDTH, useUiStore } from '@/stores/uiStore';
+import { attempt } from '@/stores/toastStore';
+import { appService } from '@/lib/services/appService';
 import type { InterfaceDensity, ThemeChoice } from '@/lib/appearance';
 import { clampPaneWidth, type PaneWidthLimits } from '@/lib/paneResize';
 import { SettingRow } from '../SettingRow';
@@ -42,6 +44,7 @@ export function AppearanceSection() {
           <AppToggleGroupItem value="system">System</AppToggleGroupItem>
         </AppToggleGroup>
       </SettingRow>
+      {window.mosaic.platform === 'linux' && <SystemTitleBarRow />}
       <SettingRow
         label="Interface density"
         description="Tightens the content sidebar, lists and dialogs. The resume page never changes."
@@ -93,7 +96,47 @@ export function AppearanceSection() {
 }
 
 /**
- * A pane's width as a number. It is applied when the field is left or Enter is pressed,
+ * The Linux-only switch between the desktop's own title bar and Mosaic's. The open window
+ * keeps the title bar it opened with, so after a change the row offers a restart. The switch
+ * keeps its new value either way, and the next launch uses it.
+ */
+function SystemTitleBarRow() {
+  const shouldUseSystemTitleBar = useUiStore((s) => s.shouldUseSystemTitleBar);
+  const setShouldUseSystemTitleBar = useUiStore((s) => s.setShouldUseSystemTitleBar);
+  const isUsingSystemTitleBar = window.mosaic.windowFrame === 'system-title-bar';
+  const needsRestart = shouldUseSystemTitleBar !== isUsingSystemTitleBar;
+  return (
+    <SettingRow
+      label="Use the system title bar"
+      description={
+        <>
+          Show your desktop’s own title bar and window buttons instead of Mosaic’s.
+          {needsRestart && (
+            <span className="mt-2.25 flex items-center gap-2.5 text-ink-soft">
+              Restart Mosaic to switch title bars.
+              <AppButton
+                variant="outline"
+                size="xs"
+                onClick={() => void attempt(appService.relaunch(), 'Could not restart Mosaic')}
+              >
+                Restart now
+              </AppButton>
+            </span>
+          )}
+        </>
+      }
+    >
+      <AppSwitch
+        checked={shouldUseSystemTitleBar}
+        onCheckedChange={setShouldUseSystemTitleBar}
+        aria-label="Use the system title bar"
+      />
+    </SettingRow>
+  );
+}
+
+/**
+ * A field for a pane's width in pixels. It is applied when the field is left or Enter is pressed,
  * clamped to the pane's limits, and the field then shows the width actually used.
  */
 function PaneWidthField({
@@ -107,7 +150,7 @@ function PaneWidthField({
   limits: PaneWidthLimits;
   onChange: (px: number) => void;
 }) {
-  // What is being typed; null while the field shows the stored width.
+  // This holds the text being typed. It is null while the field shows the stored width.
   const [draft, setDraft] = useState<string | null>(null);
 
   const apply = () => {

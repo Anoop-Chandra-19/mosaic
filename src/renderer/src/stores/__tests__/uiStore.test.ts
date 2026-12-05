@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
-// The store's settings storage is the window's; here it keeps nothing.
+// In the app the store saves through the window's settings storage. This test replaces it
+// with storage that keeps nothing.
 vi.mock('@/lib/services/settingsStorage', () => ({
   settingsStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
 }));
@@ -38,6 +39,7 @@ describe('resetting the interface', () => {
     ui.setOpenOnLaunch('start');
     ui.setUndoHistorySteps(500);
     ui.markTourSeen();
+    ui.setShouldUseSystemTitleBar(true);
 
     useUiStore.getState().resetInterface();
 
@@ -50,6 +52,9 @@ describe('resetting the interface', () => {
       openOnLaunch: 'start',
       undoHistorySteps: 500,
       hasSeenTour: true,
+      // Main reads this when it opens the window, so Reset interface must not change it. A
+      // change only applies after a restart.
+      shouldUseSystemTitleBar: true,
     });
   });
 });
@@ -61,7 +66,7 @@ describe('preview zoom steps', () => {
   it('steps to the next one past where the wheel left the zoom', () => {
     expect(nextPreviewZoomStep(1, 1)).toBe(1.15);
     expect(nextPreviewZoomStep(1, -1)).toBe(0.9);
-    // Between two steps, whichever way it is going.
+    // From a zoom between two steps, it moves to the next step in either direction.
     expect(nextPreviewZoomStep(1.07, 1)).toBe(1.15);
     expect(nextPreviewZoomStep(1.07, -1)).toBe(1);
   });
@@ -69,7 +74,7 @@ describe('preview zoom steps', () => {
   it('stops at each end', () => {
     expect(nextPreviewZoomStep(last, 1)).toBeUndefined();
     expect(nextPreviewZoomStep(first, -1)).toBeUndefined();
-    // Below the smallest step, stepping up still lands on a step.
+    // From a zoom below the smallest step, stepping up lands on the smallest step.
     expect(nextPreviewZoomStep(0.5, 1)).toBe(first);
   });
 });

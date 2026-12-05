@@ -7,10 +7,11 @@ test('hints are the app’s own tooltips, never the native square box', async ()
   const { page, errors } = mosaic();
   await page.getByRole('button', { name: /Blank resume/ }).click();
 
-  // Electron draws any `title` itself, where no style can reach it, so none may be left.
+  // Electron draws a `title` as its own tooltip, which CSS can't style, so the page must
+  // have none.
   await expect(page.locator('[title]')).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'Toggle theme' }).hover();
+  await page.getByRole('button', { name: 'Open settings' }).hover();
   await expect(page.getByRole('tooltip')).not.toBeEmpty();
   expect(errors).toEqual([]);
 });
@@ -19,13 +20,13 @@ test('a hint never covers what is under it, and goes the moment the pointer leav
   const { page, errors } = mosaic();
   await page.getByRole('button', { name: /Blank resume/ }).click();
 
-  await page.getByRole('button', { name: 'Toggle theme' }).hover();
+  await page.getByRole('button', { name: 'Open settings' }).hover();
   await expect(page.getByRole('tooltip')).not.toBeEmpty();
   const hint = page.getByRole('tooltip', { name: await page.getByRole('tooltip').innerText() });
   const box = (await page.locator('[data-radix-popper-content-wrapper]').boundingBox())!;
   const center = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 
-  // The pointer reaches through it to the page below.
+  // Pointer events pass through the hint to the page below.
   const isUnderPointerTheHint = await page.evaluate(
     ({ x, y }) =>
       document.elementFromPoint(x, y)?.closest('[data-radix-popper-content-wrapper]') !== null,
@@ -33,8 +34,8 @@ test('a hint never covers what is under it, and goes the moment the pointer leav
   );
   expect(isUnderPointerTheHint).toBe(false);
 
-  // Moving onto where it is drawn is leaving the button: nothing holds it open. Whatever
-  // is under that spot may show its own hint.
+  // Moving the pointer onto the hint counts as leaving the button, so the hint closes.
+  // Whatever is under that spot may show its own hint.
   await page.mouse.move(center.x, center.y);
   await expect(hint).toHaveCount(0, { timeout: 250 });
   expect(errors).toEqual([]);
@@ -70,7 +71,7 @@ test('text says it can be edited, and gives way to a button inside it', async ()
   await text.hover({ position: { x: 12, y: 6 } });
   await expect(page.getByRole('tooltip', { name: 'Click to edit' })).toBeAttached();
 
-  // Its ⋯, shown on hover, has a hint of its own, and only that one shows.
+  // The bullet's ⋯ button, which shows on hover, has its own hint, and only that hint shows.
   await text.getByRole('button', { name: 'Bullet actions' }).hover();
   await expect(page.getByRole('tooltip', { name: 'Bullet actions' })).toBeAttached();
   await expect(page.getByRole('tooltip', { name: 'Click to edit' })).toHaveCount(0);
@@ -82,19 +83,20 @@ test('an icon button says what it is, and its menu does not bring the hint back'
   await page.getByRole('button', { name: /Blank resume/ }).click();
   const options = page.getByRole('button', { name: 'Header options' });
 
-  // No title of its own: the icon's name is the hint, as every ⋯ in the design has one.
+  // The button has no title, so its hint is its accessible name, as for every ⋯ in the design.
   await options.hover();
   await expect(page.getByRole('tooltip', { name: 'Header options' })).toBeAttached();
 
-  // Used with the mouse, the closing menu hands focus back to the button. That is not a
-  // request for its hint, so none shows once the pointer has gone.
+  // When the menu closes after mouse use, focus returns to the button. That is not a request
+  // for its hint, so no hint shows once the pointer has left.
   await options.click();
   await page.getByRole('menuitem', { name: 'Add a line' }).click();
   await page.mouse.move(700, 500, { steps: 4 });
   await expect(options).toBeFocused();
   await expect(page.getByRole('tooltip')).toHaveCount(0);
 
-  // Reached by keyboard, it says it at once, as the button's description.
+  // When the keyboard moves focus to the button, its hint shows at once and becomes the
+  // button's accessible description.
   await page.keyboard.press('Shift+Tab');
   await page.keyboard.press('Tab');
   await expect(options).toBeFocused();

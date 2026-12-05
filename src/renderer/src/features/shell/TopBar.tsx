@@ -1,23 +1,21 @@
 import {
   DownloadSimpleIcon,
-  MoonIcon,
   ArrowUUpRightIcon,
   FloppyDiskIcon,
   GearIcon,
-  SunIcon,
   ArrowUUpLeftIcon,
   UploadSimpleIcon,
 } from '@phosphor-icons/react';
 import { AppButton, Text } from '@/components/ui-kit';
 import { MosaicMark } from '@/components/MosaicMark';
 import { TitleBar } from '@/components/TitleBar';
+import { WindowButtons } from '@/components/WindowButtons';
 import { redoShortcutLabel, shortcutLabel } from '@/lib/keyboardShortcuts';
 import { useOverlayStore } from '@/stores/overlayStore';
 import { usePreviewStore } from '@/stores/previewStore';
 import { showToast } from '@/stores/toastStore';
 import { useResumeStore } from '@/stores/resumeStore';
-import { useIsDarkTheme } from './useAppearance';
-import { useUiStore } from '@/stores/uiStore';
+import { cn } from '@/lib/utils';
 import { useActiveTemplate } from '@/stores/useActiveTemplate';
 import { useTemplateStatus } from '@/features/templates/useTemplateStatus';
 import { TemplateStatusBadge } from '@/features/templates/TemplateStatusBadge';
@@ -25,12 +23,28 @@ import { tourTargetProps } from '@/features/onboarding/tourTargets';
 import { useShortcutLabel } from '@/stores/shortcutBindings';
 import { DevToolsWrench } from '@/features/dev-tools/DevToolsWrench';
 
+/*
+ * As the bar gets narrower, its contents shrink in this order (`TitleBar` is the `titlebar`
+ * container that these widths refer to):
+ * 1. The "Mosaic" wordmark is hidden, and the logo stays.
+ * 2. Import becomes an icon button.
+ * 3. "Name version…" becomes an icon button.
+ * 4. The "edited" badge becomes a dot (`TemplateStatusBadge`).
+ * 5. The template name truncates.
+ * The window buttons, Export and the empty space that drags the window keep their size.
+ */
+const NARROW_CLASSES = {
+  hideWordmark: '@max-[62rem]/titlebar:hidden',
+  importIconOnly: '@max-[57rem]/titlebar:w-8 @max-[57rem]/titlebar:px-0',
+  hideImportLabel: '@max-[57rem]/titlebar:hidden',
+  nameVersionIconOnly: '@max-[53rem]/titlebar:w-[1.625rem] @max-[53rem]/titlebar:px-0',
+  hideNameVersionLabel: '@max-[53rem]/titlebar:hidden',
+};
+
 /** Reading an older version is a read mode: the draft is left where it is. */
 export const READING_A_VERSION = 'Go back to your draft to edit it.';
 
 export function TopBar() {
-  const isDark = useIsDarkTheme();
-  const setTheme = useUiStore((s) => s.setTheme);
   const openSettings = useOverlayStore((s) => s.openSettings);
   const openDialog = useOverlayStore((s) => s.openDialog);
   const activeTemplate = useActiveTemplate();
@@ -46,9 +60,12 @@ export function TopBar() {
   return (
     <TitleBar className="flex h-[3.125rem] items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-2.25">
+        <WindowButtons side="left" />
         <MosaicMark size="sm" />
-        <Text variant="editor">Mosaic</Text>
-        <Text variant="body" className="text-ink-faint">
+        <Text variant="editor" className={NARROW_CLASSES.hideWordmark}>
+          Mosaic
+        </Text>
+        <Text variant="body" className={cn('text-ink-faint', NARROW_CLASSES.hideWordmark)}>
           /
         </Text>
         <div className="flex min-w-0 items-center gap-2">
@@ -62,6 +79,8 @@ export function TopBar() {
               size="xs"
               onClick={() => openDialog({ kind: 'nameVersion' })}
               {...tourTargetProps('nameVersion')}
+              aria-label="Name version…"
+              className={NARROW_CLASSES.nameVersionIconOnly}
               title={`${
                 templateStatus === 'edited'
                   ? 'Give this state a name so you can find it in history'
@@ -69,16 +88,17 @@ export function TopBar() {
               }  ${nameVersionKeys}`.trim()}
             >
               <FloppyDiskIcon className="size-3" />
-              Name version…
+              <span className={NARROW_CLASSES.hideNameVersionLabel}>Name version…</span>
             </AppButton>
           )}
         </div>
       </div>
 
-      {/* A constant per build, so a release build drops the tools entirely. */}
+      {/* The build fixes `MODE`, so a release build leaves the developer tools out entirely. */}
       {import.meta.env.MODE !== 'release' && <DevToolsWrench />}
 
-      {/* As in the design: undo and redo, Settings, then the theme and the file actions. */}
+      {/* Undo and redo, then Settings, then the file actions. The theme is set in Settings or with
+         its shortcut. */}
       <div className="flex shrink-0 items-center gap-1.5">
         <AppButton
           variant="ghost"
@@ -123,28 +143,17 @@ export function TopBar() {
         >
           <GearIcon className="h-4 w-4" />
         </AppButton>
-        <span aria-hidden className="mx-0.5 h-4.5 w-px bg-line-strong" />
-
-        <AppButton
-          variant="ghost"
-          size="sm"
-          shape="square"
-          // A choice made here is a choice: it leaves System for the theme it switches to.
-          onClick={() => setTheme(isDark ? 'light' : 'dark')}
-          aria-label="Toggle theme"
-          title={isDark ? 'Light theme' : 'Dark theme'}
-        >
-          {isDark ? <SunIcon className="h-4 w-4" /> : <MoonIcon className="h-4 w-4" />}
-        </AppButton>
 
         <AppButton
           variant="outline"
           size="sm"
           onClick={() => openDialog({ kind: 'import', asNewOnly: !activeTemplate })}
           aria-label="Import resume"
+          title="Import"
+          className={NARROW_CLASSES.importIconOnly}
         >
           <UploadSimpleIcon />
-          Import
+          <span className={NARROW_CLASSES.hideImportLabel}>Import</span>
         </AppButton>
 
         <AppButton
@@ -160,6 +169,7 @@ export function TopBar() {
           <DownloadSimpleIcon className="h-4 w-4" />
           Export
         </AppButton>
+        <WindowButtons side="right" />
       </div>
     </TitleBar>
   );
