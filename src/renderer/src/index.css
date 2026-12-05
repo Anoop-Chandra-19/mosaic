@@ -71,6 +71,18 @@
 @custom-variant dark (&:is(.dark *));
 @custom-variant dense (&:is(.dense *));
 
+/* Hover styles leave out anything inside a box that is scrolling (`data-scrolling`, from
+   `lib/scrollingMark.ts`). Chromium doesn't move its hover while a box scrolls, so without
+   this a row that was under the pointer would stay highlighted after it moved away. This
+   replaces Tailwind's own `hover`, so `group-hover` and `peer-hover` follow it too. */
+@custom-variant hover {
+  @media (hover: hover) {
+    &:hover:not(:where([data-scrolling]) *) {
+      @slot;
+    }
+  }
+}
+
 @theme inline {
   --radius-checkbox: 0.25rem;
   --radius-sm: calc(var(--radius) - 4px);

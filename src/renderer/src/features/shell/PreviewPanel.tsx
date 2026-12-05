@@ -27,14 +27,15 @@ import { transitionClasses } from '@/features/view-transitions/transitionClasses
 import { usePreviewStore } from '@/stores/previewStore';
 import { useUiStore } from '@/stores/uiStore';
 
-// A part of the bar that hides as the preview narrows. It fades while its width and the
-// margin after it close, so the parts beside it slide over. Once hidden, it can't be focused.
+// This is a part of the bar that hides as the preview narrows. It fades while its width and
+// the margin after it close, so the parts beside it slide over. Once it is hidden, it can't be
+// focused.
 const COLLAPSIBLE =
   'max-w-40 overflow-hidden transition-[max-width,margin,opacity,visibility] duration-180 ease-settle motion-reduce:transition-none';
 const COLLAPSE_BELOW_MD = `${COLLAPSIBLE} @max-md/preview:invisible @max-md/preview:mr-0 @max-md/preview:max-w-0 @max-md/preview:opacity-0`;
 const COLLAPSE_BELOW_SM = `${COLLAPSIBLE} @max-sm/preview:invisible @max-sm/preview:mr-0 @max-sm/preview:max-w-0 @max-sm/preview:opacity-0`;
 
-/** The version's page, with what differs from the draft marked when marks are on. */
+/** Returns the version's page, with what differs from the draft marked when marks are on. */
 function readVersionPage({ preview, draft, diff }: VersionPreviewComparison, isMarked: boolean) {
   const versionDoc = preview.version.doc;
   if (!isMarked || diff.all.length === 0) return { doc: versionDoc };
@@ -51,7 +52,7 @@ export function PreviewPanel() {
   const meta = usePreviewStore((s) => s.previewMeta);
   const setMeta = usePreviewStore((s) => s.setPreviewMeta);
   const isMarked = usePreviewStore((s) => s.arePreviewMarksShown);
-  // The banner keeps the version on screen while it folds away, after the store has let it go.
+  // The banner keeps showing the version while it folds closed, after the store has cleared it.
   // Everything else shows the draft as soon as the reading ends.
   const {
     shown: bannerPreview,
@@ -82,7 +83,7 @@ export function PreviewPanel() {
   const isOnlySidesMoving = !useIsSurfaceAround(() => true);
 
   useEffect(() => {
-    // Expose paper size to global CSS for page-specific print/preview styling.
+    // This exposes the paper size to global CSS for page-specific print and preview styles.
     document.documentElement.dataset.paperSize = paperSize;
   }, [paperSize]);
 
@@ -126,7 +127,7 @@ export function PreviewPanel() {
             })
           )}
         >
-          {/* "Reading v7" stays at any width, because it is what tells the user this isn't the draft. */}
+          {/* "Reading v7" shows at any width, because it tells the user this isn't the draft. */}
           <Text variant="eyebrow" className={cn('mr-2 truncate', !preview && COLLAPSE_BELOW_MD)}>
             {preview ? `Reading ${preview.label}` : 'Live Preview'}
           </Text>
@@ -188,7 +189,10 @@ export function PreviewPanel() {
         ref={scrollRef}
         onPointerDown={canvas.onPointerDown}
         className={cn(
-          'flex-1 overflow-auto overscroll-contain px-3 py-4 md:px-6 md:py-6',
+          // `will-change-scroll` lets Chromium scroll the pages as their own layer. Without
+          // it, every scroll step repainted the whole window. An opaque background would do
+          // the same, but it would also change the page's view transition images.
+          'flex-1 overflow-auto overscroll-contain px-3 py-4 will-change-scroll md:px-6 md:py-6',
           canvas.panning ? 'cursor-grabbing select-none' : canvas.readyToPan && 'cursor-grab',
           transitionClasses({
             name: 'page',

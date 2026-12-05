@@ -51,29 +51,32 @@ interface BulletItemProps {
   bullet: Bullet;
   sectionId: string;
   entryId: string;
-  /** Its section is left off the resume, so it is toned down with it. */
+  /** True when the bullet's section is left off the resume, so the bullet is toned down too. */
   isDimmed?: boolean;
   isFirst: boolean;
   isLast: boolean;
   onMoveUp: () => void;
   onMoveDown: () => void;
-  /** Opens an empty bullet editor right below it. */
+  /** Opens an empty bullet editor right below this bullet. */
   onAddBelow: () => void;
-  /** Its place in the entry's list, so it can be dragged. */
+  /** The bullet's place in the entry's list, which dragging uses. */
   grip: SortGrip;
   onSplit: (text: string, at: number) => void;
   onStartMerge: (text: string) => void;
-  /** Merging with the bullet below: the editor shows both, joined. */
+  /** Set while merging with the bullet below. The editor shows both bullets joined. */
   merge?: BulletMerge & { text: string; onCancel: () => void };
-  /** Just came from a split: opens in the editor, the cursor at its start. */
+  /**
+   * True when the bullet came from a split. It opens in the editor with the cursor at its
+   * start.
+   */
   opensAfterSplit?: boolean;
   onEditorClose?: () => void;
   tint?: BulletTint;
 }
 
 /**
- * A bullet: its checkbox and its text, which opens the bullet editor when clicked. Its menu
- * floats at the text's top-right in a raised card, on hover.
+ * Shows a bullet: its checkbox, and its text, which opens the bullet editor when clicked. On
+ * hover, its menu floats at the text's top-right in a raised card.
  */
 export function BulletItem({
   bullet,
@@ -113,7 +116,7 @@ export function BulletItem({
     setEditingNow(next);
   };
   const toggle = () => toggleBullet(sectionId, entryId, bullet.id);
-  // The copy slides out from under the original.
+  // The duplicate slides out from under the original.
   const duplicate = () => {
     const box = motion?.getBox();
     const original = box?.querySelector(`[data-sort-id="${CSS.escape(bullet.id)}"]`);
@@ -140,7 +143,8 @@ export function BulletItem({
   if (merge) {
     return (
       <BulletEditor
-        // Its own session: an editor already open on this bullet must not carry into it.
+        // The duplicate gets its own editing session, so an editor already open on this
+        // bullet doesn't carry over into it.
         key="merge"
         initial={merge.text}
         merge={merge}
@@ -191,7 +195,7 @@ export function BulletItem({
     );
   }
 
-  // With focus anywhere in the row (its checkbox, grip, or menu button).
+  // This handles keys while focus is anywhere in the row: its checkbox, grip or menu button.
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const keys = event.nativeEvent;
     let run: (() => void) | undefined;
@@ -214,7 +218,8 @@ export function BulletItem({
       {...rowProps}
       className={cn(
         'group/bullet relative flex items-start gap-2 py-(--density-bullet) text-body text-pretty',
-        // Struck only while off: a selection paints even a transparent line.
+        // The line-through is added only while the bullet is off, because a text selection
+        // paints the line even when it is transparent.
         'transition-colors duration-200',
         bullet.selected ? 'text-ink-soft' : 'text-ink-faint line-through decoration-line-heavy'
       )}
