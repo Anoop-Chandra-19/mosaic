@@ -2,7 +2,7 @@ import { useState, type ComponentProps } from 'react';
 import {
   ClockIcon,
   CopyIcon,
-  DownloadSimpleIcon,
+  UploadSimpleIcon,
   ArrowSquareOutIcon,
   EyeIcon,
   InfoIcon,
@@ -161,8 +161,8 @@ export function TemplateCard({ template, active, expanded, onToggle }: TemplateC
     void attempt(deleting, 'Could not delete the template');
   };
 
-  // The history stays on screen while its space folds closed. The card eases its height when
-  // the history opens, loads, and closes.
+  // The history stays mounted while its space closes. The card eases its height when the
+  // history opens, loads and closes.
   const {
     shown: shownHistory,
     isLeaving: isHistoryLeaving,
@@ -235,7 +235,7 @@ export function TemplateCard({ template, active, expanded, onToggle }: TemplateC
               onClick={() => openDialog({ kind: 'nameVersion' })}
             >
               <FloppyDiskIcon className="size-3" />
-              {/* In a narrow sidebar the template's name needs the room more. */}
+              {/* In a narrow sidebar the template's name needs the space more. */}
               <span className="hidden @[20rem]:inline">Name version</span>
             </AppButton>
           ) : (
@@ -269,7 +269,7 @@ export function TemplateCard({ template, active, expanded, onToggle }: TemplateC
               </AppMenuItem>
               <AppMenuSeparator />
               <AppMenuItem onClick={() => void exportTemplate()}>
-                <DownloadSimpleIcon />
+                <UploadSimpleIcon />
                 Export…
               </AppMenuItem>
               <AppMenuItem onClick={onToggle}>
@@ -368,7 +368,7 @@ export function TemplateCard({ template, active, expanded, onToggle }: TemplateC
             }
             onClick={() => void exportVersion()}
           >
-            <DownloadSimpleIcon className="size-3" />
+            <UploadSimpleIcon className="size-3" />
             Export this version
           </AppButton>
         </div>

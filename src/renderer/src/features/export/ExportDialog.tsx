@@ -4,7 +4,7 @@ import {
   BracketsCurlyIcon,
   CopyIcon,
   DatabaseIcon,
-  DownloadSimpleIcon,
+  UploadSimpleIcon,
   FileTextIcon,
   WarningIcon,
   TextTIcon,
@@ -58,7 +58,7 @@ const FORMAT_ICONS: Record<ExportFormat, PhosphorIcon> = {
   'mosaic-json': DatabaseIcon,
 };
 
-/** Save the open draft, or one version, as a file — or copy it as text. */
+/** Saves the open draft, or one version, as a file, or copies it as text. */
 export function ExportDialog() {
   const { isOpen: open, request } = useDialog('export');
   const version = request?.version ?? null;
@@ -72,7 +72,7 @@ export function ExportDialog() {
         showCloseButton={false}
         className="flex max-h-[90vh] w-[min(40rem,96vw)] max-w-none flex-col gap-0 overflow-hidden p-0 sm:max-w-none"
       >
-        {/* Mounted per opening, so the format and file name start fresh each time. */}
+        {/* This mounts on each opening, so the format and file name start fresh. */}
         {open && <ExportForm version={version} onDone={closeExport} />}
       </AppDialogContent>
     </AppDialog>
@@ -91,8 +91,8 @@ function ExportForm({ version, onDone }: { version: ExportVersion | null; onDone
     () => (version?.version.doc ?? getResumeSnapshot()).contact.header.linkColor ?? 'ink'
   );
 
-  // A version is exported as it was; Mosaic JSON is a template's whole history, so it only
-  // goes with the draft.
+  // A version is exported as it was. Mosaic JSON holds a template's whole history, so it is
+  // offered only when exporting the draft.
   const formats = version
     ? EXPORT_FORMATS.filter((format) => format.id !== 'mosaic-json')
     : EXPORT_FORMATS;
@@ -110,7 +110,7 @@ function ExportForm({ version, onDone }: { version: ExportVersion | null; onDone
     )
   );
   const [busy, setBusy] = useState<'save' | 'copy' | null>(null);
-  // Mosaic JSON is a backup: it holds the whole template either way.
+  // Mosaic JSON is a backup, so it holds the whole template whatever this option says.
   const [includeHidden, setIncludeHidden] = useState(false);
   const holdsEverything = format.id === 'mosaic-json';
   const options = {
@@ -130,7 +130,7 @@ function ExportForm({ version, onDone }: { version: ExportVersion | null; onDone
     try {
       const content = await renderExport(format.id, source(), options);
       const saved = await filesService.save(format.fileType, fileName, content);
-      // Cancelled: stay, so a different name or format is one click away.
+      // If the user cancelled, the dialog stays open so they can pick another name or format.
       if (saved === null) return;
       showToast(`Saved ${saved}`);
       onDone();
@@ -160,7 +160,7 @@ function ExportForm({ version, onDone }: { version: ExportVersion | null; onDone
   return (
     <>
       <DialogFrameHeader
-        icon={DownloadSimpleIcon}
+        icon={UploadSimpleIcon}
         title={version ? `Export ${version.label}` : 'Export'}
         description={
           version
@@ -287,7 +287,7 @@ function ExportForm({ version, onDone }: { version: ExportVersion | null; onDone
           </AppButton>
         )}
         <AppButton size="sm" disabled={busy !== null} onClick={() => void save()}>
-          <DownloadSimpleIcon />
+          <UploadSimpleIcon />
           {busy === 'save' ? 'Saving…' : `Save ${format.extension.toUpperCase()}`}
         </AppButton>
       </DialogFrameFooter>
@@ -297,7 +297,7 @@ function ExportForm({ version, onDone }: { version: ExportVersion | null; onDone
 
 const LISTED_CHARACTERS = 8;
 
-/** The PDF's built-in font draws Western European text only; it says so before saving. */
+/** The PDF's built-in font draws only Western European text. This note says so before saving. */
 function PdfFontNote({ characters }: { characters: string[] }) {
   const listed = characters.slice(0, LISTED_CHARACTERS).join(' ');
   const more = characters.length - LISTED_CHARACTERS;

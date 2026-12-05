@@ -235,6 +235,10 @@
      (lib/motion/motionTiming.ts), because `element.animate()` can't read a variable. */
   --ease-settle: cubic-bezier(0.2, 0.7, 0.3, 1);
 
+  /* This easing is for the small movement of a button's icon on hover (`AppButton`'s
+     `iconMotion`). It starts quickly and settles gently. */
+  --ease-nudge: cubic-bezier(0.22, 1, 0.36, 1);
+
   /* One amber ring spreads out from an element and fades, to draw the eye to it once. It
      never repeats, so it doesn't look like a request to click. */
   --animate-attention-ping: attention-ping 560ms var(--ease-settle) both;

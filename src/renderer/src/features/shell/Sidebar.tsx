@@ -50,8 +50,9 @@ const tabs: { id: SidebarTab; label: string; caption: string; icon: React.ReactN
 ];
 
 /**
- * The chosen tab's raised panel (the design's `.panetab.active`), one for both tabs, so it
- * slides to the chosen one. No `top`: the list centers it as it centers the tabs.
+ * This draws the raised panel behind the chosen tab (the design's `.panetab.active`). Both
+ * tabs share one panel, so it slides to the chosen tab. It has no `top`, because the list
+ * centres it as it centres the tabs.
  */
 const TAB_PANEL =
   'pointer-events-none absolute left-2.25 h-[1.9375rem] w-[calc((100%-1.3125rem)/2)] rounded-sm border border-line bg-pane-raised shadow-lifted transition-transform duration-200 ease-settle motion-reduce:transition-none';
@@ -84,7 +85,8 @@ export function Sidebar() {
         onValueChange={(value) => setActiveSidebarTab(value as SidebarTab)}
         className={cn(
           'min-h-0 flex-1',
-          // Steps aside to the left for a view that takes the sides, and comes back.
+          // The sidebar slides out to the left for a view that uses the sides of the window,
+          // and slides back afterwards.
           transitionClasses({
             name: 'sidebar',
             motion: 'slide-away slide-in',
@@ -128,8 +130,8 @@ export function Sidebar() {
           {...tourTargetProps('content')}
         >
           {preview && <ReadingVersionNote preview={preview} />}
-          {/* Reading a version is a read mode, and both panes read the same document: the
-              editor lays out the version itself, and nothing here can reach the draft. */}
+          {/* Reading a version is a read-only mode, and both panes show the same document.
+              The editor shows the version itself, and nothing here can change the draft. */}
           <div inert={preview !== null} data-reading={preview !== null || undefined}>
             <ContentTab doc={preview?.version.doc} />
           </div>
@@ -146,7 +148,7 @@ export function Sidebar() {
           shouldFollowPointer
         >
           <div
-            // Thin resize handle keeps the sidebar adjustable without adding visual weight.
+            // The thin resize handle keeps the sidebar adjustable without adding visual weight.
             onPointerDown={(event) =>
               startPaneResize(event, {
                 pane: sidebarRef.current,
@@ -165,8 +167,8 @@ export function Sidebar() {
 }
 
 /**
- * What the editor is showing while a version is being read, and the two ways on: take this
- * version up as the draft, or leave it and go back to the draft as it was left.
+ * This note says what the editor shows while a version is being read. It offers two ways on:
+ * make this version the draft, or go back to the draft as it was.
  */
 function ReadingVersionNote({ preview }: { preview: VersionPreview }) {
   const setPreview = usePreviewStore((s) => s.setPreview);
@@ -206,11 +208,14 @@ function ReadingVersionNote({ preview }: { preview: VersionPreview }) {
   );
 }
 
-/** Add section from the top of the pane, so a long resume doesn't need scrolling to its end. */
+/**
+ * This button adds a section from the top of the pane, so the user doesn't have to scroll to
+ * the end of a long resume.
+ */
 function AddSectionButton() {
   const isOpen = useResumeStore((s) => s.templateId !== null);
   const [isMenuOpen, setMenuOpen] = useState(false);
-  // The shortcut opens it here, where it is always in view.
+  // The shortcut opens the menu here, because this button is always in view.
   useTargetRequest('addSectionMenu', () => setMenuOpen(true));
 
   if (!isOpen) return null;
@@ -223,6 +228,8 @@ function AddSectionButton() {
         shape="square"
         aria-label="Add section"
         title="Add section"
+        // While the menu is open, the plus turns 45° into an ×, so the hover turn is off.
+        iconMotion={isMenuOpen ? undefined : 'turn90'}
         className={cn(isMenuOpen && 'bg-line text-foreground')}
       >
         <PlusIcon

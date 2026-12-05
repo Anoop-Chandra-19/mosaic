@@ -4,7 +4,7 @@ import {
   CopyIcon,
   ArrowSquareOutIcon,
   LockIcon,
-  GearIcon,
+  GearSixIcon,
   WarningIcon,
   XIcon,
 } from '@phosphor-icons/react';
@@ -22,13 +22,15 @@ import {
 import type { NoticeChoice } from './pickNotice';
 
 /*
- * The one notice over the prompt box, for anything that needs the user: a message main
- * wouldn't start, or a run that stopped. In order: the tag and who, the sentence, the
- * words quoted as they came with their status, what Mosaic did, the kept line, then the
- * actions. It rises in, pulses once for a same answer, and folds away when it goes.
+ * AgentNotice is the single notice above the prompt box. It shows anything that needs the
+ * user: a message that main wouldn't start, or a run that stopped. From top to bottom it
+ * shows the tag and `who`, the sentence, the provider's words quoted as they came with their
+ * status, what Mosaic did, the line saying the suggestions so far are kept, and then the
+ * actions. It rises in, pulses once when the same answer comes again, and folds closed when
+ * it goes.
  */
 
-/** Actions delegated to the caller; links, commands, and copying are handled here. */
+/** The caller handles these actions. This file handles links, commands and copying itself. */
 export type NoticeHandledAction = Exclude<NoticeAction, { kind: 'link' | 'command' | 'copy' }>;
 
 const LEVEL_CLASSES: Record<NoticeLevel, { box: string; tag: string }> = {
@@ -39,7 +41,10 @@ const LEVEL_CLASSES: Record<NoticeLevel, { box: string; tag: string }> = {
   },
 };
 
-/** Use the marked Send again action, or the first button action, as primary. */
+/**
+ * Returns the index of the primary action: the Send again action marked as primary, or else
+ * the first action that is a button.
+ */
 function findPrimaryIndex(actions: NoticeAction[]): number {
   const marked = actions.findIndex((action) => action.kind === 'again' && action.isPrimary);
   if (marked >= 0) return marked;
@@ -91,7 +96,7 @@ function CopyAction({
   );
 }
 
-/** A provider's page, in the browser: the app never navigates away from itself. */
+/** Opens a provider's page in the browser, because the app never navigates away from itself. */
 function LinkAction({ label, url }: { label: string; url: string }) {
   return (
     <a
@@ -140,7 +145,7 @@ function NoticeActions({ actions, isSending, onAction }: NoticeActionsProps) {
             disabled={isSending}
             onClick={() => onAction(action)}
           >
-            {action.kind === 'settings' && <GearIcon className="size-2.75" />}
+            {action.kind === 'settings' && <GearSixIcon className="size-2.75" />}
             {action.kind === 'again' && isSending ? 'Sending…' : action.label}
           </AppButton>
         );
@@ -258,8 +263,9 @@ interface AgentNoticeSlotProps {
 }
 
 /**
- * Where the notice sits, just before the prompt box, so Shift+Tab from the box reaches it.
- * In a short window it scrolls rather than push the box out of the pane.
+ * This is where the notice sits: just before the prompt box, so Shift+Tab from the box
+ * reaches it. In a short window, the notice scrolls instead of pushing the box out of the
+ * pane.
  */
 export function AgentNoticeSlot({ choice, onAction, onDismiss }: AgentNoticeSlotProps) {
   const { shown, isLeaving, ref } = usePresenceMotion(

@@ -112,6 +112,7 @@ export function ReviewBar({
           size="sm"
           shape="square"
           aria-label="Back to draft"
+          iconMotion="left"
           title="Back to draft  Esc"
           onClick={onBack}
         >

@@ -1,4 +1,4 @@
-import { CaretRightIcon, GearIcon } from '@phosphor-icons/react';
+import { CaretRightIcon, GearSixIcon } from '@phosphor-icons/react';
 import {
   AppButton,
   AppCheckbox,
@@ -37,7 +37,10 @@ interface HistorySettingsPopoverProps {
   onOpenChange: (isOpen: boolean) => void;
 }
 
-/** How much the history shows and when snapshots happen, in the history bar: never buried. */
+/**
+ * This popover in the history bar sets how much the history shows and when snapshots
+ * happen, so these settings are always one click away.
+ */
 export function HistorySettingsPopover({ isOpen, onOpenChange }: HistorySettingsPopoverProps) {
   const settingsKeys = useShortcutLabel('openSettings');
   return (
@@ -50,7 +53,7 @@ export function HistorySettingsPopover({ isOpen, onOpenChange }: HistorySettings
           title={`What history shows and when snapshots happen. App settings: ${settingsKeys}`}
           className="data-[state=open]:bg-line-strong data-[state=open]:text-foreground"
         >
-          <GearIcon />
+          <GearSixIcon />
           History settings
         </AppButton>
       </AppPopoverTrigger>
@@ -163,7 +166,10 @@ function SnapshotSettings() {
   );
 }
 
-/** The tour, and whether each new kind of row is explained the first time it shows. */
+/**
+ * These settings start the tour, and choose whether each new kind of row is explained the
+ * first time it shows.
+ */
 function HelpSettings({ onStartTour }: { onStartTour: () => void }) {
   const tips = useUiStore((s) => s.historyTips);
   const setTipsOn = useUiStore((s) => s.setHistoryTipsOn);

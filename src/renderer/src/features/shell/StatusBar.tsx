@@ -22,25 +22,31 @@ function PaneToggle({
   label,
   shortcut,
   icon: Icon,
-  isIconMirrored = false,
+  side,
   pressed,
   onToggle,
 }: {
   label: string;
   shortcut: ShortcutId;
   icon: PhosphorIcon;
-  /** Phosphor draws its sidebars on the left; a pane on the right turns its icon round. */
-  isIconMirrored?: boolean;
+  /**
+   * The side of the window the pane is on. Phosphor draws its sidebar icons with the panel on
+   * the left, so the icon is flipped for a pane on the right. On hover, the icon moves toward
+   * this side.
+   */
+  side: 'left' | 'right';
   pressed: boolean;
   onToggle: () => void;
 }) {
   const keys = useShortcutLabel(shortcut);
   return (
-    // The design's status bar button: 22 by 20, amber while its pane is showing.
+    // This is the design's status bar button. It is 22 by 20 pixels and amber while its pane
+    // is showing.
     <AppButton
       variant="quiet"
       size="2xs"
       shape="square"
+      iconMotion={side}
       onClick={onToggle}
       aria-label={label}
       aria-pressed={pressed}
@@ -50,7 +56,7 @@ function PaneToggle({
         pressed && 'text-amber hover:text-amber'
       )}
     >
-      <Icon className={cn('size-3.5', isIconMirrored && '-scale-x-100')} />
+      <Icon className={cn('size-3.5', side === 'right' && '-scale-x-100')} />
     </AppButton>
   );
 }
@@ -74,7 +80,10 @@ function Words() {
   );
 }
 
-/** The assistant's suggestions over the draft, apart from it: never in the file until applied. */
+/**
+ * Shows how many of the assistant's suggestions are waiting. They are kept apart from the
+ * draft and are not in the file until the user applies them.
+ */
 function SuggestionsWaiting({ templateId }: { templateId: string }) {
   const proposals = useProposalStore((s) => selectTemplateProposals(s, templateId));
   const openSurface = useOverlayStore((s) => s.openSurface);
@@ -96,8 +105,9 @@ function SuggestionsWaiting({ templateId }: { templateId: string }) {
 }
 
 /**
- * The draft against the newest version: how many steps away it is, and which way. A draft
- * that was opened with edits already in it has nothing to count, so it just says so.
+ * Describes the draft against the newest version: how many steps away it is, and in which
+ * direction. A draft that was opened with edits already in it has nothing to count, so the
+ * text just says so.
  */
 function describeDistance({ matches, changes, undone, counted }: VersionDistance, label: string) {
   if (matches) return `Matches ${label}`;
@@ -107,9 +117,10 @@ function describeDistance({ matches, changes, undone, counted }: VersionDistance
 }
 
 /**
- * Three separate facts, never one word: the draft on disk (autosave), the draft against the
- * newest version in history, and the page as the preview lays it out. The two pane toggles
- * sit at the ends, next to the panes they open.
+ * The status bar shows three separate facts and never merges them into one word: whether
+ * the draft is saved on disk (autosave), how the draft compares with the newest version in
+ * history, and the pages as the preview lays them out. The two pane toggles sit at the ends,
+ * next to the panes they open.
  */
 export function StatusBar() {
   const template = useActiveTemplate();
@@ -152,12 +163,13 @@ export function StatusBar() {
   return (
     <footer className="flex h-7 shrink-0 items-center justify-between gap-3 border-t border-line bg-chrome px-2 text-support text-ink-muted tabular-nums">
       <div className="flex min-w-0 items-center gap-2 whitespace-nowrap">
-        {/* Without the preview, the sidebar is all there is, so it stays. */}
+        {/* Without the preview, the sidebar is the only pane, so it can't be hidden. */}
         {shouldShowPreview && (
           <PaneToggle
             label="Toggle sidebar"
             shortcut="toggleSidebar"
             icon={SidebarIcon}
+            side="left"
             pressed={!sidebarCollapsed}
             onToggle={toggleSidebar}
           />
@@ -171,7 +183,7 @@ export function StatusBar() {
               content={`${versionLabel(template.head)}: ${template.head.summary}`}
             >
               <span className="truncate">
-                {/* Unlike the top bar's badge, this speaks even for a brand-new template's v1. */}
+                {/* Unlike the top bar's badge, this shows even for a new template's v1. */}
                 {describeDistance(distance, versionLabel(template.head))}
               </span>
             </AppTooltip>
@@ -184,7 +196,7 @@ export function StatusBar() {
         {template && (
           <>
             <Words />
-            {/* The preview is what lays out the pages; hidden, it has nothing to count. */}
+            {/* The preview lays out the pages, so while it is hidden there is nothing to count. */}
             {shouldShowPreview && (
               <>
                 <Divider />
@@ -200,7 +212,7 @@ export function StatusBar() {
             label="Toggle assistant"
             shortcut="toggleAssistant"
             icon={SidebarSimpleIcon}
-            isIconMirrored
+            side="right"
             pressed={agentPaneOpen}
             onToggle={toggleAgentPane}
           />

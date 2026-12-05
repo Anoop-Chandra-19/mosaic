@@ -92,8 +92,8 @@ export function AgentPane() {
       }}
       className={cn(
         'relative flex shrink-0 flex-col border-l border-line bg-pane @max-5xl/workspace:absolute @max-5xl/workspace:inset-y-0 @max-5xl/workspace:right-0 @max-5xl/workspace:z-20 @max-5xl/workspace:shadow-overlay',
-        // For review, the pane gives its column to the review's inspector. For history, it slides
-        // off to the right.
+        // During a review, the review's inspector takes the pane's column. During history, the
+        // pane slides off to the right.
         transitionClasses({
           name: 'assist',
           motion: sideExit === 'slide' ? 'slide-away slide-in at-end' : 'handover-upper',
@@ -117,7 +117,7 @@ export function AgentPane() {
         />
       </AppTooltip>
 
-      {/* Match the preview bar's height. The tabs below draw the bottom border. */}
+      {/* This matches the preview bar's height. The tabs below draw the bottom border. */}
       <header className="flex h-10 shrink-0 items-center justify-between gap-2 px-4">
         {isListOpen ? (
           <div className="-ml-1.5 flex min-w-0 items-center gap-1">
@@ -126,6 +126,7 @@ export function AgentPane() {
                 variant="ghost"
                 size="xs"
                 shape="square"
+                iconMotion="left"
                 onClick={goBack}
                 aria-label="Back to the conversation"
               >
@@ -146,7 +147,13 @@ export function AgentPane() {
         )}
         <div className="flex shrink-0 items-center gap-0.5">
           {isListOpen ? (
-            <AppButton variant="outline" size="xs" onClick={startNew} aria-label="New conversation">
+            <AppButton
+              variant="outline"
+              size="xs"
+              iconMotion="tilt"
+              onClick={startNew}
+              aria-label="New conversation"
+            >
               <NotePencilIcon />
               New
             </AppButton>
@@ -156,6 +163,7 @@ export function AgentPane() {
                 variant="ghost"
                 size="xs"
                 shape="square"
+                iconMotion="tilt"
                 onClick={startNew}
                 aria-label="New conversation"
               >

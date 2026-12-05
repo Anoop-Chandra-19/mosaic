@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { WarningIcon, FileTextIcon, InfoIcon, UploadSimpleIcon } from '@phosphor-icons/react';
+import { WarningIcon, FileTextIcon, InfoIcon, DownloadSimpleIcon } from '@phosphor-icons/react';
 import { AppButton, DialogFrameFooter, DialogFrameHeader, Note, Text } from '@/components/ui-kit';
 import { getPrintableHeaderLines } from '@shared/resume/resumeHeader';
 import { getResumeSnapshot, useResumeStore } from '@/stores/resumeStore';
@@ -23,7 +23,7 @@ import { ReviewSectionRow } from './ReviewSectionRow';
 import { formatCount as count } from '@/lib/formatCount';
 
 export interface ReadResume {
-  /** A file's name, or "pasted text". */
+  /** This is the file's name, or "pasted text" for pasted content. */
   source: string;
   parsed: ParsedResume;
 }
@@ -40,7 +40,10 @@ const FILE_KINDS: Record<string, string> = {
 
 const kindOf = (source: string) => FILE_KINDS[source.split('.').pop()?.toLowerCase() ?? ''];
 
-/** "Links underlined and blue, as in the file.", when the file's links weren't plain black. */
+/**
+ * Returns "Links underlined and blue, as in the file." when the file's links weren't plain
+ * black.
+ */
 function describeLinkLook({ header }: ContactInfo): string | null {
   const hasLinks = getPrintableHeaderLines(header).some((line) =>
     line.items.some((item) => item.href)
@@ -154,7 +157,7 @@ export function ImportReview({
   return (
     <div data-import-step="review" className="contents">
       <DialogFrameHeader
-        icon={UploadSimpleIcon}
+        icon={DownloadSimpleIcon}
         title="Import"
         description="Review what Mosaic found before importing it."
         closeLabel="Close import"

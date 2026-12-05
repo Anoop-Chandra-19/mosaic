@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { GearIcon } from '@phosphor-icons/react';
+import { GearSixIcon } from '@phosphor-icons/react';
 import { useOverlayStore } from '@/stores/overlayStore';
 import {
   AppButton,
@@ -24,12 +24,12 @@ import { HistorySection } from './sections/HistorySection';
 import { ImportExportSection } from './sections/ImportExportSection';
 import { PrivacySection } from './sections/PrivacySection';
 
-/** Open from anywhere with `openSettings(section)`; mounted once, in the app shell. */
+/** Settings opens from anywhere with `openSettings(section)`. The app shell mounts it once. */
 export function SettingsDialog() {
   const showing = useOverlayStore((s) => s.settingsSection);
   const setSection = useOverlayStore((s) => s.openSettings);
   const close = useOverlayStore((s) => s.closeSettings);
-  // While the dialog animates closed, keep drawing the section it had.
+  // While the dialog animates closed, it keeps showing the section it had.
   const [lastSection, setLastSection] = useState<SettingsSectionId>('general');
   if (showing !== null && showing !== lastSection) setLastSection(showing);
   const section = showing ?? lastSection;
@@ -43,7 +43,7 @@ export function SettingsDialog() {
         className="flex h-[min(37.5rem,90vh)] w-[min(54rem,96vw)] max-w-none flex-col gap-0 overflow-hidden p-0 sm:max-w-none"
       >
         <DialogFrameHeader
-          icon={GearIcon}
+          icon={GearSixIcon}
           title="Settings"
           description="How Mosaic behaves, looks, and handles your data on this computer."
           closeLabel="Close settings"

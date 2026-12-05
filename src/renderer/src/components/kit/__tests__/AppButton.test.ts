@@ -7,7 +7,10 @@ type Props = Parameters<typeof AppButton>[0];
 
 function classesOf(props: Props) {
   const markup = renderToStaticMarkup(createElement(AppButton, props));
-  return markup.match(/class="([^"]*)"/)![1].split(' ');
+  return markup
+    .match(/class="([^"]*)"/)![1]
+    .replaceAll('&amp;', '&')
+    .split(' ');
 }
 
 describe('AppButton', () => {
@@ -101,5 +104,19 @@ describe('AppButton', () => {
     expect(classes).toEqual(expect.arrayContaining(['bg-amber', 'px-3', 'font-semibold']));
     expect(classes).not.toContain('px-[0.5625rem]');
     expect(classes).not.toContain('font-medium');
+  });
+
+  it('moves the icon on hover only when asked, and never with reduced motion', () => {
+    const classes = classesOf({ variant: 'ghost', shape: 'square', iconMotion: 'turn60' });
+    expect(classes).toEqual(
+      expect.arrayContaining([
+        '[&_svg]:transition-transform',
+        'motion-safe:hover:not-disabled:[&_svg]:rotate-60',
+        'motion-reduce:[&_svg]:transition-none',
+      ])
+    );
+    const still = classesOf({ variant: 'ghost', shape: 'square' });
+    expect(still.some((name) => name.includes('[&_svg]:transition-transform'))).toBe(false);
+    expect(still.some((name) => name.includes('hover:not-disabled:[&_svg]'))).toBe(false);
   });
 });
