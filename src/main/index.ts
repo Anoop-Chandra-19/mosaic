@@ -11,6 +11,7 @@ import { registerEraseHandler } from './ipc/registerEraseHandler';
 import { registerFileHandlers } from './ipc/registerFileHandlers';
 import { registerModelProviderHandlers } from './ipc/registerModelProviderHandlers';
 import { registerSecretsHandlers } from './ipc/registerSecretsHandlers';
+import { registerWindowControlsHandlers } from './ipc/registerWindowControlsHandlers';
 import { registerWindowThemeHandler } from './ipc/registerWindowThemeHandler';
 import { createAppApiKeys } from './secrets/appApiKeys';
 import { setAppMenu } from './window/appMenu';
@@ -22,15 +23,15 @@ import {
   reopenWindowOnActivate,
 } from './window/windowLifecycle';
 
-// Main's entry: the boot sequence, and nothing defined here. The database is
-// `db/appDatabase`, the IPC handlers `ipc/`, and the window `window/`.
+// This is main's entry point. It runs the boot sequence and defines nothing itself. The
+// database is in `db/appDatabase`, the IPC handlers in `ipc/`, and the window in `window/`.
 
 redirectDevProfile();
 nameDevAppForLinuxDesktops();
 if (isDevLogWanted()) startDevLog();
 
-// One instance only: SQLite has a single writer, and a second window over the same data
-// would race it.
+// Only one instance may run. SQLite has a single writer, and a second instance writing the
+// same data would conflict with the first.
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
@@ -50,8 +51,9 @@ if (!app.requestSingleInstanceLock()) {
     const agentRuns = registerAgentHandlers(getAppDatabase, apiKeys, isAppFrame, readDevSwitches);
     registerEraseHandler(apiKeys, agentRuns, isAppFrame);
     registerWindowThemeHandler(isAppFrame);
+    registerWindowControlsHandlers(isAppFrame);
     setAppMenu();
-    openAppWindow();
+    void openAppWindow();
     reopenWindowOnActivate();
   });
 }

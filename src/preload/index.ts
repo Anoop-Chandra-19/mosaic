@@ -11,6 +11,13 @@ import type { MosaicDev } from '@shared/types/devTools';
 import type { MosaicFiles } from '@shared/types/files';
 import type { MosaicModelProviders } from '@shared/types/modelProviders';
 import type { EraseResult, MosaicSecrets } from '@shared/types/secrets';
+import type { MosaicWindowControls } from '@shared/types/windowControls';
+import {
+  DEFAULT_WINDOW_BUTTON_LAYOUT,
+  parseWindowButtonLayout,
+  type WindowButtonLayout,
+} from '@shared/window/windowButtonLayout';
+import { chooseWindowFrame, WINDOW_FRAMES, type WindowFrame } from '@shared/window/windowFrame';
 import {
   BACKUP_CHANNELS,
   DEV_BUILD_ARGUMENT,
@@ -25,7 +32,12 @@ import {
   HELP_MENU_COMMANDS,
   type HelpMenuCommand,
   MODEL_PROVIDERS_CHANNELS,
+  RELAUNCH,
   SECRETS_CHANNELS,
+  WINDOW_BUTTONS_ARGUMENT,
+  WINDOW_CONTROLS_CHANNELS,
+  WINDOW_FRAME_ARGUMENT,
+  WINDOW_MAXIMIZED_CHANGE,
   WINDOW_THEME,
   type WindowTheme,
 } from '@shared/ipc/appChannels';
@@ -37,10 +49,12 @@ import {
 } from '@shared/ipc/agentChannels';
 import { DB_METHODS, dbChannel } from '@shared/ipc/dbMethods';
 
-// The only door between the sandboxed renderer and the main process: narrow, typed
-// methods — never raw IPC or Node.
+// The preload is the only connection between the sandboxed renderer and the main process.
+// It exposes narrow, typed methods, never raw IPC or Node.
 
-/** `db.templates.create(…)` → the `db:templates.create` channel, for each method. */
+/**
+ * Builds a method for each database call: `db.templates.create(…)` sends on `db:templates.create`.
+ */
 function dbBridge(): MosaicDbBridge {
   const bridge: Record<string, unknown> = {};
   for (const method of DB_METHODS) {
@@ -71,7 +85,7 @@ const backup: MosaicBackup = {
   chooseFolder: () => ipcRenderer.invoke(BACKUP_CHANNELS.chooseFolder),
 };
 
-/** Keys go in; nothing here can bring one back out. */
+/** The renderer can save, check and remove API keys, but no method here reads a key back. */
 const secrets: MosaicSecrets = {
   status: () => ipcRenderer.invoke(SECRETS_CHANNELS.status),
   save: (provider, key, options) =>
@@ -85,7 +99,9 @@ const secrets: MosaicSecrets = {
 
 let toolRunnerRegistered = false;
 
-/** Runs happen in main; the page follows them and runs the tools they call. */
+/**
+ * The assistant's runs happen in main. The page receives their events and runs the tools they call.
+ */
 const agent: MosaicAgent = {
   start: (request) => ipcRenderer.invoke(AGENT_CHANNELS.start, request),
   carryOn: (request) => ipcRenderer.invoke(AGENT_CHANNELS.carryOn, request),
@@ -135,7 +151,9 @@ const modelProviders: MosaicModelProviders = {
     ipcRenderer.invoke(MODEL_PROVIDERS_CHANNELS.openAiCompatibleModels, address),
 };
 
-/** Development builds only: main passes the argument to their page alone. */
+/**
+ * Only development builds have these methods, because main passes the argument only to their page.
+ */
 const dev: MosaicDev | undefined = process.argv.includes(DEV_BUILD_ARGUMENT)
   ? {
       readRecent: () => ipcRenderer.invoke(DEV_CHANNELS.readRecent),
@@ -156,8 +174,47 @@ const dev: MosaicDev | undefined = process.argv.includes(DEV_BUILD_ARGUMENT)
     }
   : undefined;
 
+/** The value main passed after `prefix` when it opened the window, if it passed one. */
+function readLaunchArgument(prefix: string): string | undefined {
+  return process.argv.find((argument) => argument.startsWith(prefix))?.slice(prefix.length);
+}
+
+/**
+ * Returns the frame main opened the window with, or this platform's default if main passed none.
+ */
+function readWindowFrame(): WindowFrame {
+  const frame = readLaunchArgument(WINDOW_FRAME_ARGUMENT);
+  return (
+    WINDOW_FRAMES.find((known) => known === frame) ?? chooseWindowFrame(process.platform, false)
+  );
+}
+
+function readWindowButtonLayout(): WindowButtonLayout {
+  const layoutText = readLaunchArgument(WINDOW_BUTTONS_ARGUMENT);
+  return layoutText === undefined
+    ? DEFAULT_WINDOW_BUTTON_LAYOUT
+    : parseWindowButtonLayout(layoutText);
+}
+
+/** The window button methods of `window.mosaic.app`. */
+const windowControls: MosaicWindowControls = {
+  minimizeWindow: () => ipcRenderer.invoke(WINDOW_CONTROLS_CHANNELS.minimizeWindow),
+  toggleMaximizeWindow: () => ipcRenderer.invoke(WINDOW_CONTROLS_CHANNELS.toggleMaximizeWindow),
+  closeWindow: () => ipcRenderer.invoke(WINDOW_CONTROLS_CHANNELS.closeWindow),
+  isWindowMaximized: () => ipcRenderer.invoke(WINDOW_CONTROLS_CHANNELS.isWindowMaximized),
+  onWindowMaximizedChange: (onChange) => {
+    const listener = (_event: unknown, isMaximized: unknown) => {
+      if (typeof isMaximized === 'boolean') onChange(isMaximized);
+    };
+    ipcRenderer.on(WINDOW_MAXIMIZED_CHANGE, listener);
+    return () => ipcRenderer.removeListener(WINDOW_MAXIMIZED_CHANGE, listener);
+  },
+};
+
 contextBridge.exposeInMainWorld('mosaic', {
   platform: process.platform,
+  windowFrame: readWindowFrame(),
+  windowButtonLayout: readWindowButtonLayout(),
   db: dbBridge(),
   files,
   backup,
@@ -166,10 +223,13 @@ contextBridge.exposeInMainWorld('mosaic', {
   agent,
   ...(dev && { dev }),
   app: {
+    ...windowControls,
     eraseAll: (): Promise<EraseResult> => ipcRenderer.invoke(ERASE_ALL),
-    /** The theme changed; main recolours the window and its buttons. */
+    /** Tells main the theme changed, so it recolours the window and its buttons. */
     setWindowTheme: (theme: WindowTheme): Promise<void> => ipcRenderer.invoke(WINDOW_THEME, theme),
-    /** A Help menu item was chosen. */
+    /** Closes the window, saving first, and starts Mosaic again. */
+    relaunch: (): Promise<void> => ipcRenderer.invoke(RELAUNCH),
+    /** Calls `answer` when the user chooses a Help menu item. */
     onHelpMenu: (answer: (command: HelpMenuCommand) => void) => {
       if (helpMenuRegistered) return;
       helpMenuRegistered = true;
@@ -179,7 +239,9 @@ contextBridge.exposeInMainWorld('mosaic', {
         }
       });
     },
-    /** Main asks before the window closes; answer once pending saves have landed. */
+    /**
+     * Main asks before the window closes. The page answers once its pending saves have finished.
+     */
     onFlushRequest: (flush: () => Promise<boolean>) => {
       if (flushRegistered) return;
       flushRegistered = true;

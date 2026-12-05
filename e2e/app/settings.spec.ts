@@ -9,7 +9,10 @@ async function openSettings(page: Page, section: string) {
   return dialog;
 }
 
-/** Calls reach main in order, so once this answers every setting written before it has landed. */
+/**
+ * Waits until every setting written before this call is stored. Calls reach main in order,
+ * so once this one answers, the earlier writes have finished.
+ */
 async function waitForSettingWrites(page: Page) {
   await page.evaluate(() => window.mosaic.db.boot());
 }
@@ -26,7 +29,7 @@ test('settings are grouped as the design has them, and take effect', async () =>
   await settings.getByRole('radio', { name: 'Light' }).click();
   await expect(page.locator('html')).not.toHaveClass(/dark/);
 
-  // AI is off by default: its controls are shown but out of reach until it is turned on.
+  // AI is off by default. Its controls are shown but disabled until it is turned on.
   await settings
     .getByRole('navigation')
     .getByRole('button', { name: /AI assistant/ })
@@ -54,8 +57,9 @@ test('settings are grouped as the design has them, and take effect', async () =>
 
 test('Ollama’s model is picked from the chat models pulled on this machine', async () => {
   const { app, page, errors } = mosaic();
-  // Main asks Ollama through net.fetch: stand in for an Ollama with two chat models and an
-  // embedding model, gemma loaded, so the test never depends on what this machine has pulled.
+  // Main asks Ollama through net.fetch. This replaces net.fetch with a fake Ollama that has
+  // two chat models and an embedding model, with gemma loaded, so the test never depends on
+  // the models this machine has pulled.
   await app.evaluate(({ net }) => {
     net.fetch = async (input, init) => {
       if (String(input).endsWith('/api/tags')) {
@@ -87,7 +91,7 @@ test('Ollama’s model is picked from the chat models pulled on this machine', a
   await settings.getByRole('combobox', { name: 'Ollama model' }).click();
   await expect(page.getByRole('option')).toHaveText(['gemma4:12b7.6 GB', 'qwen3.5:9b6.6 GB']);
   await page.getByRole('option', { name: /gemma4:12b/ }).click();
-  // Straight on to the next field: focus stays there once the list has finished closing.
+  // Focus moves to the next field and stays there after the list has finished closing.
   const contextField = settings.getByRole('textbox', {
     name: 'Ollama context window, in tokens',
   });
@@ -101,14 +105,15 @@ test('Ollama’s model is picked from the chat models pulled on this machine', a
   });
   expect(stored.state.modelsByProvider.ollama).toBe('gemma4:12b');
 
-  // The context window is Ollama's own until set, and Settings says what helps choose one.
+  // Until the user sets the context window, Ollama's own value applies. Settings shows what
+  // helps choose one.
   await expect(contextField).toHaveValue('');
   await expect(contextField).toHaveAttribute('placeholder', '8,192 · Ollama’s setting');
   await expect(settings.getByText(/gemma4:12b supports up to 131,072 tokens/)).toBeVisible();
   await contextField.fill('lots');
   await contextField.press('Enter');
   await expect(settings.getByText('That isn’t a number of tokens.')).toBeVisible();
-  // More than the model supports is the user's call: Settings says so, and keeps it.
+  // A value above what the model supports is allowed. Settings warns about it and keeps it.
   await contextField.fill('200,000');
   await contextField.press('Enter');
   await expect(contextField).toHaveValue('200,000');
@@ -123,7 +128,7 @@ test('Ollama’s model is picked from the chat models pulled on this machine', a
   await expect(contextField).toHaveValue('');
   expect(await storedWindow()).toBeNull();
 
-  // Ollama stops: Refresh says so, and the chosen model stays.
+  // When Ollama stops, Refresh reports it, and the chosen model stays.
   await app.evaluate(({ net }) => {
     net.fetch = () => Promise.reject(new TypeError('connect ECONNREFUSED'));
   });
@@ -135,7 +140,8 @@ test('Ollama’s model is picked from the chat models pulled on this machine', a
 
 test('an OpenAI-compatible server’s address and model reach the run that uses them', async () => {
   const { app, page, errors } = mosaic();
-  // Stand in for a server at the address typed: main asks it for its list, then for a reply.
+  // This replaces net.fetch with a fake server at the address typed. Main asks it for its
+  // model list, then for a reply.
   await app.evaluate(({ net }) => {
     const asked: string[] = [];
     (globalThis as { serverAsked?: string[] }).serverAsked = asked;
@@ -182,7 +188,7 @@ test('an OpenAI-compatible server’s address and model reach the run that uses 
 
 test('Ollama can live elsewhere on the network, and Settings says where text goes', async () => {
   const { app, page } = mosaic();
-  // Remember every address main asks, and answer as an Ollama with nothing pulled.
+  // This records every address main asks, and answers as an Ollama with no models pulled.
   await app.evaluate(({ net }) => {
     const asked: string[] = [];
     (globalThis as { ollamaAsked?: string[] }).ollamaAsked = asked;
@@ -202,7 +208,8 @@ test('Ollama can live elsewhere on the network, and Settings says where text goe
   await expect(settings.getByText('your resume text never leaves it')).toBeVisible();
   await expect.poll(asked).toContain('http://127.0.0.1:11434/api/tags');
 
-  // A box on the network, typed the short way: the scheme is filled in, the port kept.
+  // For a machine on the network typed without a scheme, Settings adds `http://` and keeps
+  // the port.
   const field = settings.getByRole('textbox', { name: 'Ollama address' });
   await field.fill('gpu-box:8080');
   await field.press('Enter');
@@ -215,7 +222,7 @@ test('Ollama can live elsewhere on the network, and Settings says where text goe
     settings.getByText(/Ollama runs on your own hardware, here on your network/)
   ).toBeVisible();
 
-  // Not an address: said so, and nothing is sent there.
+  // Settings says when the text is not an address, and sends nothing to it.
   const before = (await asked()).length;
   await field.fill('ftp://gpu-box');
   await field.press('Enter');
@@ -254,7 +261,7 @@ test('Import & export opens the import dialog', async () => {
 test('erasing local data starts Mosaic over, settings included', async () => {
   const { page } = mosaic();
   await page.getByRole('button', { name: /Blank resume/ }).click();
-  await page.getByRole('button', { name: 'Toggle theme' }).click();
+  await page.keyboard.press('Control+Shift+L');
   await expect(page.locator('html')).not.toHaveClass(/dark/);
 
   const settings = await openSettings(page, 'Privacy');
@@ -264,7 +271,7 @@ test('erasing local data starts Mosaic over, settings included', async () => {
     .getByRole('button', { name: 'Erase everything' })
     .click();
 
-  // The app reloads over a fresh database: the Start panel, and the default theme.
+  // The app reloads over an empty database, showing the Start panel in the default theme.
   await expect(page.getByRole('button', { name: /Blank resume/ })).toBeVisible();
   await expect(page.locator('html')).toHaveClass(/dark/);
   const boot = await page.evaluate(async () => {
@@ -282,10 +289,10 @@ test('settings survive quitting and relaunching', async ({ launchApp }) => {
   try {
     const html = first.page.locator('html');
     await expect(html).toHaveClass(/dark/);
-    await first.page.getByRole('button', { name: 'Toggle theme' }).click();
+    await first.page.keyboard.press('Control+Shift+L');
     await expect(html).not.toHaveClass(/dark/);
 
-    // Calls reach main in order, so once this answers the theme write has landed.
+    // Calls reach main in order, so once this one answers, the theme write has finished.
     const { settings } = await first.page.evaluate(async () => {
       const boot = await window.mosaic.db.boot();
       if (!boot.ok) throw new Error(boot.message);
@@ -318,9 +325,9 @@ test('the System theme follows the operating system, and changes when it does', 
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect(html).toHaveClass(/dark/);
 
-  // The top bar's button is a choice of its own: it leaves System for the other theme.
+  // The theme shortcut picks Light or Dark directly, so the theme stops following the system.
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Toggle theme' }).click();
+  await page.keyboard.press('Control+Shift+L');
   await expect(html).not.toHaveClass(/dark/);
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect(html).not.toHaveClass(/dark/);
@@ -393,7 +400,7 @@ test('a launch opens what Settings says: the Start panel, or the template picker
     await waitForSettingWrites(first.page);
     await first.app.close();
 
-    // The Start panel, over the template that was open, and it can be closed.
+    // The Start panel opens over the template that was open, and the user can close it.
     const second = await launchApp(userDataDir);
     await expect(second.page.getByRole('heading', { name: 'Start a new resume' })).toBeVisible();
     await second.page.getByRole('button', { name: 'Close', exact: true }).click();

@@ -1,13 +1,22 @@
 import { app, BrowserWindow, nativeTheme, screen, shell } from 'electron';
-import { DEV_BUILD_ARGUMENT, type WindowTheme } from '@shared/ipc/appChannels';
+import {
+  DEV_BUILD_ARGUMENT,
+  WINDOW_BUTTONS_ARGUMENT,
+  WINDOW_FRAME_ARGUMENT,
+  type WindowTheme,
+} from '@shared/ipc/appChannels';
+import { formatWindowButtonLayout } from '@shared/window/windowButtonLayout';
+import { chooseWindowFrame, type WindowFrame } from '@shared/window/windowFrame';
 import { getAppDatabase } from '../db/appDatabase';
 import { getSetting } from '../db/settings';
 import { loadAppPage, PRELOAD_FILE } from './appPage';
 import appIconFile from '../../../build/icon.png?asset';
 import { flushBeforeClose } from './flushBeforeClose';
+import { readDesktopButtonLayout } from './readDesktopButtonLayout';
+import { forwardMaximizedChanges } from './forwardMaximizedChanges';
 import { buildTitleBarOptions } from './windowTitleBar';
 
-/** Links the user clicks leave the app; nothing else is allowed to navigate it. */
+/** Links the user clicks open outside the app. Nothing else may navigate the window. */
 const EXTERNAL_PROTOCOLS = new Set(['http:', 'https:', 'mailto:', 'tel:']);
 
 function openExternally(url: string): void {
@@ -15,29 +24,49 @@ function openExternally(url: string): void {
 }
 
 /**
- * The theme saved in the renderer's `ui` setting, so a new window opens in it. After that
- * the renderer reports each change.
+ * The renderer's stored `ui` setting (Zustand's `{ state }` wrapper), or an empty object when
+ * there is none or it doesn't parse. Main reads it to open the window as the user left it.
  */
-function readStoredWindowTheme(storedUiSetting: string | null): WindowTheme {
-  let theme: unknown;
+function readStoredUiState(storedUiSetting: string | null): Record<string, unknown> {
   try {
-    theme = JSON.parse(storedUiSetting || '{}')?.state?.theme;
+    const state: unknown = JSON.parse(storedUiSetting || '{}')?.state;
+    return typeof state === 'object' && state !== null ? (state as Record<string, unknown>) : {};
   } catch {
-    theme = undefined;
+    return {};
   }
-  const isDark =
-    theme === 'light' ? false : theme === 'system' ? nativeTheme.shouldUseDarkColors : true;
-  return isDark ? 'dark' : 'light';
 }
 
-/** The app window, drawn in the theme the renderer stored. */
-export function openAppWindow(): BrowserWindow {
+/** Returns the theme a new window opens in. After that, the renderer reports each change. */
+function chooseWindowTheme(storedTheme: unknown): WindowTheme {
+  if (storedTheme === 'light') return 'light';
+  if (storedTheme === 'system') return nativeTheme.shouldUseDarkColors ? 'dark' : 'light';
+  return 'dark';
+}
+
+/**
+ * Opens the app window with the theme and title bar the renderer stored. On Linux it first
+ * reads the desktop's button layout, so the page draws the buttons in the right place from
+ * its first paint.
+ */
+export async function openAppWindow(): Promise<BrowserWindow> {
   const db = getAppDatabase();
-  return createWindow(db ? getSetting(db, 'ui') : null);
+  const uiState = readStoredUiState(db ? getSetting(db, 'ui') : null);
+  const frame = chooseWindowFrame(process.platform, uiState.shouldUseSystemTitleBar === true);
+  const pageArguments = [`${WINDOW_FRAME_ARGUMENT}${frame}`];
+  if (frame === 'app-buttons') {
+    const buttonLayout = await readDesktopButtonLayout();
+    pageArguments.push(`${WINDOW_BUTTONS_ARGUMENT}${formatWindowButtonLayout(buttonLayout)}`);
+  }
+  if (!app.isPackaged) pageArguments.push(DEV_BUILD_ARGUMENT);
+  return createWindow(chooseWindowTheme(uiState.theme), frame, pageArguments);
 }
 
-function createWindow(storedUiSetting: string | null): BrowserWindow {
-  // Size from the display rather than fixed pixels; the floor keeps the editor usable.
+function createWindow(
+  theme: WindowTheme,
+  frame: WindowFrame,
+  pageArguments: string[]
+): BrowserWindow {
+  // The size comes from the display, not fixed pixels. The minimum keeps the editor usable.
   const { width, height } = screen.getPrimaryDisplay().workAreaSize;
 
   const win = new BrowserWindow({
@@ -47,10 +76,10 @@ function createWindow(storedUiSetting: string | null): BrowserWindow {
     minHeight: 540,
     show: false,
     title: 'Mosaic',
-    // The taskbar and window icon on Windows and Linux; the installed app also has it built
-    // in. macOS takes the icon from the app bundle only.
+    // This sets the taskbar and window icon on Windows and Linux. The installed app also has
+    // it built in. macOS takes the icon from the app bundle only.
     icon: appIconFile,
-    ...buildTitleBarOptions(readStoredWindowTheme(storedUiSetting)),
+    ...buildTitleBarOptions(theme, frame),
     autoHideMenuBar: true,
     webPreferences: {
       preload: PRELOAD_FILE,
@@ -58,14 +87,18 @@ function createWindow(storedUiSetting: string | null): BrowserWindow {
       sandbox: true,
       nodeIntegration: false,
       devTools: !app.isPackaged,
-      additionalArguments: app.isPackaged ? [] : [DEV_BUILD_ARGUMENT],
+      // These arguments tell the page what it needs before its first paint. `appChannels.ts`
+      // describes each one.
+      additionalArguments: pageArguments,
     },
   });
 
   win.once('ready-to-show', () => win.show());
   flushBeforeClose(win);
+  if (frame === 'app-buttons') forwardMaximizedChanges(win);
 
-  // No popups: a child window would inherit the preload. Links go to the browser instead.
+  // The window opens no popups, because a child window would inherit the preload. Links
+  // open in the browser instead.
   win.webContents.setWindowOpenHandler(({ url }) => {
     openExternally(url);
     return { action: 'deny' };

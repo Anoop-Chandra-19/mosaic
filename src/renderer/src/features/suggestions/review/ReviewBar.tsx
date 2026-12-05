@@ -1,6 +1,7 @@
 import { CaretLeftIcon, WarningIcon } from '@phosphor-icons/react';
 import { AppButton, AppToggleGroup, AppToggleGroupItem, Text } from '@/components/ui-kit';
 import { TitleBar } from '@/components/TitleBar';
+import { WindowButtons } from '@/components/WindowButtons';
 import { transitionClasses } from '@/features/view-transitions/transitionClasses';
 import { formatCount } from '@/lib/formatCount';
 import { cn } from '@/lib/utils';
@@ -12,7 +13,7 @@ import type { PreviewLook } from './preview/suggestionPreview';
 import type { ReviewMode } from './ReviewInspector';
 import { readSuggestionState, type SuggestionState } from '../suggestionState';
 
-/** The toggle's words, shortened when the window is narrow. */
+/** The labels on the view toggle. The short label shows when the window is narrow. */
 const MODE_LABELS: Record<ReviewMode, { wide: string; narrow: string }> = {
   page: { wide: 'On the page', narrow: 'Page' },
   cards: { wide: 'Compare all', narrow: 'Compare' },
@@ -28,13 +29,13 @@ const LOOK_LABELS: Record<PreviewLook, { wide: string; narrow: string }> = {
 
 const PREVIEW_LOOKS = Object.keys(LOOK_LABELS) as PreviewLook[];
 
-/** Preview's own controls in the bar, while it is on. */
+/** The controls the bar shows while the review is in Preview. */
 export interface PreviewBarControls {
   look: PreviewLook;
   onLookChange: (look: PreviewLook) => void;
   meta: ResumePreviewMeta;
   notShownCount: number;
-  /** Opens the first one that isn't on the page. */
+  /** Opens the first suggestion that isn't on the page. */
   onShowNotShown: () => void;
 }
 
@@ -43,16 +44,21 @@ interface ReviewBarProps {
   mode: ReviewMode;
   onModeChange: (mode: ReviewMode) => void;
   onBack: () => void;
-  /** Drop all happened: the ids it dropped, for the one reason that covers them. */
+  /** Called after Drop all with the ids it dropped, so one reason can cover them all. */
   onDroppedAll: (ids: string[]) => void;
-  /** Apply just landed these, of all there were: the bar says so, and offers nothing else. */
+  /**
+   * How many suggestions the last Apply wrote, out of how many there were. While it is set,
+   * the bar reports the count and shows no other controls.
+   */
   applied: { landed: number; total: number } | null;
   preview: PreviewBarControls | null;
 }
 
 const countSuggestions = (count: number) => formatCount(count, 'suggestion');
 
-/** The bar's two lines: after Apply, with nothing waiting, or while reviewing. */
+/**
+ * Returns the bar's title and second line: after Apply, with nothing waiting, or while reviewing.
+ */
 function describeReview(proposals: Proposal[], applied: ReviewBarProps['applied']) {
   if (applied) {
     return {
@@ -71,7 +77,10 @@ function describeReview(proposals: Proposal[], applied: ReviewBarProps['applied'
   };
 }
 
-/** Back, what's being reviewed, how it's shown, the tally, and Keep all / Drop all. */
+/**
+ * The review's top bar. It shows Back, what is being reviewed, the view toggle, the tally,
+ * and Keep all and Drop all.
+ */
 export function ReviewBar({
   proposals,
   mode,
@@ -97,6 +106,7 @@ export function ReviewBar({
       )}
     >
       <div className="flex min-w-0 items-center gap-2.5">
+        <WindowButtons side="left" />
         <AppButton
           variant="ghost"
           size="sm"
@@ -120,41 +130,44 @@ export function ReviewBar({
           </Text>
         </div>
       </div>
-      {hasControls && (
-        <div className="flex shrink-0 items-center gap-3">
-          <AppToggleGroup
-            type="single"
-            aria-label="Show the suggestions"
-            value={mode}
-            onValueChange={(value) => value && onModeChange(value as ReviewMode)}
-          >
-            {REVIEW_MODES.map((each) => (
-              <AppToggleGroupItem key={each} value={each}>
-                <WideOrNarrow labels={MODE_LABELS[each]} />
-              </AppToggleGroupItem>
-            ))}
-          </AppToggleGroup>
-          {preview ? (
-            <PreviewControls {...preview} />
-          ) : (
-            <>
-              <Tally proposals={proposals} />
-              <div className="flex items-center gap-1.5">
-                <AppButton variant="outline" size="sm" onClick={dropAll}>
-                  Drop all
-                </AppButton>
-                <AppButton
-                  variant="outline"
-                  size="sm"
-                  onClick={() => acceptProposals(current.map((p) => p.id))}
-                >
-                  Keep all
-                </AppButton>
-              </div>
-            </>
-          )}
-        </div>
-      )}
+      <div className="flex shrink-0 items-center gap-3">
+        {hasControls && (
+          <>
+            <AppToggleGroup
+              type="single"
+              aria-label="Show the suggestions"
+              value={mode}
+              onValueChange={(value) => value && onModeChange(value as ReviewMode)}
+            >
+              {REVIEW_MODES.map((each) => (
+                <AppToggleGroupItem key={each} value={each}>
+                  <WideOrNarrow labels={MODE_LABELS[each]} />
+                </AppToggleGroupItem>
+              ))}
+            </AppToggleGroup>
+            {preview ? (
+              <PreviewControls {...preview} />
+            ) : (
+              <>
+                <Tally proposals={proposals} />
+                <div className="flex items-center gap-1.5">
+                  <AppButton variant="outline" size="sm" onClick={dropAll}>
+                    Drop all
+                  </AppButton>
+                  <AppButton
+                    variant="outline"
+                    size="sm"
+                    onClick={() => acceptProposals(current.map((p) => p.id))}
+                  >
+                    Keep all
+                  </AppButton>
+                </div>
+              </>
+            )}
+          </>
+        )}
+        <WindowButtons side="right" />
+      </div>
     </TitleBar>
   );
 }
@@ -168,7 +181,10 @@ function WideOrNarrow({ labels }: { labels: { wide: string; narrow: string } }) 
   );
 }
 
-/** All suggested or What you kept, how many pages it prints on, and what isn't on them. */
+/**
+ * Preview's controls: the choice between All suggested and What you kept, how many pages
+ * the resume prints on, and how many suggestions aren't on them.
+ */
 function PreviewControls({
   look,
   onLookChange,
@@ -218,7 +234,10 @@ function PreviewControls({
   );
 }
 
-/** How the batch stands: a bar of kept and dropped, and the counts. Folds away when narrow. */
+/**
+ * Shows how many suggestions are kept and dropped, as a bar and as counts. It is hidden when
+ * the window is narrow.
+ */
 function Tally({ proposals }: { proposals: Proposal[] }) {
   const counts: Record<SuggestionState, number> = {
     waiting: 0,

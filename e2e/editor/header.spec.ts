@@ -3,7 +3,7 @@ import { test, withApp } from '../harness/launch';
 
 const mosaic = withApp();
 
-/** The header as the draft in the database has it: each line's separator and items. */
+/** Reads the header from the draft in the database: each line's separator and items. */
 async function storedHeader(page: Page) {
   return page.evaluate(async () => {
     const boot = await window.mosaic.db.boot();
@@ -15,10 +15,10 @@ async function storedHeader(page: Page) {
   });
 }
 
-/** The header on the first page of the preview. */
+/** Finds the header on the first page of the preview. */
 const pageHeader = (page: Page) => page.locator('[data-preview-header]').first();
 
-/** An item's actions, which show while its row is hovered. */
+/** Chooses one of an item's actions, which show while its row is hovered. */
 async function itemAction(page: Page, text: string, kind: string, action: string) {
   await page.getByRole('button', { name: text, exact: true }).hover();
   await page.getByRole('button', { name: `${kind} actions` }).click();
@@ -52,12 +52,12 @@ test('header items take text and a link, hide, and move between lines', async ()
   await page.keyboard.press('Enter');
   await expect(pageHeader(page)).toContainText('ada@example.com | github.com/ada');
 
-  // Hidden: kept, but off the page.
+  // A hidden item stays in the draft but is not printed on the page.
   await itemAction(page, 'github.com/ada', 'GitHub', 'Leave off the page');
   await expect(pageHeader(page)).not.toContainText('github.com/ada');
   await itemAction(page, 'github.com/ada', 'GitHub', 'Put back on the page');
 
-  // To line 2, which then prints with its own separator.
+  // The item moves to line 2, which then prints with its own separator.
   await itemAction(page, 'github.com/ada', 'GitHub', 'Move to line 2');
   await page
     .getByRole('region', { name: 'Line 2' })
@@ -110,7 +110,7 @@ test('header buttons wrap, truncate and support keyboard editing at desktop widt
         .locator('html')
         .evaluate((element) => element.classList.contains('dark'));
       if (isDark !== (theme === 'dark')) {
-        await page.getByRole('button', { name: 'Toggle theme' }).click();
+        await page.keyboard.press('Control+Shift+L');
       }
       await expect(editText).toBeVisible();
       await expect(editLink).toBeVisible();

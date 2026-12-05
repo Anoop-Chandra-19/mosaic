@@ -26,8 +26,8 @@ export type SidebarTab = 'content' | 'templates';
 const THEME_CHOICES: readonly ThemeChoice[] = ['dark', 'light', 'system'];
 
 /**
- * What a launch shows once there are templates: the last one as it was left, the Start
- * panel over it, or the last one with the sidebar on Templates to pick another.
+ * Says what a launch shows once there are templates: the last template as it was left, the
+ * Start panel over it, or the last template with the sidebar on Templates to pick another.
  */
 export type LaunchView = 'last' | 'start' | 'templates';
 const LAUNCH_VIEWS: readonly LaunchView[] = ['last', 'start', 'templates'];
@@ -38,7 +38,10 @@ const HISTORY_COMPARISONS: readonly HistoryComparison[] = ['parent', 'number', '
 
 export const SNAPSHOT_FOLD_OPTIONS: readonly SnapshotFoldDays[] = [30, 90, null];
 
-/** The safety nets start on; snapshots while you work are asked for. */
+/**
+ * The automatic snapshots before a restore, on import and after AI edits start on. Snapshots
+ * while you work stay off until the user turns them on.
+ */
 const DEFAULT_SNAPSHOT_TRIGGERS: Record<SnapshotTrigger, boolean> = {
   beforeRestore: true,
   onImport: true,
@@ -46,14 +49,14 @@ const DEFAULT_SNAPSHOT_TRIGGERS: Record<SnapshotTrigger, boolean> = {
   afterAiEdits: true,
 };
 
-/** A tip shown this many times and left is seen: it stops coming back. */
+/** After a tip has been shown and left this many times, it counts as seen and stops showing. */
 export const HISTORY_TIP_MAX_SHOWINGS = 3;
 
 export function isHistoryTipSeen(seen: HistoryTipSeen | undefined): boolean {
   return seen === 'got' || (seen ?? 0) >= HISTORY_TIP_MAX_SHOWINGS;
 }
 
-/** The stored tips, keeping only known tips and counts that make sense. */
+/** Returns the stored tips, keeping only known tips and counts that make sense. */
 export function pickHistoryTips(stored: unknown): HistoryTips {
   const tips: HistoryTips = { isOn: true, seen: {} };
   if (typeof stored !== 'object' || stored === null) return tips;
@@ -79,23 +82,29 @@ function pickSnapshotTriggers(stored: unknown): Record<SnapshotTrigger, boolean>
   return triggers;
 }
 
-/** How many steps back Ctrl/⌘+Z can go within one open draft. */
+/** These are the choices for how many steps back Ctrl/⌘+Z can go within one open draft. */
 export const UNDO_HISTORY_STEP_OPTIONS = [50, 200, 500] as const;
 export type UndoHistorySteps = (typeof UNDO_HISTORY_STEP_OPTIONS)[number];
 
-/** `value` when it is one of `choices`, else `fallback`: stored settings are not trusted. */
+/**
+ * Returns `value` when it is one of `choices`, and `fallback` otherwise. Stored settings are not
+ * trusted.
+ */
 function pickChoice<T>(value: unknown, choices: readonly T[], fallback: T): T {
   return choices.includes(value as T) ? (value as T) : fallback;
 }
 
-/** The content sidebar. The floor keeps the editor's cards a line of text wide. */
+/**
+ * These are the content sidebar's width limits. The minimum keeps the editor's cards a line of text
+ * wide.
+ */
 export const SIDEBAR_WIDTH: PaneWidthLimits = {
   defaultPx: 380,
   minPx: 300,
   maxPx: 600,
   maxShare: 0.42,
 };
-/** The assistant pane on the right. */
+/** These are the width limits of the assistant pane on the right. */
 export const AGENT_PANE_WIDTH: PaneWidthLimits = {
   defaultPx: 352,
   minPx: 300,
@@ -103,7 +112,10 @@ export const AGENT_PANE_WIDTH: PaneWidthLimits = {
   maxShare: 0.38,
 };
 
-/** The full history view's read pane: wide enough for an A4 page at full size by default. */
+/**
+ * These are the width limits of the full history view's read pane. By default it is wide
+ * enough for an A4 page at full size.
+ */
 export const HISTORY_READ_WIDTH: PaneWidthLimits = {
   defaultPx: 660,
   minPx: 300,
@@ -111,7 +123,7 @@ export const HISTORY_READ_WIDTH: PaneWidthLimits = {
   maxShare: 0.76,
 };
 
-/** What the zoom buttons step through. The wheel is free to land anywhere between. */
+/** The zoom buttons step through these levels. The mouse wheel can stop anywhere between them. */
 export const PREVIEW_ZOOM_STEPS = [0.75, 0.9, 1, 1.15, 1.3, 1.5, 2, 3] as const;
 /** 100% is the page fitted to the panel's width, as in a PDF viewer. */
 export const PREVIEW_DEFAULT_ZOOM = 1;
@@ -123,8 +135,9 @@ export function clampPreviewZoom(zoom: number) {
 }
 
 /**
- * Where the assistant's pane was left: a conversation by id, `new` for one not sent in yet,
- * or null before it has opened any, when it opens the conversation used last.
+ * Records where the assistant's pane was left: a conversation's id, `new` for a conversation
+ * with no message sent yet, or null before the pane has opened any. With null, the pane opens
+ * the conversation used last.
  */
 export type AgentPaneConversation = number | 'new' | null;
 
@@ -133,55 +146,60 @@ function pickAgentPaneConversation(value: unknown): AgentPaneConversation {
   return Number.isSafeInteger(value) && (value as number) > 0 ? (value as number) : null;
 }
 
-/** The next step past `zoom`, going up or down; undefined at either end. */
+/** Returns the next step past `zoom`, going up or down, or undefined at either end. */
 export function nextPreviewZoomStep(zoom: number, direction: 1 | -1): number | undefined {
   const steps = direction === 1 ? [...PREVIEW_ZOOM_STEPS] : [...PREVIEW_ZOOM_STEPS].reverse();
   return steps.find((step) => (direction === 1 ? step > zoom + 0.001 : step < zoom - 0.001));
 }
 
 /**
- * How the app looks and where its panes were left. Reset interface puts these back; a new
- * setting that only changes the chrome belongs here.
+ * These settings record how the app looks and where its panes were left. Reset interface puts
+ * them back to these values. A new setting that only changes the chrome belongs here.
  */
 export const DEFAULT_INTERFACE = {
   theme: 'dark' as ThemeChoice,
   interfaceDensity: 'comfortable' as InterfaceDensity,
-  /** Off gives the editor the whole width, for a small screen. */
+  /** Turning this off gives the editor the whole width, for a small screen. */
   shouldShowPreview: true,
   activeSidebarTab: 'content' as SidebarTab,
   currentPreviewPage: 1,
   previewZoom: PREVIEW_DEFAULT_ZOOM,
   sidebarWidthPx: SIDEBAR_WIDTH.defaultPx,
   sidebarCollapsed: false,
-  /** Only drawn while AI is on; this remembers whether it was closed. */
+  /** The pane is only drawn while AI is on. This records whether the user closed it. */
   agentPaneOpen: true,
   agentPaneWidthPx: AGENT_PANE_WIDTH.defaultPx,
-  /** The conversation the pane was left on, which it opens on next time. */
+  /** This records the conversation the pane was left on, so the pane opens it next time. */
   agentPaneConversation: null as AgentPaneConversation,
   historyReadWidthPx: HISTORY_READ_WIDTH.defaultPx,
-  /** The comparison last picked in the full history, which it opens on next time. */
+  /** This records the comparison last picked in the full history, which it uses next time. */
   historyComparison: 'parent' as HistoryComparison,
-  /** The full history's months index, symbol counts, and line numbers. */
+  /** This shows the full history's months index, symbol counts, and line numbers. */
   shouldShowHistoryDetails: false,
-  /** Icons beside the header's items in the editor; the page never has them. */
+  /** This shows icons beside the header's items in the editor. The printed page never has them. */
   shouldShowHeaderIcons: true,
 };
 
 /**
- * What the app does and what it has already shown, which Reset interface keeps: paper size
- * changes the resume's layout, and a reset tour would run again.
+ * These settings record what the app does and what it has already shown. Reset interface
+ * keeps them, because paper size changes the resume's layout and a reset tour would run again.
  */
 export const DEFAULT_PREFERENCES = {
   openOnLaunch: 'last' as LaunchView,
   undoHistorySteps: 200 as UndoHistorySteps,
   paperSize: 'a4' as PaperSize,
   hasSeenTour: false,
-  /** Explaining each kind of history row the first time it is on screen. */
+  /** These tips explain each kind of history row the first time it is on screen. */
   historyTips: { isOn: true, seen: {} } as HistoryTips,
   snapshotTriggers: DEFAULT_SNAPSHOT_TRIGGERS,
   foldSnapshotsAfterDays: 30 as SnapshotFoldDays,
-  /** Only the keys the person changed; every other action keeps its default. */
+  /** This holds only the keys the person changed. Every other action keeps its default keys. */
   shortcutBindings: {} as ShortcutBindings,
+  /**
+   * On Linux, this shows the desktop's own title bar instead of Mosaic's. Main reads it when
+   * it opens the window, so a change needs a restart, and Reset interface leaves it alone.
+   */
+  shouldUseSystemTitleBar: false,
 };
 
 interface UiState {
@@ -208,11 +226,13 @@ interface UiState {
   snapshotTriggers: Record<SnapshotTrigger, boolean>;
   foldSnapshotsAfterDays: SnapshotFoldDays;
   shortcutBindings: ShortcutBindings;
+  shouldUseSystemTitleBar: boolean;
   setTheme: (theme: ThemeChoice) => void;
   setInterfaceDensity: (density: InterfaceDensity) => void;
   setOpenOnLaunch: (view: LaunchView) => void;
   setUndoHistorySteps: (steps: UndoHistorySteps) => void;
   setShouldShowPreview: (shown: boolean) => void;
+  setShouldUseSystemTitleBar: (isUsed: boolean) => void;
   setActiveSidebarTab: (tab: SidebarTab) => void;
   setCurrentPreviewPage: (page: number) => void;
   setPaperSize: (size: PaperSize) => void;
@@ -232,11 +252,14 @@ interface UiState {
   setFoldSnapshotsAfterDays: (days: SnapshotFoldDays) => void;
   markTourSeen: () => void;
   setHistoryTipsOn: (isOn: boolean) => void;
-  /** A tip was shown and left: one showing, unless it is already seen. */
+  /** Counts one showing of a tip that was shown and left, unless the tip is already seen. */
   countHistoryTipShown: (id: HistoryTipId) => void;
   markHistoryTipsSeen: (ids: readonly HistoryTipId[]) => void;
   resetHistoryTips: () => void;
-  /** `id` on `combo` (null for none); `displaced`, whose key that was, is left without one. */
+  /**
+   * Binds `id` to `combo`, or to no keys when `combo` is null. `displaced`, the action that had
+   * those keys, is left without any.
+   */
   bindShortcut: (id: ShortcutId, combo: string | null, displaced?: ShortcutId) => void;
   restoreDefaultShortcuts: () => void;
   resetInterface: () => void;
@@ -266,6 +289,10 @@ export const useUiStore = create<UiState>()(
       setShouldShowPreview: (shown) =>
         set((state) => {
           state.shouldShowPreview = shown;
+        }),
+      setShouldUseSystemTitleBar: (isUsed) =>
+        set((state) => {
+          state.shouldUseSystemTitleBar = isUsed;
         }),
       setActiveSidebarTab: (tab) =>
         set((state) => {
@@ -372,9 +399,9 @@ export const useUiStore = create<UiState>()(
     {
       name: 'ui',
       storage: createJSONStorage(() => settingsStorage),
-      // AI Tools was a sidebar tab before the assistant moved to its own pane. Widths were
-      // once shares of the window, and the theme a dark-or-not switch; those keys are simply
-      // left behind.
+      // Older versions stored keys this version no longer reads: AI Tools was a sidebar tab
+      // before the assistant moved to its own pane, widths were shares of the window, and the
+      // theme was a dark-or-not switch. The merge drops those keys.
       merge: (persisted, current) => {
         const stored = { ...(persisted as Record<string, unknown>) } as Partial<UiState>;
         for (const key of ['sidebarRatio', 'agentPaneRatio', 'darkMode']) {
@@ -402,6 +429,7 @@ export const useUiStore = create<UiState>()(
             DEFAULT_PREFERENCES.undoHistorySteps
           ),
           hasSeenTour: stored.hasSeenTour === true,
+          shouldUseSystemTitleBar: stored.shouldUseSystemTitleBar === true,
           historyTips: pickHistoryTips(stored.historyTips),
           snapshotTriggers: pickSnapshotTriggers(stored.snapshotTriggers),
           shortcutBindings: sanitizeShortcutBindings(stored.shortcutBindings),
@@ -431,7 +459,7 @@ export const useUiStore = create<UiState>()(
           agentPaneConversation: pickAgentPaneConversation(stored.agentPaneConversation),
         };
       },
-      // Hydrated by `hydrateStores` once boot has loaded the settings.
+      // `hydrateStores` hydrates this store once boot has loaded the settings.
       skipHydration: true,
     }
   )

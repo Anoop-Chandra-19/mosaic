@@ -3,7 +3,7 @@
 @import 'shadcn/tailwind.css';
 @import './features/view-transitions/viewTransitions.css';
 
-/* The interface's own type, bundled and never fetched. The resume page keeps Arial. */
+/* The interface's fonts are bundled with the app and never fetched. The resume page uses Arial. */
 @font-face {
   font-family: 'Source Sans 3';
   src: url('/fonts/source-sans-3/SourceSans3-Upright.woff2') format('woff2');
@@ -111,8 +111,8 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-  /* The design's pane surfaces and inks (Claude Design `mosaic-app.css`), solid so no
-     component needs opacity for hierarchy. */
+  /* These are the design's pane surfaces and text colours (Claude Design `mosaic-app.css`).
+     They are solid, so no component needs opacity to show hierarchy. */
   --color-chrome: var(--chrome);
   --color-pane: var(--pane);
   --color-pane-raised: var(--pane-raised);
@@ -230,13 +230,13 @@
   --text-key--letter-spacing: 0;
   --text-key--font-weight: 550;
 
-  /* Things settling into place: fast off the mark, gentle landing. The `ease-settle` class,
-     and `var(--ease-settle)` in CSS; scripts use `MOTION_EASE` (lib/motion/motionTiming.ts),
-     since `element.animate()` can't read a variable. */
+  /* This easing is for things moving into place: it starts fast and slows gently at the end.
+     CSS uses the `ease-settle` class or `var(--ease-settle)`. Scripts use `MOTION_EASE`
+     (lib/motion/motionTiming.ts), because `element.animate()` can't read a variable. */
   --ease-settle: cubic-bezier(0.2, 0.7, 0.3, 1);
 
-  /* One amber ring spreading off an element and fading: look here, once. It never repeats,
-     so it doesn't read as asking for a click. */
+  /* One amber ring spreads out from an element and fades, to draw the eye to it once. It
+     never repeats, so it doesn't look like a request to click. */
   --animate-attention-ping: attention-ping 560ms var(--ease-settle) both;
 
   @keyframes attention-ping {
@@ -248,7 +248,7 @@
     }
   }
 
-  /* The assistant's reply still being written: the caret at its end blinks. */
+  /* While the assistant's reply is still being written, the caret at its end blinks. */
   --animate-caret-blink: caret-blink 1s steps(1) infinite;
 
   @keyframes caret-blink {
@@ -257,7 +257,7 @@
     }
   }
 
-  /* Waiting for the assistant's first words: each dot is lit for half the way round. */
+  /* While the page waits for the assistant's first words, each dot is lit for half the cycle. */
   --animate-dots-trace: dots-trace 800ms steps(1) infinite;
 
   @keyframes dots-trace {
@@ -267,7 +267,7 @@
     }
   }
 
-  /* A run's step under way: one amber pass travels its row. */
+  /* While a run's step is in progress, an amber highlight moves along its row. */
   --animate-step-sweep: step-sweep 1.6s cubic-bezier(0.4, 0, 0.5, 1) infinite;
 
   @keyframes step-sweep {
@@ -285,7 +285,7 @@
     }
   }
 
-  /* The word Thinking, where a step's name would be. */
+  /* This shimmer animates the word Thinking, which shows where a step's name would be. */
   --animate-thinking-shimmer: thinking-shimmer 1.8s linear infinite;
 
   @keyframes thinking-shimmer {
@@ -297,7 +297,7 @@
     }
   }
 
-  /* A notice over the assistant's prompt box rising into place. */
+  /* A notice over the assistant's prompt box rises into place. */
   --animate-notice-rise: notice-rise 200ms cubic-bezier(0.3, 0.7, 0.2, 1) both;
 
   @keyframes notice-rise {
@@ -307,7 +307,7 @@
     }
   }
 
-  /* The same notice coming back for a send made while it showed: a ring, once. */
+  /* When the user sends again while the notice shows, the notice pulses with a ring once. */
   --animate-notice-pulse: notice-pulse 700ms ease;
 
   @keyframes notice-pulse {
@@ -322,7 +322,7 @@
     }
   }
 
-  /* An editor opening: its ring grows from nothing. */
+  /* When an editor opens, its ring grows from nothing. */
   --animate-ring-in: ring-in 180ms var(--ease-settle);
 
   @keyframes ring-in {
@@ -332,7 +332,7 @@
     }
   }
 
-  /* Splitting and merging a bullet. */
+  /* These animations show a bullet being split or merged. */
   --animate-seam-in: seam-in 180ms var(--ease-settle) both;
   --animate-seam-dot: seam-dot 220ms var(--ease-settle) 60ms both;
   --animate-tint-in: tint-in 180ms ease-out both;
@@ -376,7 +376,8 @@
     }
   }
 
-  /* A history row just named: one amber wash, and its marker pops in. The row is the receipt. */
+  /* When a history row is named, it gets one amber wash and its marker pops in. This shows
+     the user that the name was saved. */
   --animate-named-wash: named-wash 1.6s ease-out;
   --animate-marker-pop: marker-pop 400ms cubic-bezier(0.3, 1.5, 0.5, 1);
 
@@ -398,8 +399,8 @@
   }
 
   /*
-   * The review's marks, arriving as the page lands in it: after the page has nearly
-   * settled, and ending just past the view transition, so they hold no input.
+   * The review's marks appear as the page moves into the review. They start after the page
+   * has nearly settled and end just after the view transition, so they don't block input.
    */
   --animate-mark-in: mark-in 180ms ease-out 220ms both;
   --animate-flag-in: flag-in 180ms var(--ease-settle) 260ms both;
@@ -460,38 +461,42 @@
   --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
   --sidebar-border: var(--line);
   --sidebar-ring: oklch(0.705 0.015 286.067);
-  /* The status bar's strip. */
+  /* `--chrome` is the status bar's background. */
   --chrome: oklch(0.955 0.002 286);
   --pane: oklch(0.975 0.002 286);
   --pane-raised: oklch(1 0 0);
   --pane-sunken: oklch(0.925 0.003 286);
-  /* Translucent on purpose: a line keeps the same step above whatever surface it sits on,
-     where a flat grey fades into a raised one. */
+  /* Lines are translucent on purpose, so they keep the same contrast on every surface. A
+     solid grey would fade into a raised surface. */
   --line: oklch(0.2 0.01 286 / 14%);
   --line-strong: oklch(0.2 0.01 286 / 22%);
   --line-heavy: oklch(0.2 0.01 286 / 32%);
-  /* A wash, not a fill: a timeline drawn under the rows still shows through. */
+  /* Row hover is a translucent tint, not a fill, so a timeline drawn under the rows still
+     shows through. */
   --row-hover: oklch(0.2 0.01 286 / 4%);
   --ink-soft: oklch(0.36 0.01 286);
   --ink-muted: oklch(0.48 0.013 286);
   --ink-faint: oklch(0.53 0.013 286);
-  /* The design's accent: a switch that is on, a chosen option, the current step. */
+  /* Amber is the design's accent: a switch that is on, a chosen option, the current step. */
   --amber: oklch(0.66 0.15 58);
-  /* Hovered: an amber button, and a solid (ink) one. */
+  /* These are the hover colours of an amber button and a solid (ink) button. */
   --amber-hover: oklch(0.58 0.15 52);
   --solid-hover: oklch(0.3 0.006 286);
-  /* What sits on amber: a switch's knob, a chosen option's check. */
+  /* `--amber-ink` is for what sits on amber: a switch's knob, a chosen option's check. */
   --amber-ink: oklch(0.17 0.02 60);
   --amber-soft: oklch(0.948 0.02 69);
-  /* amber-soft as a wash, for a row a timeline runs behind. */
+  /* `--amber-wash` is a translucent amber-soft, for a row with a timeline behind it. */
   --amber-wash: oklch(0.78 0.155 72 / 14%);
-  /* An editor's edge. Translucent, as the design's is in both themes. */
+  /* `--amber-line` is an open editor's border. It is translucent in both themes, as in the
+     design. */
   --amber-line: oklch(0.78 0.155 72 / 34%);
   --info: oklch(0.52 0.13 240);
   --info-line: oklch(0.86 0.04 240);
-  /* Translucent, like the lines: it tints a bullet on the pane and in the raised editor. */
+  /* `--info-soft` is translucent like the lines, so it tints a bullet on the pane and in the
+     raised editor alike. */
   --info-soft: oklch(0.52 0.13 240 / 11%);
-  /* A diff's two sides, in the chrome: what is only here, and what is only on the other side. */
+  /* These colour a diff's two sides in the chrome: `add` for what only this side has, `del`
+     for what only the other side has. */
   --add: oklch(0.55 0.15 155);
   --add-soft: oklch(0.55 0.15 155 / 12%);
   --add-line: oklch(0.55 0.15 155 / 30%);
@@ -500,20 +505,21 @@
   --del-line: oklch(0.55 0.19 25 / 28%);
   --del-hover: oklch(0.62 0.18 22);
   --del-ink: oklch(0.99 0 0);
-  /* Worth a look before going on: a resume past one page, a step that can't be undone.
-     Errors and destructive actions use del. */
+  /* Warn marks something to check before going on, such as a resume longer than one page or
+     a step that can't be undone. Errors and destructive actions use del. */
   --warn: oklch(0.58 0.17 45);
   --warn-soft: oklch(0.58 0.17 45 / 13%);
   --warn-line: oklch(0.58 0.17 45 / 32%);
-  /* Text on a warn fill. */
+  /* `--warn-ink` is for text on a warn fill. */
   --warn-ink: oklch(0.99 0 0);
-  /* Warn as words on a warn-soft tint: darker than warn in light, to read. */
+  /* `--warn-text` is for warn-coloured text on a warn-soft tint. It is darker than warn in the
+     light theme so it stays readable. */
   --warn-text: oklch(0.52 0.17 45);
-  /* A change stepped to, held a moment. */
+  /* `--change-flash` highlights a change the user stepped to, for a moment. */
   --change-flash: oklch(0.93 0.13 95 / 70%);
   /*
-   * Marks on the printed page, which is white in both themes: neutral for a changed line,
-   * green for what only this page has, red for what only the other side has.
+   * These are the marks on the printed page, which is white in both themes: grey for a
+   * changed line, green for what only this page has, red for what only the other side has.
    */
   --paper-changed: #6f6f6f;
   --paper-add: #3f8f5f;
@@ -524,32 +530,35 @@
   --paper-tag-line: #b9b9b9;
   --paper-mark-hover: oklch(0 0 0 / 3.5%);
   /*
-   * The assistant's suggestions on the page: a dot in the margin for a check to look at, and
-   * a quiet underline on one that is out of date. Amber is Preview's open outline.
+   * These mark the assistant's suggestions on the page: a dot in the margin for a check to
+   * look at, and a light underline on a suggestion that is out of date. Amber is the outline
+   * Preview draws while a suggestion is open.
    */
   --paper-suggested: #d18a1f;
   --paper-flag: #c2620f;
   --paper-stale-line: #9a9a9a;
-  /* Preview's outline round what a suggestion made: dashed on hover, washed while open. */
+  /* Preview outlines what a suggestion changed: a dashed outline on hover, and a tint while
+     the suggestion is open. */
   --paper-outline: #8a8a8a;
   --paper-outline-open: oklch(0.93 0.13 80 / 22%);
-  /* The version banner's swatches, each the mark its phrase stands for on the page. */
+  /* The version banner's swatches show the mark that each of its phrases refers to on the page. */
   --swatch-add: oklch(0.86 0.14 150 / 55%);
   --swatch-add-line: #3f8f5f;
   --swatch-del: #e07a68;
   --swatch-edit: #9a9a9a;
-  /* A blue header link as the editor's printed-header box shows it: Word's blue, lightened
-     on the dark box, where Word's is too dark to read. */
+  /* This is a header link's blue in the editor's printed-header box. It is Word's blue, made
+     lighter on the dark box, where Word's blue is too dark to read. */
   --print-link: #0563c1;
-  /* Dims the window behind a dialog. */
+  /* `--scrim` dims the window behind a dialog. */
   --scrim: oklch(0 0 0 / 55%);
-  /* Dims the app around the tour's spotlight, the same in both themes. */
+  /* `--veil` dims the app around the tour's spotlight, the same in both themes. */
   --veil: oklch(0.13 0.01 286 / 64%);
-  /* What floats over the window (menus, dialogs, popovers), and a chosen tab or segment. */
+  /* These shadows are for what floats over the window (menus, dialogs, popovers), and for a
+     chosen tab or segment. */
   --overlay-shadow:
     0 24px 60px -16px oklch(0.2 0.01 286 / 28%), 0 2px 6px oklch(0.2 0.01 286 / 12%);
   --lifted-shadow: 0 1px 2px oklch(0 0 0 / 25%);
-  /* A row's hover actions, raised over the row. */
+  /* `--floating-shadow` lifts a row's hover actions above the row. */
   --floating-shadow: 0 1px 2px oklch(0.2 0.01 286 / 10%), 0 6px 18px -8px oklch(0.2 0.01 286 / 18%);
 }
 
@@ -628,7 +637,7 @@
   --print-link: #38bdf8;
 }
 
-/* Interface density: the chrome's spacing steps, never the page's. */
+/* Interface density sets the chrome's spacing steps. It never changes the resume page. */
 :root {
   --density-row: 0.4375rem;
   --density-bullet: 1px;
@@ -649,17 +658,18 @@
   }
 
   /*
-   * On Windows and macOS the top bar drags the window (`components/TitleBar.tsx`). Chromium
-   * ignores what is drawn on top of a drag area, so anything that can cover the top bar must
-   * turn dragging off, or clicking it would move the window instead. That is everything Radix
-   * renders outside #root (dialogs, menus, tooltips) and the tours.
+   * Unless the desktop draws the title bar, the top bar drags the window
+   * (`components/TitleBar.tsx`). Chromium ignores what is drawn on top of a drag area, so
+   * anything that can cover the top bar must turn dragging off, or clicking it would move the
+   * window instead. That is everything Radix renders outside #root (dialogs, menus, tooltips)
+   * and the tours.
    */
   body > :not(#root) *,
   [data-tour-overlay] * {
     -webkit-app-region: no-drag;
   }
 
-  /* What floats over the window takes the stronger line, as in the design. */
+  /* What floats over the window uses the stronger border colour, as in the design. */
   [data-slot='dialog-content'],
   [data-slot='dropdown-menu-content'],
   [data-slot='dropdown-menu-sub-content'],
@@ -674,7 +684,7 @@
       scrollbar-color: transparent transparent;
     }
 
-    /* Only the box that is scrolling (`lib/scrollbarReveal.ts`). */
+    /* The scrollbar shows only on the box that is scrolling (`lib/scrollbarReveal.ts`). */
     [data-scrollbar-active='true'] {
       scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
     }
