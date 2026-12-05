@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { DownloadSimpleIcon, InfoIcon, WarningIcon, UploadSimpleIcon } from '@phosphor-icons/react';
+import { UploadSimpleIcon, InfoIcon, WarningIcon, DownloadSimpleIcon } from '@phosphor-icons/react';
 import {
   AppButton,
   AppTooltip,
@@ -33,7 +33,7 @@ function formatSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-/** Export and Import open their own dialogs, so Settings steps out of the way first. */
+/** Export and Import open their own dialogs, so Settings closes first. */
 export function ImportExportSection({ onCloseSettings }: { onCloseSettings: () => void }) {
   const hasOpenTemplate = useResumeStore((s) => s.templateId !== null);
   const openDialog = useOverlayStore((s) => s.openDialog);
@@ -68,7 +68,7 @@ export function ImportExportSection({ onCloseSettings }: { onCloseSettings: () =
     }
   };
 
-  // Main may ask for a folder first, and writes a backup that is due straight away.
+  // Main may ask for a folder first. If a backup is due, main writes it straight away.
   const changeSchedule = async (change: () => Promise<BackupStatus>) => {
     try {
       await saveDraftOrStop();
@@ -91,7 +91,7 @@ export function ImportExportSection({ onCloseSettings }: { onCloseSettings: () =
 
   const isScheduled = backup !== null && backup.frequency !== 'off';
   const last = backup?.last ?? null;
-  // A failure matters until a backup has been written since.
+  // A failure stays shown until a later backup succeeds.
   const failure = backup?.failure && (!last || backup.failure.at > last.at) ? backup.failure : null;
 
   return (
@@ -109,7 +109,7 @@ export function ImportExportSection({ onCloseSettings }: { onCloseSettings: () =
             else showToast('Nothing to export yet');
           }}
         >
-          <DownloadSimpleIcon />
+          <UploadSimpleIcon />
           Export…
         </AppButton>
       </SettingRow>
@@ -126,7 +126,7 @@ export function ImportExportSection({ onCloseSettings }: { onCloseSettings: () =
             openDialog({ kind: 'import', asNewOnly: !hasOpenTemplate });
           }}
         >
-          <UploadSimpleIcon />
+          <DownloadSimpleIcon />
           Import…
         </AppButton>
       </SettingRow>
@@ -174,8 +174,9 @@ export function ImportExportSection({ onCloseSettings }: { onCloseSettings: () =
         >
           {backup.folder && (
             <AppTooltip content={backup.folder}>
-              {/* Clipped from the left, so the folder's own name stays in view. The path is
-                  isolated, or right-to-left would move its leading "/" or "~" to the end. */}
+              {/* The path is cut off from the left, so the folder's own name stays in view.
+                  `<bdi>` isolates the path, because otherwise the right-to-left direction would
+                  move its leading "/" or "~" to the end. */}
               <Text variant="meta" className="max-w-55 truncate text-ink-soft [direction:rtl]">
                 <bdi>{backup.folder}</bdi>
               </Text>

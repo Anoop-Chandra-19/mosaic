@@ -1,10 +1,10 @@
 import {
-  DownloadSimpleIcon,
+  UploadSimpleIcon,
   ArrowUUpRightIcon,
   FloppyDiskIcon,
-  GearIcon,
+  GearSixIcon,
   ArrowUUpLeftIcon,
-  UploadSimpleIcon,
+  DownloadSimpleIcon,
 } from '@phosphor-icons/react';
 import { AppButton, Text } from '@/components/ui-kit';
 import { MosaicMark } from '@/components/MosaicMark';
@@ -41,7 +41,7 @@ const NARROW_CLASSES = {
   hideNameVersionLabel: '@max-[53rem]/titlebar:hidden',
 };
 
-/** Reading an older version is a read mode: the draft is left where it is. */
+/** Reading an older version is a read-only mode, so the draft can't be edited from it. */
 export const READING_A_VERSION = 'Go back to your draft to edit it.';
 
 export function TopBar() {
@@ -97,13 +97,14 @@ export function TopBar() {
       {/* The build fixes `MODE`, so a release build leaves the developer tools out entirely. */}
       {import.meta.env.MODE !== 'release' && <DevToolsWrench />}
 
-      {/* Undo and redo, then Settings, then the file actions. The theme is set in Settings or with
-         its shortcut. */}
+      {/* The buttons are in this order: Undo and Redo, Settings, then the file actions. The
+          theme is set in Settings or with its shortcut. */}
       <div className="flex shrink-0 items-center gap-1.5">
         <AppButton
           variant="ghost"
           size="sm"
           shape="square"
+          iconMotion="left"
           onClick={undo}
           disabled={previewing || undoLabel === null}
           aria-label="Undo"
@@ -119,6 +120,7 @@ export function TopBar() {
           variant="ghost"
           size="sm"
           shape="square"
+          iconMotion="right"
           onClick={redo}
           disabled={previewing || redoLabel === null}
           aria-label="Redo"
@@ -136,28 +138,31 @@ export function TopBar() {
           variant="ghost"
           size="sm"
           shape="square"
+          iconMotion="turn60"
           onClick={() => openSettings()}
           {...tourTargetProps('settings')}
           aria-label="Open settings"
           title={`Settings  ${settingsKeys}`.trim()}
         >
-          <GearIcon className="h-4 w-4" />
+          <GearSixIcon className="h-4 w-4" />
         </AppButton>
 
         <AppButton
           variant="outline"
           size="sm"
+          iconMotion="down"
           onClick={() => openDialog({ kind: 'import', asNewOnly: !activeTemplate })}
           aria-label="Import resume"
           title="Import"
           className={NARROW_CLASSES.importIconOnly}
         >
-          <UploadSimpleIcon />
+          <DownloadSimpleIcon />
           <span className={NARROW_CLASSES.hideImportLabel}>Import</span>
         </AppButton>
 
         <AppButton
           size="sm"
+          iconMotion="up"
           onClick={() =>
             activeTemplate
               ? openDialog({ kind: 'export', version: null })
@@ -166,7 +171,7 @@ export function TopBar() {
           aria-label="Open export dialog"
           {...tourTargetProps('export')}
         >
-          <DownloadSimpleIcon className="h-4 w-4" />
+          <UploadSimpleIcon className="h-4 w-4" />
           Export
         </AppButton>
         <WindowButtons side="right" />

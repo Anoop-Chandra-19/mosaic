@@ -6,7 +6,7 @@ import {
   FileIcon,
   InfoIcon,
   KeyboardIcon,
-  GearIcon,
+  GearSixIcon,
   ShieldIcon,
   SparkleIcon,
 } from '@phosphor-icons/react';
@@ -15,13 +15,13 @@ import type { SettingsSectionId } from '@/types/settings';
 export interface SettingsSection {
   id: SettingsSectionId;
   label: string;
-  /** The line under the section's heading. */
+  /** This is the line under the section's heading. */
   description: string;
   icon: PhosphorIcon;
 }
 
 export interface SettingsGroup {
-  /** No label for the group that holds About on its own. */
+  /** The group that holds only About has no label. */
   label: string | null;
   sections: SettingsSection[];
 }
@@ -34,7 +34,7 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
         id: 'general',
         label: 'General',
         description: 'How Mosaic behaves on this computer.',
-        icon: GearIcon,
+        icon: GearSixIcon,
       },
       {
         id: 'appearance',

@@ -11,7 +11,7 @@ import {
   InfoIcon,
   LockIcon,
   SparkleIcon,
-  UploadSimpleIcon,
+  DownloadSimpleIcon,
   XIcon,
 } from '@phosphor-icons/react';
 import { AppButton, Text, textVariantClasses } from '@/components/ui-kit';
@@ -26,14 +26,14 @@ import { useTemplateStore } from '@/stores/templateStore';
 import { useStartResume } from './useStartResume';
 
 /*
- * How a resume starts: blank, from an import, or from a sample. It sits over the
- * workspace rather than in a modal — the app behind it is the real one, already empty.
- * At a launch with no templates it is the only way forward; opened from New template, it
- * can close.
+ * The start panel offers the ways to start a resume: blank, from an import, or from a
+ * sample. It sits over the workspace instead of in a modal, because the app behind it is
+ * the real one, already empty. When Mosaic opens with no templates, the panel is the only
+ * way forward. When it is opened from New template, it can be closed.
  */
 
 interface StartPanelProps {
-  /** There are templates to go back to, so the panel can be dismissed. */
+  /** True when there are templates to go back to, so the panel can be dismissed. */
   closable: boolean;
 }
 
@@ -60,7 +60,7 @@ export function StartPanel({ closable }: StartPanelProps) {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      // New template's keys, pressed here, mean the blank resume.
+      // Pressing New template's keys here starts a blank resume.
       if (matchesAction(event, 'newTemplate')) {
         event.preventDefault();
         void startBlank();
@@ -96,7 +96,7 @@ export function StartPanel({ closable }: StartPanelProps) {
                 autoFocus
               />
               <StartRoute
-                icon={UploadSimpleIcon}
+                icon={DownloadSimpleIcon}
                 title="Import what you have"
                 description="Word, Markdown, plain text, or a Mosaic backup from another computer."
                 onClick={() => openDialog({ kind: 'import', asNewOnly: true })}
@@ -189,7 +189,7 @@ function PanelHead({
 
 interface PanelFootProps {
   icon: typeof LockIcon;
-  /** A button at the right end. */
+  /** This is a button at the right end of the foot. */
   action?: ReactNode;
   children: ReactNode;
 }
@@ -206,7 +206,7 @@ function PanelFoot({ icon: Icon, action, children }: PanelFootProps) {
   );
 }
 
-/** A route's icon; it turns amber with its route while that route is the one in focus. */
+/** Shows a route's icon. The icon turns amber while its route has focus. */
 function RouteIcon({ icon: Icon }: { icon: typeof LockIcon }) {
   return (
     <span
@@ -229,18 +229,21 @@ interface StartRouteProps {
   onClick: () => void;
 }
 
-/** A sample still to come: the option's shape, dashed, with nothing to press. */
+/**
+ * Shows a sample that is still to come: an option's shape with a dashed outline and nothing
+ * to press.
+ */
 const SLOT = cn(
   textVariantClasses('secondary'),
   'flex flex-col items-center gap-2.25 rounded-[0.5625rem] border border-dashed border-line-heavy p-3 text-ink-faint'
 );
 
 /**
- * One highlight, as in a menu: the amber edge marks the focused option, which is the one
- * Enter picks. Moving the pointer over an option focuses it, and the arrow keys move focus
- * too (`moveFocusWithArrows`), so hover and keyboard never disagree. Only a real move: the
- * browser also reports one, standing still, when the layout shifts under a resting pointer,
- * and that must not take the focus the panel opened with.
+ * The panel has one highlight, as a menu does: the amber edge marks the focused option,
+ * which is the one Enter picks. Moving the pointer over an option focuses it, and the arrow
+ * keys also move focus (`moveFocusWithArrows`), so hover and keyboard never disagree. Only a
+ * real pointer move counts. The browser also reports a move when the layout shifts under a
+ * pointer that isn't moving, and that move must not take the focus the panel opened with.
  */
 const focusOnPointer = (event: ReactPointerEvent<HTMLButtonElement>) => {
   const hasMoved = event.movementX !== 0 || event.movementY !== 0;
@@ -249,7 +252,10 @@ const focusOnPointer = (event: ReactPointerEvent<HTMLButtonElement>) => {
   }
 };
 
-/** Up/Down and Left/Right move between a group's options, wrapping; Home and End jump. */
+/**
+ * Up/Down and Left/Right move between a group's options and wrap around at the ends. Home and
+ * End jump to the first and last option.
+ */
 function moveFocusWithArrows(event: ReactKeyboardEvent<HTMLElement>) {
   const options = [
     ...event.currentTarget.querySelectorAll<HTMLButtonElement>('[data-start-option]'),
@@ -295,7 +301,7 @@ function StartRoute({ icon, title, description, hint, autoFocus, onClick }: Star
   );
 }
 
-/** A stand-in page: ruled lines where a resume's text would be. */
+/** Draws a placeholder page, with ruled lines where a resume's text would be. */
 function SlotPaper() {
   return (
     <span

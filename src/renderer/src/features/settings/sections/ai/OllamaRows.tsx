@@ -25,7 +25,7 @@ function gigabytes(bytes: number): string | null {
   return bytes > 0 ? `${(bytes / 1e9).toFixed(1)} GB` : null;
 }
 
-/** Where Ollama is, and where resume text will go from there. */
+/** This row sets where Ollama runs, and says where resume text goes from there. */
 export function OllamaAddressRow({
   address,
   onChange,
@@ -50,7 +50,7 @@ export function OllamaAddressRow({
   );
 }
 
-/** Ollama's model: one of the chat models pulled where Ollama runs. */
+/** This row picks Ollama's model, one of the chat models pulled where Ollama runs. */
 export function OllamaModelRow({
   active,
   address,
@@ -58,7 +58,7 @@ export function OllamaModelRow({
   model,
   onChange,
 }: {
-  /** AI is on, so Ollama may be asked for its models. */
+  /** True when AI is on, so Ollama may be asked for its models. */
   active: boolean;
   address: string;
   ollamaModels: OllamaModelsAnswer;
@@ -137,6 +137,7 @@ export function OllamaModelRow({
         size="sm"
         shape="square"
         aria-label="Refresh Ollama models"
+        iconMotion="turn90"
         title="Refresh"
         disabled={!active || checking}
         onClick={refresh}
@@ -149,7 +150,10 @@ export function OllamaModelRow({
 
 const TOKEN_COUNT_FORMAT = new Intl.NumberFormat('en-US');
 
-/** A typed token count, grouping marks allowed; null unless it is a positive whole number. */
+/**
+ * Parses a typed token count, allowing grouping marks. Returns null unless the count is a
+ * positive whole number.
+ */
 function parseTokenCount(text: string): number | null {
   const digits = text.replace(/[\s,_]/g, '');
   if (!/^\d+$/.test(digits)) return null;
@@ -158,9 +162,9 @@ function parseTokenCount(text: string): number | null {
 }
 
 /**
- * The context window Ollama runs the model with. Empty leaves it to Ollama's own setting,
- * shown as the placeholder while Ollama has the model loaded. Saved like the address: on
- * Enter or when the field is left.
+ * This row sets the context window Ollama runs the model with. When the field is empty,
+ * Ollama uses its own setting, which shows as the placeholder while Ollama has the model
+ * loaded. Like the address, the value is saved on Enter or when the field loses focus.
  */
 export function OllamaContextRow({
   model,
@@ -169,12 +173,12 @@ export function OllamaContextRow({
   onChange,
 }: {
   model: string;
-  /** What Ollama said about `model`, when it is pulled. */
+  /** This holds what Ollama reported about `model`, when the model is pulled. */
   details: OllamaModel | undefined;
   contextTokens: number | null;
   onChange: (tokens: number | null) => void;
 }) {
-  // What is being typed; null while the field shows the saved window.
+  // This holds what is being typed. It is null while the field shows the saved window.
   const [draft, setDraft] = useState<string | null>(null);
   const invalid = draft !== null && draft.trim() !== '' && parseTokenCount(draft) === null;
   const maxTokens = details?.maxContextTokens ?? null;

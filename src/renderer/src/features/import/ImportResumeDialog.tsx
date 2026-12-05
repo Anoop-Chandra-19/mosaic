@@ -1,5 +1,5 @@
 import { useState, type DragEvent } from 'react';
-import { WarningIcon, InfoIcon, UploadSimpleIcon } from '@phosphor-icons/react';
+import { WarningIcon, InfoIcon, DownloadSimpleIcon } from '@phosphor-icons/react';
 import {
   DialogFrameFooter,
   DialogFrameHeader,
@@ -21,7 +21,7 @@ import { ImportReview, type ReadResume } from './ImportReview';
 import { parseResumeText } from './parsing/parseResume';
 import { readImportFile, UnreadableFileError, type ImportRead } from './readers/readImportFile';
 
-/** Recorded in the template's history as where pasted content came from. */
+/** The template's history records this as the source of pasted content. */
 const PASTED = 'pasted text';
 
 const PLACEHOLDER = `Jane Developer
@@ -33,8 +33,9 @@ Acme Corp - 2021 to Present
 - Led the migration to a microservices architecture`;
 
 /**
- * Bring a resume in: a Markdown, text, or JSON Resume file, pasted text, or a Mosaic backup
- * (handed on to Restore). What Mosaic found is shown for review before anything is written.
+ * Imports a resume from a Markdown, text or JSON Resume file, from pasted text, or from a
+ * Mosaic backup, which goes to Restore. What Mosaic found is shown for review before anything
+ * is written.
  */
 export function ImportResumeDialog() {
   const { isOpen: open } = useDialog('import');
@@ -48,25 +49,29 @@ export function ImportResumeDialog() {
         showCloseButton={false}
         className="flex max-h-[90vh] w-[min(38.75rem,96vw)] max-w-none flex-col gap-0 overflow-hidden p-0 transition-[width] duration-160 sm:max-w-none motion-reduce:transition-none has-data-[import-step=review]:w-[min(50rem,96vw)]"
       >
-        {/* Mounted per opening, so each import starts from the file picker. */}
+        {/* This mounts on each opening, so each import starts from the file picker. */}
         {open && <ImportFlow onDone={closeImport} />}
       </AppDialogContent>
     </AppDialog>
   );
 }
 
-/** Why a file couldn't be read, in words for the user. */
+/** Returns the user-facing reason a file couldn't be read. */
 function unreadable(error: unknown, fallback: string): string {
   return error instanceof UnreadableFileError ? error.message : fileFailure(error, fallback);
 }
 
 function ImportFlow({ onDone }: { onDone: () => void }) {
   const [read, setRead] = useState<ReadResume | null>(null);
-  // A file that couldn't be read: said under the drop zone until the next try.
+  // This is the message for a file that couldn't be read. It shows under the drop zone until
+  // the next try.
   const [fileError, setFileError] = useState<string | null>(null);
   const openDialog = useOverlayStore((s) => s.openDialog);
 
-  /** A file from the picker or a drop: a resume to review, or a backup to restore. */
+  /**
+   * Reads a file from the picker or a drop. A resume goes to review, and a backup goes to
+   * Restore.
+   */
   const readFile = async (name: string, bytes: Uint8Array) => {
     let result: ImportRead;
     try {
@@ -136,7 +141,7 @@ function PickStep({
   return (
     <>
       <DialogFrameHeader
-        icon={UploadSimpleIcon}
+        icon={DownloadSimpleIcon}
         title="Import"
         description="Import a resume from a file or pasted text, or restore a Mosaic backup."
         closeLabel="Close import"
@@ -157,7 +162,7 @@ function PickStep({
           )}
         >
           <span className="mb-2.25 grid size-8.5 place-items-center rounded-full border border-line-strong bg-pane-raised text-ink-muted">
-            <UploadSimpleIcon className="size-4.5" />
+            <DownloadSimpleIcon className="size-4.5" />
           </span>
           <Text as="p" variant="title" className="mb-0.75">
             Drop a resume here

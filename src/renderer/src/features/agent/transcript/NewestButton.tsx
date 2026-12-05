@@ -8,7 +8,7 @@ import { useRunStore } from '@/stores/runStore';
 
 type ConversationState = ReturnType<typeof useConversationStore.getState>;
 
-/** Activity at the end of the conversation since the user scrolled away. */
+/** This says what happened at the end of the conversation since the user scrolled away. */
 type NewestSign = 'quiet' | 'running' | 'written';
 
 const SIGN_WORDS: Record<NewestSign, string | null> = {
@@ -20,7 +20,10 @@ const SIGN_WORDS: Record<NewestSign, string | null> = {
 const readNewestSeq = ({ hasNewer, lastRun, messages }: ConversationState) =>
   (hasNewer ? lastRun : messages).at(-1)?.seq ?? 0;
 
-/** True when more than one viewport from the bottom, or newer messages are not loaded. */
+/**
+ * Returns true when the view is more than one viewport from the bottom, or when newer
+ * messages are not loaded.
+ */
 function isFarFromNewest(scroller: HTMLElement): boolean {
   const { scrollHeight, scrollTop, clientHeight } = scroller;
   return (
@@ -72,9 +75,9 @@ interface NewestButtonProps {
 }
 
 /**
- * Returns to the newest messages after the user scrolls away. Jumps rather than animating
- * through intervening content to avoid rendering it all. Labels indicate a running run or
- * new messages.
+ * This button returns to the newest messages after the user scrolls away. It jumps there
+ * instead of scrolling through the messages in between, so they don't all have to be drawn.
+ * Its label says when a run is in progress or when new messages have arrived.
  */
 export function NewestButton({ scrollRef, contentRef }: NewestButtonProps) {
   const sign = useNewestSign(scrollRef, contentRef);
@@ -95,6 +98,7 @@ export function NewestButton({ scrollRef, contentRef }: NewestButtonProps) {
         variant="floating"
         size="xs"
         shape={words ? 'pill' : 'square'}
+        iconMotion="down"
         aria-label={words ? `Go to the newest. ${words}` : 'Go to the newest'}
         onClick={goToNewest}
         className="pointer-events-auto rounded-full"

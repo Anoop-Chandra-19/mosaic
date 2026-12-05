@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { CopyIcon, DownloadSimpleIcon, ClockCounterClockwiseIcon } from '@phosphor-icons/react';
+import { CopyIcon, UploadSimpleIcon, ClockCounterClockwiseIcon } from '@phosphor-icons/react';
 import { AppButton, AppTooltip, Text } from '@/components/ui-kit';
 import { ChangeList } from '@/features/document-diff/ChangeList';
 import { CurrentChange, useChangeCursor } from '@/features/document-diff/changeCursor';
@@ -33,9 +33,9 @@ import type { VersionComparison } from './useVersionComparison';
 import { useVersionStepMotion, type VersionStep } from './useVersionStepMotion';
 import { VersionAsText } from './VersionAsText';
 
-/** Below this the page is a thumbnail, not something to read, so the pane shows text. */
+/** Below this width the page is too small to read, so the pane shows text instead. */
 export const LEGIBLE_PAGE_SCALE = 0.66;
-/** The body's padding either side of the page. */
+/** This is the body's padding on each side of the page. */
 const PAGE_GUTTER_PX = 24;
 
 const EXAMPLE_HINT = 'An example history: it can be read, not changed.';
@@ -56,34 +56,46 @@ const AUTOMATIC_REASONS: Partial<Record<VersionSource, string>> = {
 interface HistoryReadPaneProps {
   version: VersionMeta;
   label: string;
-  /** "v11" when the version is one of a number's revisions, for "All of v11". */
+  /** This is "v11" when the version is one of v11's revisions. It is used for "All of v11". */
   numberLabel: string | null;
   isHead: boolean;
-  /** The tour's example: read, compared, never restored or copied. */
+  /** True for the tour's example, which can be read and compared but not restored or copied. */
   isReadOnly: boolean;
-  /** The version against the one before it or the draft, as picked; the list shares it. */
+  /**
+   * This compares the version with the one before it or with the draft, as the user picked.
+   * The list uses the same comparison.
+   */
   comparison: VersionComparison;
   onComparisonChange: (comparison: HistoryComparison) => void;
-  /** The widest the pane may get, for saying whether widening it would help. */
+  /** This is the widest the pane may get. It is used to say whether widening would help. */
   maxWidthCss: string;
   canWidenToPage: boolean;
   onRestore: (version: VersionMeta) => void;
   onDuplicate: (version: VersionMeta) => void;
   onExport: (version: Version, label: string) => void;
-  /** The version's document and the one it is compared with, read before it was selected. */
+  /**
+   * These are the version's document and the document it is compared with. They are read
+   * before the version is selected.
+   */
   docs: VersionPair;
-  /** The step that brought this version, which its content comes in with. */
+  /** This is the step that led to this version. The version's content animates in with it. */
   step: VersionStep | null;
-  /** Stepping faster than a step can be watched: nothing moves, and the marks are off. */
+  /**
+   * True when the user steps through versions faster than a step can be watched. Then
+   * nothing moves, and the marks are off.
+   */
   isSkimming: boolean;
-  /** The page, or only what changed; the view keeps it from one version to the next. */
+  /**
+   * This says whether the pane shows the page or only what changed. The choice stays the
+   * same from one version to the next.
+   */
   view: ReadPaneView;
   onViewChange: (view: ReadPaneView) => void;
 }
 
 const ignorePreviewMeta = () => {};
 
-/** The live preview's zoom keys, for the page being read. */
+/** The page being read uses the live preview's zoom keys. */
 const ZOOM_SHORTCUTS: { id: ShortcutId; run: (canvas: PreviewCanvas) => void }[] = [
   { id: 'zoomIn', run: (canvas) => canvas.zoomByStep(1) },
   { id: 'zoomOut', run: (canvas) => canvas.zoomByStep(-1) },
@@ -120,7 +132,10 @@ function TextReadNote({ text, onShowPage }: { text: string; onShowPage: () => vo
 
 interface VersionPageProps {
   version: Version;
-  /** What it is compared with, and what changed: with marks on, drawn on the page. */
+  /**
+   * These are what the version is compared with and what changed. With marks on, the
+   * changes are drawn on the page.
+   */
   base: ResumeData | null;
   diff: ResumeDiff | null;
   otherSide: string;
@@ -132,7 +147,7 @@ interface VersionPageProps {
   onLaidOut: () => void;
 }
 
-/** The version's page, with what differs from `base` marked. */
+/** Returns the version's page, with what differs from `base` marked. */
 function markVersionPage(
   doc: ResumeData,
   base: ResumeData | null,
@@ -146,7 +161,7 @@ function markVersionPage(
   };
 }
 
-/** The version as the printed page, or as text when the pane is too narrow to read one. */
+/** Shows the version as the printed page, or as text when the pane is too narrow for one. */
 function VersionPage({
   version,
   base,
@@ -161,7 +176,8 @@ function VersionPage({
 }: VersionPageProps) {
   const paperSize = useUiStore((s) => s.paperSize);
   const markedDiff = isMarked ? diff : null;
-  // By hand, as a new one lays the page out again: the compiler would rebuild it with the note.
+  // This is memoised by hand because a new page object lays the page out again. The compiler
+  // would rebuild it whenever the note changes.
   const page = useMemo(
     () => markVersionPage(version.doc, base, markedDiff, otherSide),
     [version.doc, base, markedDiff, otherSide]
@@ -189,8 +205,9 @@ function VersionPage({
 }
 
 /**
- * The version being read, beside the list: what changed in it, then the version as the
- * printed page, as text when the pane is too narrow, or as only the lines that differ.
+ * Shows the version being read, beside the list. It shows what changed in the version, then
+ * the version as the printed page, as text when the pane is too narrow, or as only the lines
+ * that differ.
  */
 export function HistoryReadPane({
   version,
@@ -219,18 +236,19 @@ export function HistoryReadPane({
   const bodyRef = useRef<HTMLDivElement>(null);
   const [bodyWidth, setBodyWidth] = useState(0);
   const [isMarked, setIsMarked] = useState(true);
-  /** Chosen over the text read in a narrow pane. */
+  /** True when the user chose the page over the text view in a narrow pane. */
   const [isPageChosen, setIsPageChosen] = useState(false);
   /**
-   * The change list opened or closed by hand, kept through every step. Until then it is
-   * one line, opened only when formatting is all that changed.
+   * This records whether the user opened or closed the change list by hand. The choice is
+   * kept through every step. Until the user chooses, the list is one line, and it opens only
+   * when formatting is all that changed.
    */
   const [listChoice, setListChoice] = useState<'open' | 'closed' | null>(null);
   const loaded = docs.version?.id === version.id ? docs.version : null;
   const { diff, formatting, otherSide, draftChangeCount, hasDraftFormatting } = comparison;
 
-  // Before paint, so the view transition that opens the pane captures the right choice
-  // of page or text.
+  // This runs before paint, so the view transition that opens the pane captures the right
+  // choice of page or text.
   useLayoutEffect(() => {
     const body = bodyRef.current;
     if (!body) return;
@@ -241,7 +259,7 @@ export function HistoryReadPane({
     return () => observer.disconnect();
   }, []);
 
-  // The change stepped to starts over for each version and each comparison.
+  // The current change resets for each version and each comparison.
   const cursorKey = `${version.id}:${otherSide}`;
   const changes = diff?.changes ?? [];
   const changeCursor = useChangeCursor(changes, cursorKey, 0);
@@ -273,7 +291,7 @@ export function HistoryReadPane({
   const reason = AUTOMATIC_REASONS[version.source];
 
   const ownZoom = useOwnPageZoom();
-  // Zooming in from the text read shows the page instead; zooming out leaves the text.
+  // Zooming in from the text view shows the page instead. Zooming out keeps the text.
   const pageZoom: PageZoom = {
     ...ownZoom,
     setZoom: (next) => {
@@ -300,7 +318,7 @@ export function HistoryReadPane({
     ownZoom.setZoom(PREVIEW_DEFAULT_ZOOM);
   };
 
-  // The line at the top of the pane, kept there when the page under it changes.
+  // This is the line at the top of the pane. It stays there when the page under it changes.
   const readingPlace = useRef<ReadingPlace | null>(null);
   const noteReadingPlace = () => {
     readingPlace.current = bodyRef.current ? findReadingPlace(bodyRef.current) : null;
@@ -311,7 +329,8 @@ export function HistoryReadPane({
     }
   };
 
-  // The page moves once laid out (`onLaidOut`); any other view once it has committed.
+  // The page animates once it is laid out (`onLaidOut`). Any other view animates once React
+  // has committed it.
   const stepMotion = useVersionStepMotion(bodyRef, step, isSkimming);
   const onViewShown = useEffectEvent(() => {
     if (loaded && !isPageShown)
@@ -404,7 +423,7 @@ export function HistoryReadPane({
         )}
       </header>
 
-      {/* What changed differs in height from version to version: eased, not jumped. */}
+      {/* The change list's height differs between versions, so its height change is eased. */}
       <div ref={easeHeightChanges} className="shrink-0 overflow-hidden">
         {diff &&
           (isSameAsBase ? (
@@ -450,7 +469,7 @@ export function HistoryReadPane({
         onScroll={noteReadingPlace}
         onPointerDown={isPageShown ? canvas.onPointerDown : undefined}
         className={cn(
-          // The reading place keeps the line in view, so the browser's own anchoring stays out.
+          // The reading place keeps the line in view, so the browser's scroll anchoring is off.
           'min-h-0 flex-1 overflow-auto pt-3.5 pb-5 [overflow-anchor:none]',
           isPageShown && canvas.panning && 'cursor-grabbing select-none',
           isPageShown && !canvas.panning && canvas.readyToPan && 'cursor-grab',
@@ -472,7 +491,7 @@ export function HistoryReadPane({
           <CurrentChange
             value={{
               currentId: changeCursor.currentId,
-              // With the page held to pan, a click is the end of a drag.
+              // While the page is held to pan, a click ends a drag, so it doesn't pick a change.
               pick: (id) => !canvas.readyToPan && changeCursor.pick(id),
             }}
           >
@@ -527,7 +546,7 @@ export function HistoryReadPane({
           disabled={!loaded || isReadOnly}
           onClick={() => loaded && onExport(loaded, label)}
         >
-          <DownloadSimpleIcon />
+          <UploadSimpleIcon />
         </AppButton>
       </footer>
     </aside>
