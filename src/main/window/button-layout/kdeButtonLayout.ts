@@ -5,15 +5,15 @@ import {
 } from '@shared/window/windowButtonLayout';
 
 /*
- * KDE keeps the title bar's buttons in `kwinrc`, group `[org.kde.kdecoration2]`, as one letter
- * per button: `ButtonsOnLeft=MS` and `ButtonsOnRight=HIAX` by default. `I` is minimise, `A`
- * maximise and `X` close; the other letters (menu, help, keep above, spacer) are buttons
- * Mosaic doesn't draw.
+ * KDE stores the title bar's buttons in the `[org.kde.kdecoration2]` group of `kwinrc`. Each
+ * button is one letter, and the defaults are `ButtonsOnLeft=MS` and `ButtonsOnRight=HIAX`.
+ * `I` is minimise, `A` is maximise and `X` is close. The other letters are the menu, help,
+ * keep-above and spacer buttons, which Mosaic does not draw.
  */
 
 const KDE_DECORATION_GROUP = '[org.kde.kdecoration2]';
 
-/** These are KDE's own defaults. Mosaic uses them for a side the file doesn't set. */
+/** These are KDE's defaults. Mosaic uses them for each side that the file does not set. */
 const KDE_DEFAULT_SIDES = { left: 'MS', right: 'HIAX' };
 
 const KDE_BUTTON_LETTERS: Record<string, WindowButton> = {
@@ -22,7 +22,7 @@ const KDE_BUTTON_LETTERS: Record<string, WindowButton> = {
   X: 'close',
 };
 
-/** Returns the window buttons a `kwinrc` file sets, with KDE's defaults where it sets none. */
+/** Returns the window buttons that a `kwinrc` file sets, with KDE's defaults for missing sides. */
 export function parseKdeButtonLayout(kwinrcText: string): WindowButtonLayout {
   const keys = readDecorationKeys(kwinrcText);
   return placeWindowButtons({
@@ -32,14 +32,14 @@ export function parseKdeButtonLayout(kwinrcText: string): WindowButtonLayout {
 }
 
 /**
- * Returns the button name for each of KDE's letters. A letter Mosaic doesn't draw is kept as
- * it is, and `placeWindowButtons` then skips it.
+ * Returns the button name for each of KDE's letters. A letter for a button that Mosaic does
+ * not draw stays unchanged, and `placeWindowButtons` then ignores it.
  */
 function nameKdeButtons(letters: string): string[] {
   return [...letters].map((letter) => KDE_BUTTON_LETTERS[letter] ?? letter);
 }
 
-/** Returns the `key=value` lines of the decoration group, by key. */
+/** Returns each `key=value` line in the decoration group as a map from key to value. */
 function readDecorationKeys(kwinrcText: string): Map<string, string> {
   const keys = new Map<string, string>();
   let isInGroup = false;

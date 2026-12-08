@@ -12,7 +12,7 @@ import { getSetting } from '../db/settings';
 import { loadAppPage, PRELOAD_FILE } from './appPage';
 import appIconFile from '../../../build/icon.png?asset';
 import { flushBeforeClose } from './flushBeforeClose';
-import { readDesktopButtonLayout } from './readDesktopButtonLayout';
+import { readDesktopButtonLayout } from './button-layout/readDesktopButtonLayout';
 import { forwardMaximizedChanges } from './forwardMaximizedChanges';
 import { buildTitleBarOptions } from './windowTitleBar';
 

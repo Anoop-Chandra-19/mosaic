@@ -18,8 +18,12 @@ Read with the root `CLAUDE.md`. This covers `src/main/` and its contract with pr
   Windows and macOS the window buttons sit on top: Electron draws them on Windows, coloured
   to match the theme the renderer reports; macOS keeps its own traffic lights
   (`window/windowTitleBar.ts`). On Linux the window has no frame and the page draws the
-  buttons (`WindowButtons`) where the desktop puts them (`window/readDesktopButtonLayout.ts`:
-  KDE's `kwinrc`, otherwise GNOME's `button-layout`). Settings › Appearance can bring back
+  buttons (`WindowButtons`) where the desktop puts them (`window/button-layout/`:
+  each of KDE, COSMIC, Cinnamon, MATE and Xfce from its own settings, otherwise GNOME's
+  `button-layout` through the Settings portal). Inside Flatpak, Mosaic reads only from the
+  Settings portal and asks for no extra file permissions, so those five desktops may show
+  the default layout there.
+  Settings › Appearance can bring back
   the desktop's own title bar, from the next launch. `@shared/window/windowFrame` decides;
   main passes the answer and the button layout to the page as launch arguments, so both
   agree from the first paint.
