@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { WarningIcon } from '@phosphor-icons/react';
 import { AppButton, Note, Text } from '@/components/ui-kit';
 import { useListMotion, useSwapMotion } from '@/lib/motion/useListMotion';
+import { runTaskWithCleanup } from '@/lib/runTaskWithCleanup';
 import { agentService } from '@/lib/services/agentService';
 import { cn } from '@/lib/utils';
 import { showToast } from '@/stores/toastStore';
@@ -188,22 +189,24 @@ export function ConversationList({
     const wasRunning = running?.conversationId === id;
     const rowAbove = pages.rows[pages.rows.findIndex((row) => row.id === id) - 1];
     setDeletingId(id);
-    try {
-      await agentService.deleteConversation(id);
-      keyboardTo.current = rowAbove?.id ?? 'first';
-      setConfirmingId(null);
-      removeRow(id);
-      onDeleted(id);
-      const words = titleConversation(title, 34);
-      showToast(wasRunning ? `Stopped and deleted “${words}”` : `Deleted “${words}”`);
-    } catch (error) {
-      console.error('Couldn’t delete the conversation', error);
-      keyboardTo.current = id;
-      setConfirmingId(null);
-      setFailedDeleteId(id);
-    } finally {
-      setDeletingId(null);
-    }
+    await runTaskWithCleanup({
+      run: async () => {
+        await agentService.deleteConversation(id);
+        keyboardTo.current = rowAbove?.id ?? 'first';
+        setConfirmingId(null);
+        removeRow(id);
+        onDeleted(id);
+        const words = titleConversation(title, 34);
+        showToast(wasRunning ? `Stopped and deleted “${words}”` : `Deleted “${words}”`);
+      },
+      onFailure: (error) => {
+        console.error('Couldn’t delete the conversation', error);
+        keyboardTo.current = id;
+        setConfirmingId(null);
+        setFailedDeleteId(id);
+      },
+      onSettled: () => setDeletingId(null),
+    });
   };
 
   const findFailure = (conversationId: number): RowFailure | null => {

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { runTaskWithCleanup } from '@/lib/runTaskWithCleanup';
 import { agentService } from '@/lib/services/agentService';
 import type { ConversationSummary } from '@shared/types/agentBridge';
 
@@ -82,10 +83,9 @@ export function useConversationPages(readAgainOn: number | null) {
       setPages((held) => mergeFirstPage(held, kept));
     } catch (error) {
       console.error('Couldn’t read the conversations', error);
+      const failure = readFailure(error);
       setPages((held) =>
-        held.rows.length > 0
-          ? held
-          : { ...NOTHING_READ, readState: 'failed', failure: readFailure(error) }
+        held.rows.length > 0 ? held : { ...NOTHING_READ, readState: 'failed', failure }
       );
     }
   }, []);
@@ -98,25 +98,27 @@ export function useConversationPages(readAgainOn: number | null) {
     const last = pages.rows.at(-1);
     if (!last || !pages.hasMore || isReadingMore.current) return;
     isReadingMore.current = true;
-    try {
-      const page = await agentService.readConversations({
-        after: { lastActiveAt: last.lastActiveAt, id: last.id },
-        limit: CONVERSATION_PAGE_SIZE,
-      });
-      setPages((held) => {
-        const ids = new Set([...held.rows.map((row) => row.id), ...deletedIds.current]);
-        return {
-          ...held,
-          rows: [...held.rows, ...page.filter((row) => !ids.has(row.id))],
-          hasMore: page.length === CONVERSATION_PAGE_SIZE,
-        };
-      });
-    } catch (error) {
-      // Retry on the next scroll.
-      console.error('Couldn’t read more conversations', error);
-    } finally {
-      isReadingMore.current = false;
-    }
+    await runTaskWithCleanup({
+      run: async () => {
+        const page = await agentService.readConversations({
+          after: { lastActiveAt: last.lastActiveAt, id: last.id },
+          limit: CONVERSATION_PAGE_SIZE,
+        });
+        setPages((held) => {
+          const ids = new Set([...held.rows.map((row) => row.id), ...deletedIds.current]);
+          return {
+            ...held,
+            rows: [...held.rows, ...page.filter((row) => !ids.has(row.id))],
+            hasMore: page.length === CONVERSATION_PAGE_SIZE,
+          };
+        });
+      },
+      // The next scroll tries again.
+      onFailure: (error) => console.error('Couldn’t read more conversations', error),
+      onSettled: () => {
+        isReadingMore.current = false;
+      },
+    });
   };
 
   const tryAgain = () => {

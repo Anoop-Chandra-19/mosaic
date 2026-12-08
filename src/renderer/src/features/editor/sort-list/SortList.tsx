@@ -138,7 +138,7 @@ export function SortList({ ids, kind, onReorder, className, renderRow }: SortLis
 
   const trackDrag = (event: ReactPointerEvent) => {
     if (draggedId === null) return;
-    scroller.current ??= findScrollParent(event.currentTarget);
+    if (scroller.current === null) scroller.current = findScrollParent(event.currentTarget);
     pointerY.current = event.clientY;
     setDropAt(slotAt(event.clientY));
     if (scrollFrame.current === null) scrollFrame.current = requestAnimationFrame(scrollStep);

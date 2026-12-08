@@ -280,13 +280,15 @@ function FullHistoryFrame({
   const [lastStep, setLastStep] = useState<VersionStep | null>(null);
   const { isSkimming, noteStep } = useSkimming();
   const drawNewest = useNewestEachFrame();
+  const isSelectedDocRead = docs.version?.id === selected?.id;
+  const isBaseDocRead = docs.base?.id === base?.id;
   // Worked out once, for the read pane and the selected row's counts.
   const versionComparison = useVersionComparison({
     templateId: source.templateId,
     fixedDraft: source.example?.draft ?? null,
-    version: docs.version?.id === selected?.id ? docs.version : null,
+    version: isSelectedDocRead ? docs.version : null,
     base,
-    baseVersion: docs.base?.id === base?.id ? docs.base : null,
+    baseVersion: isBaseDocRead ? docs.base : null,
     baseLabel: base ? versionLabel(base) : '',
     comparison: shownComparison,
     hasParent: !!versions?.[selectedIndex + 1],
@@ -305,8 +307,7 @@ function FullHistoryFrame({
 
   // When the view couldn't read its first version ahead of opening, the history list
   // changed under it, or another comparison was picked, read the selected one now.
-  const isPairRead =
-    docs.version?.id === selected?.id && (docs.base?.id ?? null) === (base?.id ?? null);
+  const isPairRead = isSelectedDocRead && (docs.base?.id ?? null) === (base?.id ?? null);
   useEffect(() => {
     if (!selected || !versions || isPairRead) return;
     let isCurrent = true;

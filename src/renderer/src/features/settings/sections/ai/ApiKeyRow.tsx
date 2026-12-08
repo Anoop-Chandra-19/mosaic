@@ -8,6 +8,7 @@ import {
   CircleNotchIcon,
 } from '@phosphor-icons/react';
 import { AppButton, AppCheckbox, AppInput, Text } from '@/components/ui-kit';
+import { runTaskWithCleanup } from '@/lib/runTaskWithCleanup';
 import { cn } from '@/lib/utils';
 import { checkApiKey, removeApiKey, saveApiKey } from '@/stores/secretsStore';
 import { KEY_PAGE_URLS, MODEL_PROVIDER_OPTION_BY_ID } from '@/lib/modelProviderOptions';
@@ -67,14 +68,14 @@ export function ApiKeyRow({ provider, status, loadFailed, onKeyChecked }: ApiKey
     setIsChecking(true);
     setProblem(null);
     setIsFresh(false);
-    try {
-      finishCheck(checked, await request());
-    } catch (error) {
-      console.error(failureText, error);
-      setProblem({ kind: 'error', text: `${failureText} Try again.` });
-    } finally {
-      setIsChecking(false);
-    }
+    await runTaskWithCleanup({
+      run: async () => finishCheck(checked, await request()),
+      onFailure: (error) => {
+        console.error(failureText, error);
+        setProblem({ kind: 'error', text: `${failureText} Try again.` });
+      },
+      onSettled: () => setIsChecking(false),
+    });
   };
 
   /** Saves under `target`, checking first unless `check` is false. */

@@ -14,6 +14,7 @@ import {
 import { backUpNow, chooseBackup, fileFailure } from '@/features/backup/backupFiles';
 import { formatRelativeTime } from '@shared/time/formatTime';
 import { formatCount } from '@/lib/formatCount';
+import { runTaskWithCleanup } from '@/lib/runTaskWithCleanup';
 import { filesService } from '@/lib/services/filesService';
 import { useOverlayStore } from '@/stores/overlayStore';
 import { explainFailure, showToast } from '@/stores/toastStore';
@@ -52,20 +53,20 @@ export function ImportExportSection({ onCloseSettings }: { onCloseSettings: () =
 
   const backUp = async () => {
     setBackingUp(true);
-    try {
-      const saved = await backUpNow();
-      if (!saved) return;
-      if (saved === 'empty') {
-        showToast('Nothing to back up yet');
-        return;
-      }
-      setBackup(saved.status);
-      showToast(`Backed up to ${saved.fileName}`);
-    } catch (error) {
-      showToast(explainFailure(error, 'Could not write the backup'), 'error');
-    } finally {
-      setBackingUp(false);
-    }
+    await runTaskWithCleanup({
+      run: async () => {
+        const saved = await backUpNow();
+        if (!saved) return;
+        if (saved === 'empty') {
+          showToast('Nothing to back up yet');
+          return;
+        }
+        setBackup(saved.status);
+        showToast(`Backed up to ${saved.fileName}`);
+      },
+      onFailure: (error) => showToast(explainFailure(error, 'Could not write the backup'), 'error'),
+      onSettled: () => setBackingUp(false),
+    });
   };
 
   // Main may ask for a folder first. If a backup is due, main writes it straight away.
