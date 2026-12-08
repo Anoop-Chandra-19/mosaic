@@ -5,14 +5,15 @@ import { pathToFileURL } from 'node:url';
 import { app, BrowserWindow, type NativeImage } from 'electron';
 
 /*
- * Renders the app icon to `build/icon.png`: the M mark from the top bar
- * (`src/renderer/src/components/MosaicMark.tsx`), drawn large. electron-builder makes the
- * Windows .ico and macOS .icns from this file, and the window uses it for its own icon.
- * It also writes the Linux icon set to `build/icons/`, one PNG per standard size, because
- * Linux desktops pick an icon by size and some ignore icons larger than 512px.
+ * This script renders the app icon to `assets/icon.png`. The icon is the M mark from the
+ * top bar (`src/renderer/src/components/MosaicMark.tsx`), drawn large. electron-builder makes
+ * the Windows .ico and macOS .icns files from this file, and the window uses it as its icon.
+ * The script also writes the Linux icon set to `assets/icons/`, with one PNG for each
+ * standard size, because Linux desktops choose an icon by size and some ignore icons larger
+ * than 512px.
  *
- * Run with `bun run icon` after changing the mark, then commit `build/icon.png` and
- * `build/icons/`.
+ * Run `bun run icon` after changing the mark, then commit `assets/icon.png` and
+ * `assets/icons/`.
  */
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
@@ -20,8 +21,8 @@ const FONT_FILE = path.join(
   ROOT,
   'src/renderer/public/fonts/source-sans-3/SourceSans3-Upright.woff2'
 );
-const OUTPUT_FILE = path.join(ROOT, 'build/icon.png');
-const LINUX_ICONS_FOLDER = path.join(ROOT, 'build/icons');
+const OUTPUT_FILE = path.join(ROOT, 'assets/icon.png');
+const LINUX_ICONS_FOLDER = path.join(ROOT, 'assets/icons');
 
 /** The PNG's size. electron-builder needs at least 512px; 1024px covers every platform. */
 const ICON_SIZE_PX = 1024;
@@ -145,7 +146,7 @@ async function renderMarkImage(): Promise<NativeImage> {
   }
 }
 
-/** Replaces `build/icons/` with the mark scaled to each of `LINUX_ICON_SIZES_PX`. */
+/** Replaces `assets/icons/` with the mark scaled to each of `LINUX_ICON_SIZES_PX`. */
 function writeLinuxIcons(mark: NativeImage): void {
   fs.rmSync(LINUX_ICONS_FOLDER, { recursive: true, force: true });
   fs.mkdirSync(LINUX_ICONS_FOLDER, { recursive: true });

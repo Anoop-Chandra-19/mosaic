@@ -7,10 +7,10 @@ import {
 } from '@shared/ipc/appChannels';
 import { formatWindowButtonLayout } from '@shared/window/windowButtonLayout';
 import { chooseWindowFrame, type WindowFrame } from '@shared/window/windowFrame';
+import appIconFile from '@assets/icon.png?asset';
 import { getAppDatabase } from '../db/appDatabase';
 import { getSetting } from '../db/settings';
 import { loadAppPage, PRELOAD_FILE } from './appPage';
-import appIconFile from '../../../build/icon.png?asset';
 import { flushBeforeClose } from './flushBeforeClose';
 import { readDesktopButtonLayout } from './button-layout/readDesktopButtonLayout';
 import { forwardMaximizedChanges } from './forwardMaximizedChanges';

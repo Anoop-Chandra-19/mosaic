@@ -5,8 +5,11 @@ appId: dev.anoopchandra.Mosaic
 productName: Mosaic
 directories:
   output: release
-# Rendered from the M mark by `bun run icon`. electron-builder makes the .ico and .icns from it.
-icon: build/icon.png
+  # electron-builder looks for its packaging files here. The default folder is build/.
+  buildResources: assets
+# `bun run icon` renders this file from the M mark. electron-builder makes the .ico and .icns
+# files from it.
+icon: assets/icon.png
 # Only the build output ships. Renderer libraries are bundled by Vite, so they live in
 # devDependencies; `dependencies` is reserved for what the main process loads at runtime.
 files:
@@ -26,9 +29,9 @@ npmRebuild: false
 linux:
   target: AppImage
   category: Office
-  # `bun run icon` writes these with build/icon.png. There is one PNG for each size, and the
-  # desktop picks the size it needs.
-  icon: build/icons
+  # `bun run icon` writes these files together with assets/icon.png. There is one PNG for
+  # each size, and the desktop picks the size it needs.
+  icon: assets/icons
   # Linux desktops find a window's icon through the .desktop file named after its app_id
   # (WM_CLASS on X11). Electron takes both from `desktopName`; this names the file to match.
   syncDesktopName: true

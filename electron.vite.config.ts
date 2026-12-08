@@ -62,7 +62,10 @@ function contentSecurityPolicy(): Plugin {
 
 export default defineConfig({
   main: {
-    resolve: { alias: sharedAlias },
+    // `@assets` is the root `assets/` folder, which holds the window icon. electron-vite copies
+    // each `?asset` import into the build. A folder named `resources/` would not be copied,
+    // because electron-vite expects the packager to ship that folder itself.
+    resolve: { alias: { ...sharedAlias, '@assets': resolve(root, 'assets') } },
     build: {
       outDir: resolve(root, 'out/main'),
       rollupOptions: { input: resolve(root, 'src/main/index.ts') },
