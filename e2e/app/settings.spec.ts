@@ -403,7 +403,11 @@ test('a launch opens what Settings says: the Start panel, or the template picker
     // The Start panel opens over the template that was open, and the user can close it.
     const second = await launchApp(userDataDir);
     await expect(second.page.getByRole('heading', { name: 'Start a new resume' })).toBeVisible();
-    await second.page.getByRole('button', { name: 'Close', exact: true }).click();
+    // On Linux the window's own Close button is also on the page, so look inside the panel.
+    await second.page
+      .getByRole('region', { name: 'Start a new resume' })
+      .getByRole('button', { name: 'Close', exact: true })
+      .click();
     await expect(second.page.getByText('Untitled resume').first()).toBeVisible();
     const again = await openSettings(second.page, 'General');
     await again.getByRole('combobox', { name: 'Open on launch' }).click();
