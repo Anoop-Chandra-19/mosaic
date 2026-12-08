@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { relative, resolve } from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'electron-vite';
@@ -11,13 +11,14 @@ const sharedAlias = { '@shared': resolve(root, 'src/shared') };
 const rendererAlias = [
   ...Object.entries(sharedAlias).map(([find, replacement]) => ({ find, replacement })),
   { find: '@', replacement: resolve(rendererRoot, 'src') },
-  // Every `cn` import, shadcn's included, gets the one that knows the type roles.
+  // Every `cn` import, including shadcn's, resolves to the version that knows the type roles.
   { find: /^cn$/, replacement: resolve(rendererRoot, 'src/lib/utils.ts') },
 ];
 /**
- * The developer tools do nothing on import: each part runs when the shell mounts it. Said
- * so here, a release build, which never mounts them, leaves every module of theirs out,
- * tables built with a call (`.map`, a store's `create`) included.
+ * The developer tools do nothing when imported, because each part runs only when the shell
+ * mounts it. This function tells the bundler so. A release build never mounts the tools, so
+ * the bundler leaves out every one of their modules, including tables that are built with
+ * a call such as `.map` or a store's `create`.
  */
 const DEV_TOOLS_FOLDER = resolve(rendererRoot, 'src/features/dev-tools');
 const hasSideEffects = (id: string) => !id.startsWith(DEV_TOOLS_FOLDER);
@@ -26,10 +27,31 @@ const { version } = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8
   version: string;
 };
 
+/** The fields of a React Compiler log event that this config reads. */
+interface ReactCompilerEvent {
+  kind: string;
+  fnLoc?: { start?: { line: number } } | null;
+  detail?: { reason?: string; options?: { reason?: string } };
+}
+
 /**
- * The renderer never needs the network: fonts are local, PDF export runs on-device, and
- * AI calls happen in the main process. So the policy only admits the app's own files —
- * even injected script could not load code or send the resume anywhere.
+ * Prints the file, line and reason for each function the React Compiler refuses. The build
+ * then fails because of `panicThreshold`, but the compiler's own error does not name the file.
+ */
+const reactCompilerLogger = {
+  logEvent(fileName: string | null, event: ReactCompilerEvent) {
+    if (event.kind !== 'CompileError') return;
+    const place = `${relative(root, fileName ?? 'an unknown file')}:${event.fnLoc?.start?.line ?? '?'}`;
+    const reason = event.detail?.reason ?? event.detail?.options?.reason ?? 'No reason given';
+    console.error(`The React Compiler refused the function at ${place}: ${reason}`);
+  },
+};
+
+/**
+ * The renderer never needs the network: fonts are local, PDF export runs on the user's
+ * computer, and AI calls happen in the main process. So the policy allows only the app's own
+ * files. Even a script injected into the page could not load code or send the resume
+ * anywhere.
  */
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
@@ -45,7 +67,10 @@ const CONTENT_SECURITY_POLICY = [
   "form-action 'none'",
 ].join('; ');
 
-/** Production builds only: Vite's dev server injects an inline HMR script. */
+/**
+ * Adds the policy to production builds only, because Vite's dev server injects an inline
+ * script for hot reloading, which the policy would block.
+ */
 function contentSecurityPolicy(): Plugin {
   return {
     name: 'mosaic:content-security-policy',
@@ -93,7 +118,14 @@ export default defineConfig({
       react({
         babel: {
           // Keep the compiler first: it must analyze components before other Babel transforms.
-          plugins: ['babel-plugin-react-compiler'],
+          // `all_errors` fails the build when the compiler refuses a component or hook.
+          // Without it, the compiler skips that function and the build still succeeds.
+          plugins: [
+            [
+              'babel-plugin-react-compiler',
+              { panicThreshold: 'all_errors', logger: reactCompilerLogger },
+            ],
+          ],
         },
       }),
       contentSecurityPolicy(),

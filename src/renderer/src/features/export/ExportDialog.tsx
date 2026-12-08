@@ -28,6 +28,7 @@ import {
 import { CHOICE_CARD_CLASSES } from '@/components/kit/controlStyles';
 import { useActiveTemplate } from '@/stores/useActiveTemplate';
 import { buildExportName, toFileName } from '@/lib/files/fileNames';
+import { runTaskWithCleanup } from '@/lib/runTaskWithCleanup';
 import { filesService } from '@/lib/services/filesService';
 import { HeaderLinkControls } from '@/components/HeaderLinkControls';
 import { describeLinkLook } from '@shared/resume/resumeHeader';
@@ -127,34 +128,36 @@ function ExportForm({ version, onDone }: { version: ExportVersion | null; onDone
   const save = async () => {
     setBusy('save');
     const fileName = toFileName(name, format.extension);
-    try {
-      const content = await renderExport(format.id, source(), options);
-      const saved = await filesService.save(format.fileType, fileName, content);
-      // If the user cancelled, the dialog stays open so they can pick another name or format.
-      if (saved === null) return;
-      showToast(`Saved ${saved}`);
-      onDone();
-    } catch (error) {
-      showToast(explainFailure(error, `Could not save ${fileName}`), 'error');
-    } finally {
-      setBusy(null);
-    }
+    await runTaskWithCleanup({
+      run: async () => {
+        const content = await renderExport(format.id, source(), options);
+        const saved = await filesService.save(format.fileType, fileName, content);
+        // If the user cancelled, the dialog stays open so they can pick another name or format.
+        if (saved === null) return;
+        showToast(`Saved ${saved}`);
+        onDone();
+      },
+      onFailure: (error) => showToast(explainFailure(error, `Could not save ${fileName}`), 'error'),
+      onSettled: () => setBusy(null),
+    });
   };
 
   const copy = async () => {
     setBusy('copy');
-    try {
-      const content = await renderExport(format.id, source(), options);
-      if (typeof content !== 'string') throw new Error(`${format.name} is not text`);
-      await copyText(content);
-      showToast(`${format.name} copied`);
-      onDone();
-    } catch (error) {
-      console.error(error);
-      showToast('Could not copy to the clipboard', 'error');
-    } finally {
-      setBusy(null);
-    }
+    await runTaskWithCleanup({
+      run: async () => {
+        const content = await renderExport(format.id, source(), options);
+        if (typeof content !== 'string') throw new Error(`${format.name} is not text`);
+        await copyText(content);
+        showToast(`${format.name} copied`);
+        onDone();
+      },
+      onFailure: (error) => {
+        console.error(error);
+        showToast('Could not copy to the clipboard', 'error');
+      },
+      onSettled: () => setBusy(null),
+    });
   };
 
   return (

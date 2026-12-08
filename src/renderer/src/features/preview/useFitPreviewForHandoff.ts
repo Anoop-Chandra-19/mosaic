@@ -42,7 +42,7 @@ export function useFitPreviewForHandoff(scrollRef: RefObject<HTMLDivElement | nu
     if (!scroller) return;
     if (phase === 'fit') {
       const { scrollTop: top, scrollLeft: left } = scroller;
-      setAside.current ??= { top, left };
+      if (setAside.current === null) setAside.current = { top, left };
       const isZoomed = useUiStore.getState().previewZoom !== PREVIEW_DEFAULT_ZOOM;
       const isEased = (isZoomed || top > 0 || left > 0) && !prefersReducedMotion();
       // Jump to the top, and ease the jump away with the zoom: a smooth scroll runs its own

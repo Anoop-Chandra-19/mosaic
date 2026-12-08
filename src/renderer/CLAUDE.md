@@ -129,6 +129,10 @@ when called, never at import. State several screens share goes through a store
 - React Compiler handles eligible memoization. Write pure components and follow the Rules
   of React; don't add manual memoization by default or remove existing memoization blindly.
   Compiler optimization does not replace effect dependencies or Zustand subscriptions.
+- The build fails when the compiler refuses a component or hook, and names the file and
+  line. Rewrite the code it cannot handle rather than leaving the function uncompiled. An
+  async handler that needs `try … finally`, or a `throw` or `?.` inside `try`, goes through
+  `lib/runTaskWithCleanup.ts`. Write `x ??= y` as an `if`.
 
 ## Type
 

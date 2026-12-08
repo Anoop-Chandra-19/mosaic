@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { SquareIcon } from '@phosphor-icons/react';
 import { AppButton, AppTextarea, Text } from '@/components/ui-kit';
+import { runTaskWithCleanup } from '@/lib/runTaskWithCleanup';
 import { dismissNotice, type NoticeSource } from '@/stores/agentNoticeStore';
 import { startNewConversation, useConversationStore } from '@/stores/conversationStore';
 import { useOverlayStore } from '@/stores/overlayStore';
@@ -32,13 +33,13 @@ export function AgentPromptBox() {
 
   const attemptSend = async (send: () => Promise<boolean>, clearsBox: boolean) => {
     setIsSending(true);
-    try {
-      if ((await send()) && clearsBox) setDraft('');
-    } catch (error) {
-      showToast(explainFailure(error, 'Couldn’t send your message'), 'error');
-    } finally {
-      setIsSending(false);
-    }
+    await runTaskWithCleanup({
+      run: async () => {
+        if ((await send()) && clearsBox) setDraft('');
+      },
+      onFailure: (error) => showToast(explainFailure(error, 'Couldn’t send your message'), 'error'),
+      onSettled: () => setIsSending(false),
+    });
   };
 
   /** Track the result of retrying a "Can’t run" notice; dismiss a "Run stopped" notice. */

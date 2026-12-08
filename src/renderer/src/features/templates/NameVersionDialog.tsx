@@ -22,6 +22,7 @@ import {
 } from '@/components/ui-kit';
 import { ReadBoundary } from '@/components/ReadBoundary';
 import { useVersionDistance } from '@/features/history/useVersionDistance';
+import { runTaskWithCleanup } from '@/lib/runTaskWithCleanup';
 import { versionLabel } from '@/lib/versionLabel';
 import { easeHeightChanges } from '@/lib/motion/easeHeightChanges';
 import { DbError } from '@/lib/services/mosaicDb';
@@ -133,18 +134,21 @@ function NameVersionForm({ onDone }: { onDone: () => void }) {
 
   // Main checks Add again: if the newest version moved on meanwhile, nothing is saved and
   // the dialog falls back to a version of its own, keeping the name.
-  const save = async () => {
-    try {
-      const version = await nameVersion(trimmed, isAdding ? 'add' : 'new');
-      showToast(`Named “${trimmed}” as ${versionLabel(version)}`);
-      onDone();
-    } catch (error) {
-      if (!isRefusedAdding(error)) throw error;
-      setRefusal('The newest version changed while this was open.');
-      setNewName(trimmed);
-      setMode('new');
-    }
-  };
+  const save = () =>
+    runTaskWithCleanup({
+      run: async () => {
+        const version = await nameVersion(trimmed, isAdding ? 'add' : 'new');
+        showToast(`Named “${trimmed}” as ${versionLabel(version)}`);
+        onDone();
+      },
+      // Any other failure rejects, and `submit` reports it.
+      onFailure: (error) => {
+        if (!isRefusedAdding(error)) throw error;
+        setRefusal('The newest version changed while this was open.');
+        setNewName(trimmed);
+        setMode('new');
+      },
+    });
 
   const submit = async () => {
     if (!trimmed || saving) return;

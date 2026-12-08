@@ -39,6 +39,7 @@ import { readVersion, useTemplateStore, useVersionHistory } from '@/stores/templ
 import type { TemplateSummary, VersionMeta } from '@shared/types/db';
 import { DeleteTemplateDialog } from './DeleteTemplateDialog';
 import type { HistoryFilter } from '@/types/history';
+import { runTaskWithCleanup } from '@/lib/runTaskWithCleanup';
 import { versionLabel } from '@/lib/versionLabel';
 import { VersionList } from '@/features/history/version-list/VersionList';
 import { showPlace } from '@/features/navigation/showPlace';
@@ -84,15 +85,19 @@ export function TemplateCard({ template, active, expanded, onToggle }: TemplateC
     }
   };
 
-  const duplicate = async (version?: VersionMeta) => {
-    try {
-      const copy = await (version ? duplicateVersion(version.id) : duplicateTemplate(template.id));
-      showToast(`Duplicated as “${copy.name}”`);
-    } catch (error) {
-      console.error(error);
-      showToast('Could not duplicate the template', 'error');
-    }
-  };
+  const duplicate = (version?: VersionMeta) =>
+    runTaskWithCleanup({
+      run: async () => {
+        const copy = await (version
+          ? duplicateVersion(version.id)
+          : duplicateTemplate(template.id));
+        showToast(`Duplicated as “${copy.name}”`);
+      },
+      onFailure: (error) => {
+        console.error(error);
+        showToast('Could not duplicate the template', 'error');
+      },
+    });
 
   const exportTemplate = () =>
     attempt(
@@ -105,21 +110,23 @@ export function TemplateCard({ template, active, expanded, onToggle }: TemplateC
     );
 
   /** Exports the version being read in the sheet, or the newest version when none is. */
-  const exportVersion = async () => {
-    try {
-      const target =
-        previewId && preview
-          ? preview
-          : {
-              version: await readVersion(template.head.id),
-              label: versionLabel(template.head),
-            };
-      openDialog({ kind: 'export', version: { ...target, templateName: template.name } });
-    } catch (error) {
-      console.error(error);
-      showToast('Could not read that version', 'error');
-    }
-  };
+  const exportVersion = () =>
+    runTaskWithCleanup({
+      run: async () => {
+        const target =
+          previewId && preview
+            ? preview
+            : {
+                version: await readVersion(template.head.id),
+                label: versionLabel(template.head),
+              };
+        openDialog({ kind: 'export', version: { ...target, templateName: template.name } });
+      },
+      onFailure: (error) => {
+        console.error(error);
+        showToast('Could not read that version', 'error');
+      },
+    });
 
   const togglePreview = async (version: VersionMeta, label: string) => {
     if (previewId === version.id) {
