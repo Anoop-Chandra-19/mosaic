@@ -1,5 +1,6 @@
 import { app, BrowserWindow, nativeTheme, screen, shell } from 'electron';
 import {
+  ALWAYS_SHOW_WINDOW_BUTTONS_ARGUMENT,
   DEV_BUILD_ARGUMENT,
   WINDOW_BUTTONS_ARGUMENT,
   WINDOW_FRAME_ARGUMENT,
@@ -53,8 +54,10 @@ export async function openAppWindow(): Promise<BrowserWindow> {
   const uiState = readStoredUiState(db ? getSetting(db, 'ui') : null);
   const frame = chooseWindowFrame(process.platform, uiState.shouldUseSystemTitleBar === true);
   const pageArguments = [`${WINDOW_FRAME_ARGUMENT}${frame}`];
+  const shouldAlwaysShowButtons = uiState.shouldAlwaysShowWindowButtons === true;
+  if (shouldAlwaysShowButtons) pageArguments.push(ALWAYS_SHOW_WINDOW_BUTTONS_ARGUMENT);
   if (frame === 'app-buttons') {
-    const buttonLayout = await readDesktopButtonLayout();
+    const buttonLayout = await readDesktopButtonLayout(shouldAlwaysShowButtons);
     pageArguments.push(`${WINDOW_BUTTONS_ARGUMENT}${formatWindowButtonLayout(buttonLayout)}`);
   }
   if (!app.isPackaged) pageArguments.push(DEV_BUILD_ARGUMENT);

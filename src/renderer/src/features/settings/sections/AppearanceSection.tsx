@@ -44,7 +44,12 @@ export function AppearanceSection() {
           <AppToggleGroupItem value="system">System</AppToggleGroupItem>
         </AppToggleGroup>
       </SettingRow>
-      {window.mosaic.platform === 'linux' && <SystemTitleBarRow />}
+      {window.mosaic.platform === 'linux' && (
+        <>
+          <SystemTitleBarRow />
+          <AlwaysShowWindowButtonsRow />
+        </>
+      )}
       <SettingRow
         label="Interface density"
         description="Tightens the content sidebar, lists and dialogs. The resume page never changes."
@@ -104,24 +109,14 @@ function SystemTitleBarRow() {
   const shouldUseSystemTitleBar = useUiStore((s) => s.shouldUseSystemTitleBar);
   const setShouldUseSystemTitleBar = useUiStore((s) => s.setShouldUseSystemTitleBar);
   const isUsingSystemTitleBar = window.mosaic.windowFrame === 'system-title-bar';
-  const needsRestart = shouldUseSystemTitleBar !== isUsingSystemTitleBar;
   return (
     <SettingRow
       label="Use the system title bar"
       description={
         <>
           Show your desktop’s own title bar and window buttons instead of Mosaic’s.
-          {needsRestart && (
-            <span className="mt-2.25 flex items-center gap-2.5 text-ink-soft">
-              Restart Mosaic to switch title bars.
-              <AppButton
-                variant="outline"
-                size="xs"
-                onClick={() => void attempt(appService.relaunch(), 'Could not restart Mosaic')}
-              >
-                Restart now
-              </AppButton>
-            </span>
+          {shouldUseSystemTitleBar !== isUsingSystemTitleBar && (
+            <RestartNotice>Restart Mosaic to switch title bars.</RestartNotice>
           )}
         </>
       }
@@ -132,6 +127,54 @@ function SystemTitleBarRow() {
         aria-label="Use the system title bar"
       />
     </SettingRow>
+  );
+}
+
+/**
+ * The Linux-only switch that draws Mosaic's window buttons on tiling compositors too. Like
+ * the title bar switch, it takes effect when Mosaic next opens. It does nothing while the
+ * system title bar is on, because the desktop then draws the buttons.
+ */
+function AlwaysShowWindowButtonsRow() {
+  const shouldAlwaysShow = useUiStore((s) => s.shouldAlwaysShowWindowButtons);
+  const setShouldAlwaysShow = useUiStore((s) => s.setShouldAlwaysShowWindowButtons);
+  const shouldUseSystemTitleBar = useUiStore((s) => s.shouldUseSystemTitleBar);
+  const needsRestart =
+    !shouldUseSystemTitleBar && shouldAlwaysShow !== window.mosaic.isAlwaysShowingWindowButtons;
+  return (
+    <SettingRow
+      label="Always show window buttons"
+      description={
+        <>
+          Mosaic hides its minimise, maximise and close buttons on tiling desktops such as niri,
+          sway and Hyprland. Turn this on to show them there too.
+          {needsRestart && <RestartNotice>Restart Mosaic to show the change.</RestartNotice>}
+        </>
+      }
+    >
+      <AppSwitch
+        checked={shouldAlwaysShow}
+        onCheckedChange={setShouldAlwaysShow}
+        disabled={shouldUseSystemTitleBar}
+        aria-label="Always show window buttons"
+      />
+    </SettingRow>
+  );
+}
+
+/** A line under a setting's description that says a restart is needed, with a button for it. */
+function RestartNotice({ children }: { children: string }) {
+  return (
+    <span className="mt-2.25 flex items-center gap-2.5 text-ink-soft">
+      {children}
+      <AppButton
+        variant="outline"
+        size="xs"
+        onClick={() => void attempt(appService.relaunch(), 'Could not restart Mosaic')}
+      >
+        Restart now
+      </AppButton>
+    </span>
   );
 }
 

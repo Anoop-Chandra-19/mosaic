@@ -200,6 +200,11 @@ export const DEFAULT_PREFERENCES = {
    * it opens the window, so a change needs a restart, and Reset interface leaves it alone.
    */
   shouldUseSystemTitleBar: false,
+  /**
+   * On Linux, this draws Mosaic's window buttons on tiling compositors too, where it otherwise
+   * draws none. Main reads it when it opens the window, like `shouldUseSystemTitleBar`.
+   */
+  shouldAlwaysShowWindowButtons: false,
 };
 
 interface UiState {
@@ -227,12 +232,14 @@ interface UiState {
   foldSnapshotsAfterDays: SnapshotFoldDays;
   shortcutBindings: ShortcutBindings;
   shouldUseSystemTitleBar: boolean;
+  shouldAlwaysShowWindowButtons: boolean;
   setTheme: (theme: ThemeChoice) => void;
   setInterfaceDensity: (density: InterfaceDensity) => void;
   setOpenOnLaunch: (view: LaunchView) => void;
   setUndoHistorySteps: (steps: UndoHistorySteps) => void;
   setShouldShowPreview: (shown: boolean) => void;
   setShouldUseSystemTitleBar: (isUsed: boolean) => void;
+  setShouldAlwaysShowWindowButtons: (isShown: boolean) => void;
   setActiveSidebarTab: (tab: SidebarTab) => void;
   setCurrentPreviewPage: (page: number) => void;
   setPaperSize: (size: PaperSize) => void;
@@ -293,6 +300,10 @@ export const useUiStore = create<UiState>()(
       setShouldUseSystemTitleBar: (isUsed) =>
         set((state) => {
           state.shouldUseSystemTitleBar = isUsed;
+        }),
+      setShouldAlwaysShowWindowButtons: (isShown) =>
+        set((state) => {
+          state.shouldAlwaysShowWindowButtons = isShown;
         }),
       setActiveSidebarTab: (tab) =>
         set((state) => {
@@ -430,6 +441,7 @@ export const useUiStore = create<UiState>()(
           ),
           hasSeenTour: stored.hasSeenTour === true,
           shouldUseSystemTitleBar: stored.shouldUseSystemTitleBar === true,
+          shouldAlwaysShowWindowButtons: stored.shouldAlwaysShowWindowButtons === true,
           historyTips: pickHistoryTips(stored.historyTips),
           snapshotTriggers: pickSnapshotTriggers(stored.snapshotTriggers),
           shortcutBindings: sanitizeShortcutBindings(stored.shortcutBindings),

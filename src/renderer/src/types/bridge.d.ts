@@ -22,6 +22,8 @@ declare global {
       windowFrame: WindowFrame;
       /** Says where the page draws the window buttons when `windowFrame` is `app-buttons`. */
       windowButtonLayout: WindowButtonLayout;
+      /** Says whether the window opened with Settings' "Always show window buttons" on. */
+      isAlwaysShowingWindowButtons: boolean;
       db: MosaicDbBridge;
       files: MosaicFiles;
       backup: MosaicBackup;

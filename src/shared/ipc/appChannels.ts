@@ -31,6 +31,11 @@ export const WINDOW_FRAME_ARGUMENT = '--mosaic-window-frame=';
  * form. Main passes it only when the frame is `app-buttons`.
  */
 export const WINDOW_BUTTONS_ARGUMENT = '--mosaic-window-buttons=';
+/**
+ * Main → preload: main passes this when the user asked to always show the window buttons,
+ * so Settings can tell whether the open window follows the setting.
+ */
+export const ALWAYS_SHOW_WINDOW_BUTTONS_ARGUMENT = '--mosaic-always-show-window-buttons';
 
 /** Renderer → main: the window button methods of `window.mosaic.app` use one channel each. */
 export const WINDOW_CONTROLS_CHANNELS = {

@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 import {
   DEFAULT_WINDOW_BUTTON_LAYOUT,
+  NO_WINDOW_BUTTONS,
   type WindowButtonLayout,
 } from '@shared/window/windowButtonLayout';
 import { parseCosmicButtonLayout } from './cosmicButtonLayout';
@@ -16,6 +17,8 @@ import { parseXfceButtonLayout } from './xfceButtonLayout';
  * This module reads which window buttons the Linux desktop shows on each side of a title bar.
  * Mosaic draws its own window buttons on Linux, and uses this layout so that they match the
  * other windows on the desktop.
+ * - On tiling compositors, such as niri, sway and Hyprland, Mosaic draws no window buttons,
+ *   unless the user asks in Settings to always show them.
  * - KDE, COSMIC, Cinnamon, MATE and Xfce each store the layout in their own settings. The
  *   Settings portal does not return these settings, so Mosaic reads them directly.
  * - On every other desktop, Mosaic reads GNOME's `button-layout` setting through the
@@ -32,10 +35,19 @@ import { parseXfceButtonLayout } from './xfceButtonLayout';
  * Settings portal print.
  */
 
-type LinuxDesktop = 'kde' | 'cosmic' | 'cinnamon' | 'mate' | 'xfce' | 'other';
+export type LinuxDesktop = 'tiling' | 'kde' | 'cosmic' | 'cinnamon' | 'mate' | 'xfce' | 'other';
 
-/** Each desktop sets its name in `XDG_CURRENT_DESKTOP`. Mosaic checks the names in this order. */
+/**
+ * Each desktop sets its name in `XDG_CURRENT_DESKTOP`. Mosaic checks the names in this order.
+ * On the tiling compositors, people close and resize windows with keys, and many turn window
+ * decorations off, so Mosaic draws no window buttons there.
+ */
 const DESKTOP_NAMES: [string, LinuxDesktop][] = [
+  ['niri', 'tiling'],
+  ['sway', 'tiling'],
+  ['Hyprland', 'tiling'],
+  ['river', 'tiling'],
+  ['i3', 'tiling'],
   ['KDE', 'kde'],
   ['COSMIC', 'cosmic'],
   ['X-Cinnamon', 'cinnamon'],
@@ -47,6 +59,7 @@ const BUTTON_LAYOUT_READERS: Record<
   LinuxDesktop,
   (env: NodeJS.ProcessEnv) => Promise<WindowButtonLayout>
 > = {
+  tiling: async () => NO_WINDOW_BUTTONS,
   kde: readKdeButtonLayout,
   cosmic: readCosmicButtonLayout,
   cinnamon: () => readGsettingsButtonLayout('org.cinnamon.desktop.wm.preferences'),
@@ -62,11 +75,19 @@ const COSMIC_TOOLKIT_FOLDER = join('cosmic', 'com.system76.CosmicTk', 'v1');
 
 const runFile = promisify(execFile);
 
+/**
+ * Returns the layout for the desktop. When `shouldAlwaysShowButtons` is true, a tiling
+ * compositor gets GNOME's layout through the Settings portal instead of no buttons, which is
+ * the layout GTK apps use there.
+ */
 export async function readDesktopButtonLayout(
+  shouldAlwaysShowButtons: boolean,
   env: NodeJS.ProcessEnv = process.env
 ): Promise<WindowButtonLayout> {
+  const desktop = detectLinuxDesktop(env);
+  const reader = desktop === 'tiling' && shouldAlwaysShowButtons ? 'other' : desktop;
   try {
-    return await BUTTON_LAYOUT_READERS[detectLinuxDesktop(env)](env);
+    return await BUTTON_LAYOUT_READERS[reader](env);
   } catch (error) {
     console.warn('Could not read the desktop’s window button layout; using the default', error);
     return DEFAULT_WINDOW_BUTTON_LAYOUT;
@@ -76,13 +97,14 @@ export async function readDesktopButtonLayout(
 /**
  * `XDG_CURRENT_DESKTOP` is a colon-separated list, such as `KDE` or `ubuntu:GNOME`. Flatpak
  * sets `FLATPAK_ID` for every app it runs. Inside Flatpak, this function returns `other` on
- * every desktop, because the Settings portal is the only setting Mosaic can read there.
+ * every desktop but the tiling compositors, because the Settings portal is the only setting
+ * Mosaic can read there. A tiling compositor needs no setting, so it counts inside Flatpak too.
  */
-function detectLinuxDesktop(env: NodeJS.ProcessEnv): LinuxDesktop {
-  if (env.FLATPAK_ID) return 'other';
+export function detectLinuxDesktop(env: NodeJS.ProcessEnv): LinuxDesktop {
   const desktops = (env.XDG_CURRENT_DESKTOP ?? '').split(':');
-  const known = DESKTOP_NAMES.find(([name]) => desktops.includes(name));
-  return known?.[1] ?? 'other';
+  const desktop = DESKTOP_NAMES.find(([name]) => desktops.includes(name))?.[1] ?? 'other';
+  if (env.FLATPAK_ID && desktop !== 'tiling') return 'other';
+  return desktop;
 }
 
 function findConfigFolder(env: NodeJS.ProcessEnv): string {

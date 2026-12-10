@@ -14,12 +14,13 @@ import type { EraseResult, MosaicSecrets } from '@shared/types/secrets';
 import type { MosaicWindowControls } from '@shared/types/windowControls';
 import {
   DEFAULT_WINDOW_BUTTON_LAYOUT,
-  parseWindowButtonLayout,
+  readFormattedWindowButtonLayout,
   type WindowButtonLayout,
 } from '@shared/window/windowButtonLayout';
 import { chooseWindowFrame, WINDOW_FRAMES, type WindowFrame } from '@shared/window/windowFrame';
 import {
   BACKUP_CHANNELS,
+  ALWAYS_SHOW_WINDOW_BUTTONS_ARGUMENT,
   DEV_BUILD_ARGUMENT,
   DEV_CHANNELS,
   DEV_OPEN_TOOLS,
@@ -193,7 +194,7 @@ function readWindowButtonLayout(): WindowButtonLayout {
   const layoutText = readLaunchArgument(WINDOW_BUTTONS_ARGUMENT);
   return layoutText === undefined
     ? DEFAULT_WINDOW_BUTTON_LAYOUT
-    : parseWindowButtonLayout(layoutText);
+    : readFormattedWindowButtonLayout(layoutText);
 }
 
 /** The window button methods of `window.mosaic.app`. */
@@ -215,6 +216,7 @@ contextBridge.exposeInMainWorld('mosaic', {
   platform: process.platform,
   windowFrame: readWindowFrame(),
   windowButtonLayout: readWindowButtonLayout(),
+  isAlwaysShowingWindowButtons: process.argv.includes(ALWAYS_SHOW_WINDOW_BUTTONS_ARGUMENT),
   db: dbBridge(),
   files,
   backup,
