@@ -20,7 +20,9 @@ Read with the root `CLAUDE.md`. This covers `src/main/` and its contract with pr
   (`window/windowTitleBar.ts`). On Linux the window has no frame and the page draws the
   buttons (`WindowButtons`) where the desktop puts them (`window/button-layout/`:
   each of KDE, COSMIC, Cinnamon, MATE and Xfce from its own settings, otherwise GNOME's
-  `button-layout` through the Settings portal). Inside Flatpak, Mosaic reads only from the
+  `button-layout` through the Settings portal). On tiling compositors (niri, sway, Hyprland,
+  river, i3) it draws none, since windows there are closed with keys, unless Settings ›
+  Appearance asks to always show them; then it reads the portal. Inside Flatpak, Mosaic reads only from the
   Settings portal and asks for no extra file permissions, so those five desktops may show
   the default layout there.
   Settings › Appearance can bring back

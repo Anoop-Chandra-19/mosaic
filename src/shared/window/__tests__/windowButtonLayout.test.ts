@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_WINDOW_BUTTON_LAYOUT,
   formatWindowButtonLayout,
+  NO_WINDOW_BUTTONS,
   parseWindowButtonLayout,
+  readFormattedWindowButtonLayout,
 } from '../windowButtonLayout';
 
 describe('parseWindowButtonLayout', () => {
@@ -44,9 +46,14 @@ describe('parseWindowButtonLayout', () => {
 });
 
 describe('formatWindowButtonLayout', () => {
-  it('writes a layout that parses back to itself', () => {
+  it('writes a layout that reads back to itself', () => {
     const layout = { left: ['close' as const], right: ['minimize' as const, 'maximize' as const] };
     expect(formatWindowButtonLayout(layout)).toBe('close:minimize,maximize');
-    expect(parseWindowButtonLayout(formatWindowButtonLayout(layout))).toEqual(layout);
+    expect(readFormattedWindowButtonLayout(formatWindowButtonLayout(layout))).toEqual(layout);
+  });
+
+  it('keeps a layout with no buttons when it reads it back', () => {
+    const text = formatWindowButtonLayout(NO_WINDOW_BUTTONS);
+    expect(readFormattedWindowButtonLayout(text)).toEqual(NO_WINDOW_BUTTONS);
   });
 });

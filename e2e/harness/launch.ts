@@ -106,6 +106,8 @@ async function launchApp(
     env.DISPLAY = workerDisplay!;
     delete env.WAYLAND_DISPLAY;
     delete env.XAUTHORITY;
+    // The window buttons then follow the default layout, not the host desktop's.
+    delete env.XDG_CURRENT_DESKTOP;
     args.push('--ozone-platform=x11');
     // No session bus, so no Secret Service: saving, testing, or erasing keys can never
     // reach the desktop's real keychain, and every run sees the no-keychain fallback.

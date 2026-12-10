@@ -18,6 +18,9 @@ export const DEFAULT_WINDOW_BUTTON_LAYOUT: WindowButtonLayout = {
   right: ['minimize', 'maximize', 'close'],
 };
 
+/** No buttons on either side. Mosaic uses this on tiling compositors, where keys close windows. */
+export const NO_WINDOW_BUTTONS: WindowButtonLayout = { left: [], right: [] };
+
 /**
  * Turns the names a desktop lists for each side into a layout.
  * - Names Mosaic doesn't draw, such as `appmenu`, `icon` and `spacer`, are skipped.
@@ -25,12 +28,48 @@ export const DEFAULT_WINDOW_BUTTON_LAYOUT: WindowButtonLayout = {
  * - If no minimise, maximise or close button is listed, the default layout is used, so the
  *   window always has a close button.
  */
-export function placeWindowButtons(names: {
+export function placeWindowButtons(names: SideNames): WindowButtonLayout {
+  const layout = pickWindowButtons(names);
+  const hasButtons = layout.left.length > 0 || layout.right.length > 0;
+  return hasButtons ? layout : DEFAULT_WINDOW_BUTTON_LAYOUT;
+}
+
+/**
+ * Reads a layout in GNOME's `button-layout` format, such as `appmenu:close` or
+ * `close,minimize,maximize:`. The names before the colon go on the left and the names after
+ * it go on the right. Text with no colon puts every button on the left, as GNOME does.
+ */
+export function parseWindowButtonLayout(text: string): WindowButtonLayout {
+  return placeWindowButtons(splitLayoutText(text));
+}
+
+/** Writes a layout as text that `readFormattedWindowButtonLayout` can read back. */
+export function formatWindowButtonLayout(layout: WindowButtonLayout): string {
+  return `${layout.left.join(',')}:${layout.right.join(',')}`;
+}
+
+/**
+ * Reads text that `formatWindowButtonLayout` wrote. Unlike `parseWindowButtonLayout`, it
+ * keeps a layout with no buttons, because main chose that layout on purpose.
+ */
+export function readFormattedWindowButtonLayout(text: string): WindowButtonLayout {
+  return pickWindowButtons(splitLayoutText(text));
+}
+
+interface SideNames {
   left: readonly string[];
   right: readonly string[];
-}): WindowButtonLayout {
+}
+
+function splitLayoutText(text: string): SideNames {
+  const [leftText, rightText = ''] = text.split(':');
+  return { left: leftText.split(','), right: rightText.split(',') };
+}
+
+/** Keeps the names Mosaic draws, and only the first time each button is listed. */
+function pickWindowButtons(names: SideNames): WindowButtonLayout {
   const placed = new Set<WindowButton>();
-  const pickButtons = (sideNames: readonly string[]): WindowButton[] => {
+  const pickSide = (sideNames: readonly string[]): WindowButton[] => {
     const buttons: WindowButton[] = [];
     for (const name of sideNames) {
       const button = WINDOW_BUTTONS.find((known) => known === name.trim());
@@ -40,21 +79,5 @@ export function placeWindowButtons(names: {
     }
     return buttons;
   };
-  const layout = { left: pickButtons(names.left), right: pickButtons(names.right) };
-  return placed.size === 0 ? DEFAULT_WINDOW_BUTTON_LAYOUT : layout;
-}
-
-/**
- * Reads a layout written as text, such as `appmenu:close` or `close,minimize,maximize:`.
- * The names before the colon go on the left and the names after it go on the right. Text
- * with no colon puts every button on the left, as GNOME does.
- */
-export function parseWindowButtonLayout(text: string): WindowButtonLayout {
-  const [leftText, rightText = ''] = text.split(':');
-  return placeWindowButtons({ left: leftText.split(','), right: rightText.split(',') });
-}
-
-/** Writes a layout as text that `parseWindowButtonLayout` can read back. */
-export function formatWindowButtonLayout(layout: WindowButtonLayout): string {
-  return `${layout.left.join(',')}:${layout.right.join(',')}`;
+  return { left: pickSide(names.left), right: pickSide(names.right) };
 }

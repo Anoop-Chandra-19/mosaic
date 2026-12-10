@@ -40,6 +40,7 @@ describe('resetting the interface', () => {
     ui.setUndoHistorySteps(500);
     ui.markTourSeen();
     ui.setShouldUseSystemTitleBar(true);
+    ui.setShouldAlwaysShowWindowButtons(true);
 
     useUiStore.getState().resetInterface();
 
@@ -52,9 +53,10 @@ describe('resetting the interface', () => {
       openOnLaunch: 'start',
       undoHistorySteps: 500,
       hasSeenTour: true,
-      // Main reads this when it opens the window, so Reset interface must not change it. A
+      // Main reads these when it opens the window, so Reset interface must not change them. A
       // change only applies after a restart.
       shouldUseSystemTitleBar: true,
+      shouldAlwaysShowWindowButtons: true,
     });
   });
 });
