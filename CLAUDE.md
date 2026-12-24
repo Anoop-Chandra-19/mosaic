@@ -67,7 +67,7 @@ Paths below are relative to the repository root. Read the relevant files before 
 
 ## Commands and dependencies
 
-Bun and npm both work (Node ≥ 22.18): `bun run <script>` = `npm run <script>`;
+Bun and npm both work (Node ≥ 26, the LTS in `.node-version`): `bun run <script>` = `npm run <script>`;
 `bunx` = `npx`.
 
 - `bun run build` — type-check and build all three processes.
@@ -94,6 +94,8 @@ Bun and npm both work (Node ≥ 22.18): `bun run <script>` = `npm run <script>`;
   are expected. Bun's `trustedDependencies` allows better-sqlite3 builds without prebuilds.
   Electron 45 has no install script, so the root `postinstall` runs `install-electron` to
   download its binary; `electron-vite dev` fails with "Electron uninstall" without it.
+- Keep `@types/node` on the major version of the Node inside Electron (24 for Electron 45),
+  not the one in `.node-version`: main runs on Electron's Node.
 - Hooks enforce Oxlint + Oxfmt on staged files and conventional commit messages.
 
 ## Data safety

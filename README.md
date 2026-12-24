@@ -145,7 +145,7 @@ bun install
 bun run dev
 ```
 
-Or with npm (Node 22.18 or newer):
+Or with npm (Node 26 LTS or newer):
 
 ```bash
 npm ci
