@@ -3,6 +3,7 @@ import type { TextItem } from 'pdfjs-dist/types/src/display/api';
 import { parseResumeLines, type ParsedResume } from '../../parsing/parseResume';
 import type { PdfDocument, PdfLink, PdfPage, PdfRun } from './pdfModel';
 import { pdfLines } from './pdfLines';
+import { readPdfGlyphWidths, type GlyphWidths, type PdfTextOps } from './readPdfGlyphWidths';
 import { MAX_PDF_RULES, readPdfRules, type PdfOps } from './readPdfRules';
 
 /**
@@ -55,8 +56,6 @@ interface FontStyle {
   bold: boolean;
   italic: boolean;
   name: string;
-  /** Each character's glyph width, when the font says. */
-  widths?: Map<string, number>;
 }
 
 /** What pdf.js hands over about a font, with `fontExtraProperties` on. */
@@ -65,43 +64,36 @@ interface PdfJsFont {
   bold?: boolean;
   black?: boolean;
   italic?: boolean;
-  /** Glyph widths by character code. */
-  widths?: Record<string, number>;
-  /** The text each character code stands for. */
-  toUnicode?: { _map?: Record<string, unknown> };
 }
 
-/** Glyph widths by the text they draw: the font's widths, through its codes' meanings. */
-function readGlyphWidths(font: PdfJsFont | undefined): Map<string, number> | undefined {
-  const byCode = font?.widths;
-  const meanings = font?.toUnicode?._map;
-  if (!byCode || !meanings) return undefined;
-  const widths = new Map<string, number>();
-  for (const [code, text] of Object.entries(meanings)) {
-    const width = byCode[code];
-    if (typeof text === 'string' && typeof width === 'number' && width > 0) {
-      widths.set(text, width);
-    }
-  }
-  return widths.size > 0 ? widths : undefined;
-}
+/** How many glyph width units make one font size, in every font type but Type 3. */
+const GLYPH_UNITS_PER_FONT_SIZE = 1000;
 
 /**
- * Each UTF-16 unit's share of a run's width, or undefined when the font can't say. A
- * character the font has no width for takes the average of those it has.
+ * Each UTF-16 unit's share of a run's width, or undefined when none of its characters has a
+ * known width. A character that the page never draws has no known width. It is usually a
+ * space that pdf.js adds where the file only moves the pen, so it takes an equal part of the
+ * width that the drawn characters leave. Letter spacing can make that part too large, so it
+ * is never more than the average of the known widths.
  */
 function computeCharacterWidthShares(
   text: string,
-  widths: Map<string, number> | undefined
+  widths: GlyphWidths | undefined,
+  /** The width of the whole run, in the units of `widths`. */
+  runWidth: number
 ): number[] | undefined {
   if (!widths) return undefined;
   const known = [...text].map((char) => widths.get(char));
   const found = known.filter((width): width is number => width !== undefined);
   if (found.length === 0) return undefined;
-  const average = found.reduce((sum, width) => sum + width, 0) / found.length;
-  const total = known.reduce<number>((sum, width) => sum + (width ?? average), 0);
+  const foundTotal = found.reduce((sum, width) => sum + width, 0);
+  const average = foundTotal / found.length;
+  const missingCount = known.length - found.length;
+  const remaining = missingCount > 0 ? (runWidth - foundTotal) / missingCount : 0;
+  const missingWidth = remaining > 0 ? Math.min(remaining, average) : average;
+  const total = foundTotal + missingWidth * missingCount;
   return [...text].flatMap((char, index) => {
-    const share = (known[index] ?? average) / total;
+    const share = (known[index] ?? missingWidth) / total;
     // A character outside the Basic Multilingual Plane is two units; the first takes it all.
     return char.length === 2 ? [share, 0] : [share];
   });
@@ -123,7 +115,6 @@ function fontsOf(page: PDFPageProxy, ids: Set<string>): Map<string, FontStyle> {
       bold: Boolean(font?.bold || font?.black) || /bold|black|heavy/i.test(name),
       italic: Boolean(font?.italic) || /italic|oblique/i.test(name),
       name,
-      widths: readGlyphWidths(font),
     });
   }
   return fonts;
@@ -136,7 +127,11 @@ interface Budget {
   rules: number;
 }
 
-async function readPage(page: PDFPageProxy, budget: Budget, ops: PdfOps): Promise<PdfPage> {
+async function readPage(
+  page: PDFPageProxy,
+  budget: Budget,
+  ops: PdfOps & PdfTextOps
+): Promise<PdfPage> {
   const [left, bottom, right, top] = page.view;
   const content = await page.getTextContent();
   const items = content.items.filter((item): item is TextItem => 'str' in item && item.str !== '');
@@ -146,11 +141,16 @@ async function readPage(page: PDFPageProxy, budget: Budget, ops: PdfOps): Promis
   const operators = await page.getOperatorList();
   const rules = readPdfRules(operators, ops, page.view, Math.max(0, budget.rules));
   budget.rules -= rules.length;
+  const glyphWidths = readPdfGlyphWidths(operators, ops);
   const fonts = fontsOf(page, new Set(items.map((item) => item.fontName)));
   const runs: PdfRun[] = items.map((item) => {
     const [a, b, c, d, e, f] = item.transform as number[];
     const font = fonts.get(item.fontName)!;
-    const shares = computeCharacterWidthShares(item.str, font.widths);
+    const shares = computeCharacterWidthShares(
+      item.str,
+      glyphWidths.get(item.fontName),
+      (item.width / Math.hypot(a, b)) * GLYPH_UNITS_PER_FONT_SIZE
+    );
     return {
       text: item.str,
       x: e - left,
@@ -184,7 +184,10 @@ async function readPage(page: PDFPageProxy, budget: Budget, ops: PdfOps): Promis
   return { width: right - left, height: top - bottom, runs, links, rules };
 }
 
-async function readPages(document: PDFDocumentProxy, ops: PdfOps): Promise<PdfDocument> {
+async function readPages(
+  document: PDFDocumentProxy,
+  ops: PdfOps & PdfTextOps
+): Promise<PdfDocument> {
   if (document.numPages > PDF_LIMITS.pages) {
     throw new PdfLimitError(`This PDF has more than ${PDF_LIMITS.pages} pages.`);
   }
@@ -210,8 +213,8 @@ export async function readPdfContent(bytes: Uint8Array): Promise<PdfDocument> {
     data: bytes.slice(),
     worker: worker?.worker,
     verbosity: pdfjs.VerbosityLevel.ERRORS,
-    // Text is all that is read: no fonts installed into the page, nothing fetched — but each
-    // font's glyph widths, which say where in a run each word sits.
+    // Mosaic reads only text, so pdf.js installs no fonts into the page and fetches nothing.
+    // The extra properties include each font's name, which can say that it is bold or italic.
     fontExtraProperties: true,
     disableFontFace: true,
     useSystemFonts: false,

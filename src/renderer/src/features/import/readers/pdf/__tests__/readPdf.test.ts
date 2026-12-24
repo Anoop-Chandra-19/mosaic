@@ -174,6 +174,18 @@ describe('readPdf', () => {
     expect(plain.resume.contact.header.linkStyle).toBe('plain');
   });
 
+  it('measures spaces that the file leaves as gaps instead of drawing', async () => {
+    // Each -278 moves the pen right by the width of a Helvetica space.
+    const content = 'BT /F1 10 Tf 150 700 Td [(ada) -278 (|) -278 (Linked)] TJ ET';
+    const { pages } = await readPdfContent(buildPdf({ pages: [content], hasFont: true }));
+
+    const [run] = pages[0].runs;
+    expect(run.text).toBe('ada | Linked');
+    const widths = run.shares!.map((share) => Math.round(share * run.width * 100));
+    // Helvetica's own widths, in thousandths of the font size.
+    expect(widths).toEqual([556, 556, 556, 278, 260, 278, 556, 222, 556, 500, 556, 556]);
+  });
+
   it('says what is wrong with a PDF it cannot read', async () => {
     await expect(readPdf(buildPdf())).rejects.toThrow(PdfHasNoTextError);
     await expect(readPdf(buildPdf({ locked: true }))).rejects.toThrow(PdfPasswordError);
