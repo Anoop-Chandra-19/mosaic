@@ -11,7 +11,7 @@ import { ReadBoundary } from '@/components/ReadBoundary';
 import { showPlace } from '@/features/navigation/showPlace';
 import { placeSuggestion } from '@/features/suggestions/proposals/describeSuggestion';
 import { discardRunProposals } from '@/features/suggestions/proposals/proposalActions';
-import { readActiveVersion } from '@/features/suggestions/proposals/proposalVersions';
+import { readActiveVersion } from '@/lib/proposals/proposalVersions';
 import { cn } from '@/lib/utils';
 import { versionLabel } from '@/lib/versionLabel';
 import { useProposalStore } from '@/stores/proposalStore';

@@ -1,4 +1,4 @@
-import { buildKeptCopy, buildWorkingCopy } from '@/features/suggestions/proposals/workingCopy';
+import { buildKeptCopy, buildWorkingCopy } from '@/lib/proposals/workingCopy';
 import { useProposalStore } from '@/stores/proposalStore';
 import { getResumeSnapshot, useResumeStore } from '@/stores/resumeStore';
 import { useTemplateStore } from '@/stores/templateStore';

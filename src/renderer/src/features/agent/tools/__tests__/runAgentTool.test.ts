@@ -1,11 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Version, VersionMeta } from '@shared/types/db';
 import type { ResumeData } from '@shared/types/resume';
-import { readActiveVersion } from '../../../suggestions/proposals/proposalVersions';
-import {
-  makeResume,
-  makeResumeWithLines,
-} from '../../../suggestions/proposals/__tests__/proposalFixtures';
+import { readActiveVersion } from '@/lib/proposals/proposalVersions';
+import { makeResume, makeResumeWithLines } from '@/lib/proposals/__tests__/proposalFixtures';
 
 const storedVersions = vi.hoisted(() => ({ list: [] as VersionMeta[], doc: null as unknown }));
 vi.mock('@/stores/templateStore', async (importOriginal) => ({

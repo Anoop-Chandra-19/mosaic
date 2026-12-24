@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 import type { Proposal, ProposalChange } from '@/types/agentProposal';
 import type { ResumeData } from '@shared/types/resume';
 import { placeSuggestion } from '../../proposals/describeSuggestion';
-import { readShownVersion } from '../../proposals/proposalVersions';
+import { readShownVersion } from '@/lib/proposals/proposalVersions';
 import { DropReasons } from '../../card/DropReasons';
 import { SuggestionActions } from '../../card/SuggestionActions';
 import { SuggestionBody } from '../../card/SuggestionBody';

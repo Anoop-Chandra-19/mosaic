@@ -4,12 +4,12 @@ import type { Proposal, ProposalChange } from '@/types/agentProposal';
 import type { ResumeData } from '@shared/types/resume';
 import { layInProposal } from '../../proposals/apply/layInProposal';
 import { planApply, type ApplyPlan } from '../../proposals/apply/planApply';
-import { keepVersion, readActiveVersion, replaceVersion } from '../../proposals/proposalVersions';
+import { keepVersion, readActiveVersion, replaceVersion } from '@/lib/proposals/proposalVersions';
 import {
   findUnconfirmedFacts,
   findWrittenFacts,
   resolveChange,
-} from '../../proposals/reviewedChange';
+} from '@/lib/proposals/reviewedChange';
 import { needsNumber } from '../../suggestionState';
 
 /*

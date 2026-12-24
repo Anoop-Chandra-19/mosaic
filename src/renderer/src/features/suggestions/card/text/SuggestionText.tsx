@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { PhraseText } from '@/features/document-diff/PhraseText';
 import { diffTextsAsPhrases } from '@/lib/resume/changes/diffTextsAsPhrases';
-import { GAP_MARK } from '../../proposals/checks/unfilledGap';
+import { GAP_MARK } from '@/lib/proposals/checks/unfilledGap';
 
 /*
  * A suggestion's words as the inspector shows them: what it removes struck, what it adds

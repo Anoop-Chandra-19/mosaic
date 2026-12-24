@@ -18,8 +18,8 @@ import {
   returnProposals,
   reviewStaleProposalAnyway,
 } from '../proposals/proposalActions';
-import { readActiveVersion, readVersionNumber } from '../proposals/proposalVersions';
-import { findUnconfirmedFacts } from '../proposals/reviewedChange';
+import { readActiveVersion, readVersionNumber } from '@/lib/proposals/proposalVersions';
+import { findUnconfirmedFacts } from '@/lib/proposals/reviewedChange';
 import { canEditSuggestion } from '../suggestionState';
 
 interface SuggestionActionsProps {

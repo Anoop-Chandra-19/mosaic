@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Proposal, ProposalChange, ProposalStatus } from '@/types/agentProposal';
 import { planApply } from '../planApply';
-import { makeProposal, makeResume, rewrite } from '../../__tests__/proposalFixtures';
+import { makeProposal, makeResume, rewrite } from '@/lib/proposals/__tests__/proposalFixtures';
 
 const B1 = 'Assisted in migrating billing to Postgres';
 const B2 = 'Reduced p99 latency from 18% to 3% of requests';

@@ -16,7 +16,7 @@ import {
   listWrittenFacts,
   type NewBullet,
   type NewEntry,
-} from '../../proposals/reviewedChange';
+} from '@/lib/proposals/reviewedChange';
 import { labelLateAddition, readWholeChangeFlags } from '../../suggestionState';
 import { readFlaggedWords } from '../text/describeFlag';
 import { GapField } from '../text/GapField';

@@ -7,7 +7,7 @@ import { useToastStore } from '@/stores/toastStore';
 import type { AgentStart } from '@shared/types/agentBridge';
 import type { AgentRunEvent } from '@shared/types/agentRunEvents';
 import { createFakeAgentLog, userBody } from '@/stores/__tests__/fakeAgentLog';
-import { makeResume } from '../../suggestions/proposals/__tests__/proposalFixtures';
+import { makeResume } from '@/lib/proposals/__tests__/proposalFixtures';
 import { canSendMessage, sendMessage } from '../sendMessage';
 
 // Mock settings storage so the pane location is not persisted in tests.

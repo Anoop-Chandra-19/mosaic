@@ -5,7 +5,7 @@ import { useProposalStore } from '@/stores/proposalStore';
 import { useResumeStore } from '@/stores/resumeStore';
 import { useTemplateStore } from '@/stores/templateStore';
 import { collectVersionSuggestions } from '../applyAcceptedProposals';
-import { makeProposal, rewrite } from '../../__tests__/proposalFixtures';
+import { makeProposal, rewrite } from '@/lib/proposals/__tests__/proposalFixtures';
 
 const applied = (id: string, bulletId: string): Proposal => ({
   ...makeProposal(rewrite(bulletId, 'Before', 'After'), id),

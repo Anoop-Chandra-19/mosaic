@@ -5,9 +5,43 @@ import type {
   ProposalChange,
   ProposalFlag,
   ProposalReview,
-  ProposalSource,
   ProposalVersion,
+  StagedChange,
 } from '@/types/agentProposal';
+import { checkProposal } from '@/lib/proposals/checks/checkProposal';
+import { fillSuggestion, findSuggestionToFill } from '@/lib/proposals/fillSuggestion';
+import { createNewContentIds } from '@/lib/proposals/newContentIds';
+import {
+  buildNextVersion,
+  findVersionToChange,
+  type VersionToChange,
+} from '@/lib/proposals/nextVersion';
+import {
+  addVersion,
+  findVersion,
+  keepVersion,
+  readActiveVersion,
+  replaceVersion,
+  returnToWaiting,
+  undoDecision,
+} from '@/lib/proposals/proposalVersions';
+import {
+  canKeepProposal,
+  canKeepVersion,
+  listNewEntries,
+  resolveChange,
+  resolveNewContentIds,
+  reviewedRequestText,
+  type EntryFactPlace,
+} from '@/lib/proposals/reviewedChange';
+import { readTextEdit, rewordChange, type TextEdit } from '@/lib/proposals/rewordSuggestion';
+import { validateProposal, type ProposalRefusal } from '@/lib/proposals/validateProposal';
+import {
+  buildCopyBefore,
+  buildWorkingCopy,
+  findRequiredIds,
+  findTextWriter,
+} from '@/lib/proposals/workingCopy';
 import {
   findAnchorMismatch,
   findEntry,
@@ -19,76 +53,30 @@ import {
 import { useProposalStore } from '@/stores/proposalStore';
 import { getResumeSnapshot, useResumeStore } from '@/stores/resumeStore';
 import type { ResumeData } from '@shared/types/resume';
-import { checkProposal } from './checks/checkProposal';
-import { fillSuggestion, findSuggestionToFill } from './fillSuggestion';
-import { readTextEdit, rewordChange, type TextEdit } from './rewordSuggestion';
-import { createNewContentIds } from './newContentIds';
-import { buildNextVersion, findVersionToChange, type VersionToChange } from './nextVersion';
-import {
-  addVersion,
-  findVersion,
-  keepVersion,
-  readActiveVersion,
-  replaceVersion,
-  returnToWaiting,
-  undoDecision,
-} from './proposalVersions';
 import { recheckOpenProposals, watchProposalAnchors } from './recheckProposals';
-import {
-  canKeepProposal,
-  canKeepVersion,
-  listNewEntries,
-  resolveChange,
-  resolveNewContentIds,
-  reviewedRequestText,
-  type EntryFactPlace,
-} from './reviewedChange';
-import { validateProposal, type ProposalRefusal } from './validateProposal';
-import { buildCopyBefore, buildWorkingCopy, findRequiredIds, findTextWriter } from './workingCopy';
 
 /*
- * Proposals are the assistant's suggested changes to the open draft. They wait for the
- * user to keep or drop them.
+ * The actions on the open draft's proposals, which are the assistant's suggested changes.
+ * They wait for the user to keep or drop them. The rules these actions follow are in
+ * `lib/proposals/`, and the opening comment of `proposalVersions.ts` there explains them.
  *
- * A template's suggestions are one list, in the order they were made. `workingCopy.ts`
- * applies the waiting and kept ones to the draft in that order. The assistant reads and
- * edits that copy, so it can change text that an earlier suggestion wrote.
+ * A run stages changes here. A change that doesn't fit the working copy is refused. A
+ * change to what an earlier suggestion wrote or added updates that suggestion, and any
+ * other change becomes a new suggestion. Once the user has kept a version of a suggestion,
+ * a later change to it makes a new version.
  *
- * A run stages changes here. `validateProposal` refuses a change that doesn't fit the
- * working copy, `newContentIds` assigns ids for additions, and `checks/checkProposal`
- * flags what the user should look at. When a change rewrites text that an earlier
- * suggestion wrote, `rewordSuggestion.ts` changes that suggestion and no new one is made.
- * When a change adds an entry or a line to a section that an earlier suggestion made, or a
- * bullet to an entry that one made, `fillSuggestion.ts` puts it into that suggestion.
- *
- * Each suggestion has one or more versions (`proposalVersions.ts`). The page, Preview and
- * Apply use the version the user kept, or the newest when they haven't kept one. Once the
- * user keeps a version, a later change to the suggestion makes a new version instead
- * (`nextVersion.ts` decides which version a change goes into).
- *
- * The user keeps, drops or edits proposals. Their edits are stored in each version's
- * `review`, apart from the assistant's `change`, and `reviewedChange.ts` combines the two.
- * A review edit acts on the version the card shows, which may not be the active one.
- * `recheckProposals` marks a suggestion stale when it no longer fits the copy built from
- * the suggestions before it, and current when it fits again.
+ * The user keeps, drops or edits proposals. A review edit acts on the version the card
+ * shows, which may not be the active one. `recheckProposals` marks a suggestion stale when
+ * it no longer fits the copy built from the suggestions before it, and current when it
+ * fits again.
  *
  * In `apply/`, `planApply` works out what Apply would do. `applyAcceptedProposals` does
  * it as one undo step and saves a version of the resume before and after.
  *
- * Other modules use this file, `proposalVersions.ts`, `workingCopy.ts`,
- * `apply/planApply.ts`, `apply/applyAcceptedProposals.ts`, `reviewedChange.ts` and
- * `describeSuggestion.ts`. The assistant's tools also use `validateProposal.ts` and
- * `checks/checkProposal.ts`, to check a change before they stage it,
- * `apply/applyProposalsToResume.ts`, to keep their own copy of the resume up to date, and
- * `listEmptySectionIds` in `fillSuggestion.ts`. The state is in `stores/proposalStore.ts`,
- * and only these files write to it.
+ * Other modules use this file, `describeSuggestion.ts`, `apply/planApply.ts`,
+ * `apply/layInProposal.ts` and `apply/applyAcceptedProposals.ts`. The state is in
+ * `stores/proposalStore.ts`, and only these files write to it.
  */
-
-export interface StagedChange {
-  change: ProposalChange;
-  source: ProposalSource;
-  reason?: string;
-}
 
 /** A staged change that edited one version of an earlier suggestion. */
 interface ChangedVersion {

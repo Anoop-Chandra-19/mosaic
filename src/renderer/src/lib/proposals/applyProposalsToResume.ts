@@ -9,7 +9,7 @@ import type {
   TextPlace,
 } from '@/types/agentProposal';
 import type { ResumeData, ResumeEntry, ResumeSection } from '@shared/types/resume';
-import type { ReviewedChange } from '../reviewedChange';
+import type { ReviewedChange } from './reviewedChange';
 
 export interface AppliedProposals {
   doc: ResumeData;

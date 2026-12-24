@@ -2,16 +2,15 @@ import {
   stageProposals,
   type FilledSuggestion,
   type RewordedSuggestion,
-  type StagedChange,
   type StagingResult,
 } from '@/features/suggestions/proposals/proposalActions';
-import { applyProposalsToResume } from '@/features/suggestions/proposals/apply/applyProposalsToResume';
+import { applyProposalsToResume } from '@/lib/proposals/applyProposalsToResume';
 import {
   findVersion,
   readActiveVersion,
   readVersionNumber,
-} from '@/features/suggestions/proposals/proposalVersions';
-import type { Proposal } from '@/types/agentProposal';
+} from '@/lib/proposals/proposalVersions';
+import type { Proposal, StagedChange } from '@/types/agentProposal';
 import type { AgentToolRun, ToolAnswer, ToolCallContext } from '../tool-run/agentToolRun';
 import { handleFor } from '../tool-run/resumeHandles';
 import type { CompiledCall } from './compileProposeCall';
@@ -25,9 +24,9 @@ import { diagnose, formatToolAnswer, type Diagnostic } from './toolDiagnostics';
 import { TOOL_FACTS } from './toolFacts';
 
 /*
- * Finish a compiled propose call by staging accepted changes through
- * `suggestions/proposals/`. Then apply the staged changes to the run's receipt, and
- * report each result and its check findings to the model.
+ * Finish a compiled propose call by staging accepted changes with `stageProposals`. Then
+ * apply the staged changes to the run's receipt, and report each result and its check
+ * findings to the model.
  *
  * A rewrite of text that an earlier suggestion wrote changes that suggestion. The model
  * gets the same answer as for a new suggestion, with the changed suggestion's checks. An

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Proposal, ProposalFlag, ProposalStatus } from '@/types/agentProposal';
-import { readActiveVersion, replaceVersion } from '../../../proposals/proposalVersions';
-import { makeProposal, rewrite } from '../../../proposals/__tests__/proposalFixtures';
+import { readActiveVersion, replaceVersion } from '@/lib/proposals/proposalVersions';
+import { makeProposal, rewrite } from '@/lib/proposals/__tests__/proposalFixtures';
 import { describeMarkTip } from '../describeMarkTip';
 
 const BEFORE = 'Assisted in migrating billing to Postgres';

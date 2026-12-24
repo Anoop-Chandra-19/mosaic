@@ -5,7 +5,7 @@ import {
   makeProposal,
   makeResumeWithLines,
   rewrite,
-} from '../../../proposals/__tests__/proposalFixtures';
+} from '@/lib/proposals/__tests__/proposalFixtures';
 import { buildSuggestionPage } from '../../page/suggestionPage';
 import {
   formatPlaceTally,

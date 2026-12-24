@@ -12,7 +12,7 @@ import type { ChangeTone } from '@/lib/resume/changes/resumeChange';
 import { cn } from '@/lib/utils';
 import type { Proposal } from '@/types/agentProposal';
 import { FlaggedText, MarkedText } from '../../card/text/SuggestionText';
-import { readActiveVersion } from '../../proposals/proposalVersions';
+import { readActiveVersion } from '@/lib/proposals/proposalVersions';
 import { needsNumber, readSuggestionState, type SuggestionState } from '../../suggestionState';
 import { readOpenEntryId, SuggestionSelection } from '../../suggestionSelection';
 import { describeMarkTip } from './describeMarkTip';

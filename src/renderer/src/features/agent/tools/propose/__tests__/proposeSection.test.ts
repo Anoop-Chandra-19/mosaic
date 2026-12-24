@@ -9,10 +9,10 @@ import {
   discardRunProposals,
   keepProposalVersion,
 } from '../../../../suggestions/proposals/proposalActions';
-import { makeResumeWithLines } from '../../../../suggestions/proposals/__tests__/proposalFixtures';
-import { readActiveVersion } from '../../../../suggestions/proposals/proposalVersions';
-import { findUnconfirmedFacts } from '../../../../suggestions/proposals/reviewedChange';
-import { buildWorkingCopy } from '../../../../suggestions/proposals/workingCopy';
+import { makeResumeWithLines } from '@/lib/proposals/__tests__/proposalFixtures';
+import { readActiveVersion } from '@/lib/proposals/proposalVersions';
+import { findUnconfirmedFacts } from '@/lib/proposals/reviewedChange';
+import { buildWorkingCopy } from '@/lib/proposals/workingCopy';
 import { countSuggestions } from '../../../../suggestions/suggestionState';
 import { runAgentTool } from '../../runAgentTool';
 import { createAgentToolRun } from '../../tool-run/agentToolRun';

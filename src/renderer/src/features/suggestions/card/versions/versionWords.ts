@@ -5,8 +5,8 @@ import {
   readKeptVersion,
   readNewestVersion,
   readVersionNumber,
-} from '../../proposals/proposalVersions';
-import { resolveChange } from '../../proposals/reviewedChange';
+} from '@/lib/proposals/proposalVersions';
+import { resolveChange } from '@/lib/proposals/reviewedChange';
 
 /*
  * The words a card's versions are shown with: what each version writes, in one line for

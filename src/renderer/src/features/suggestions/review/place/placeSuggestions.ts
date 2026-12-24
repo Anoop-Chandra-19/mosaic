@@ -8,8 +8,8 @@ import {
   readEntryId,
   readSectionId,
 } from '../../proposals/describeSuggestion';
-import { readActiveVersion } from '../../proposals/proposalVersions';
-import { findUnconfirmedFacts, resolveChange } from '../../proposals/reviewedChange';
+import { readActiveVersion } from '@/lib/proposals/proposalVersions';
+import { findUnconfirmedFacts, resolveChange } from '@/lib/proposals/reviewedChange';
 import { readSuggestionState } from '../../suggestionState';
 
 /*

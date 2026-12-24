@@ -4,8 +4,8 @@ import { useResumeStore } from '@/stores/resumeStore';
 import { useRunStore } from '@/stores/runStore';
 import type { AgentToolResult } from '@shared/agent-tools/agentTools';
 import type { AgentRunEnvelope, AgentStart, AgentToolCall } from '@shared/types/agentBridge';
-import { readActiveVersion } from '../../../suggestions/proposals/proposalVersions';
-import { makeResume } from '../../../suggestions/proposals/__tests__/proposalFixtures';
+import { readActiveVersion } from '@/lib/proposals/proposalVersions';
+import { makeResume } from '@/lib/proposals/__tests__/proposalFixtures';
 import { answerAgentToolCalls, askAgent, carryOnAgent } from '../agentRunTools';
 
 let runTool: (call: AgentToolCall) => Promise<AgentToolResult>;

@@ -11,7 +11,7 @@ import {
   listWrittenFacts,
   type EntryFactPlace,
   type NewEntry,
-} from '../../proposals/reviewedChange';
+} from '@/lib/proposals/reviewedChange';
 import {
   findNextEntryToOpen,
   readOpenEntryId,

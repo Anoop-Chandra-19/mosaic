@@ -1,9 +1,9 @@
 import { readChangedIds } from '@/lib/resume/proposalAnchor';
 import type { Proposal } from '@/types/agentProposal';
 import type { ResumeData } from '@shared/types/resume';
-import { applyProposalsToResume } from './applyProposalsToResume';
-import { readActiveVersion } from '../proposalVersions';
-import { resolveChange, resolveProposal } from '../reviewedChange';
+import { applyProposalsToResume } from '@/lib/proposals/applyProposalsToResume';
+import { readActiveVersion } from '@/lib/proposals/proposalVersions';
+import { resolveChange, resolveProposal } from '@/lib/proposals/reviewedChange';
 
 export interface SkippedProposal {
   proposal: Proposal;

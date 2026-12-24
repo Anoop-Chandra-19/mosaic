@@ -1,6 +1,5 @@
-import type { StagedChange } from '@/features/suggestions/proposals/proposalActions';
-import { readActiveVersion } from '@/features/suggestions/proposals/proposalVersions';
-import type { Proposal, ProposalChange } from '@/types/agentProposal';
+import { readActiveVersion } from '@/lib/proposals/proposalVersions';
+import type { Proposal, ProposalChange, StagedChange } from '@/types/agentProposal';
 import { createExampleResume, EXAMPLE_IDS } from './exampleResume';
 
 export const EXAMPLE_REQUEST =

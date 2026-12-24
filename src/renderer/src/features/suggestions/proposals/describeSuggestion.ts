@@ -1,6 +1,6 @@
 import { findEntry, findSection } from '@/lib/resume/proposalAnchor';
 import type { Proposal, ProposalChange, TextPlace } from '@/types/agentProposal';
-import { readActiveVersion } from './proposalVersions';
+import { readActiveVersion } from '@/lib/proposals/proposalVersions';
 import type { ResumeData, ResumeEntry, ResumeSection } from '@shared/types/resume';
 
 /*

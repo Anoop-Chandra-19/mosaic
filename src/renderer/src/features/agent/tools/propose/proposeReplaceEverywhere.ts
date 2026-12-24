@@ -1,4 +1,4 @@
-import type { StagedChange } from '@/features/suggestions/proposals/proposalActions';
+import type { StagedChange } from '@/types/agentProposal';
 import { isProblem, listTextInReceipt } from './findInReceipt';
 import { replaceEveryWholeWord } from './replaceEveryWholeWord';
 import { TOOL_FACTS } from './toolFacts';

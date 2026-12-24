@@ -2,7 +2,7 @@ import {
   labelSuggestionKind,
   placeSuggestion,
 } from '@/features/suggestions/proposals/describeSuggestion';
-import { readActiveVersion } from '@/features/suggestions/proposals/proposalVersions';
+import { readActiveVersion } from '@/lib/proposals/proposalVersions';
 import { versionLabel } from '@/lib/versionLabel';
 import { GETTING_STARTED_STEPS } from '@/features/onboarding/getting-started/gettingStartedSteps';
 import { HISTORY_TOUR_STEPS } from '@/features/onboarding/history/historyTourSteps';
