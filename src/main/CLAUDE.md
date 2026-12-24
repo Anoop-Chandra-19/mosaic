@@ -32,7 +32,7 @@ Read with the root `CLAUDE.md`. This covers `src/main/` and its contract with pr
 
 ## Database access (`db/`)
 
-No ORM: `db/` is the layer every other module goes through, and ESLint enforces it.
+No ORM: `db/` is the layer every other module goes through, and Oxlint enforces it.
 
 - **Only `db/` talks to SQLite.** `prepare`, `transaction`, `pragma` and value imports of
   `better-sqlite3` stay there. Other modules hold the `Database` handle (a type import) only

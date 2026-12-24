@@ -71,7 +71,8 @@ Bun and npm both work (Node ≥ 22.18): `bun run <script>` = `npm run <script>`;
 `bunx` = `npx`.
 
 - `bun run build` — type-check and build all three processes.
-- `bun run test` — Vitest. `bun run lint` — ESLint.
+- `bun run test` — Vitest. `bun run lint` — Oxlint. Rules are in
+  `oxlint.config.ts`; `scripts/oxlint/` holds the plugin for the one rule oxlint lacks.
 - `bun run format` — Oxfmt. `bun run format:check` — check formatting without writing.
   Preferences are in `.oxfmtrc.json`; package-key sorting stays off.
 - `bun run test:e2e` — build + Playwright. Linux needs `Xvfb`; each worker owns a separate
@@ -93,7 +94,7 @@ Bun and npm both work (Node ≥ 22.18): `bun run <script>` = `npm run <script>`;
   are expected. Bun's `trustedDependencies` allows better-sqlite3 builds without prebuilds.
   Electron 45 has no install script, so the root `postinstall` runs `install-electron` to
   download its binary; `electron-vite dev` fails with "Electron uninstall" without it.
-- Hooks enforce ESLint + Oxfmt on staged files and conventional commit messages.
+- Hooks enforce Oxlint + Oxfmt on staged files and conventional commit messages.
 
 ## Data safety
 

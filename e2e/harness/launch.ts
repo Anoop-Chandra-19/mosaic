@@ -56,7 +56,7 @@ interface WorkerFixtures {
 /** Every launch, including manual relaunches, is bound to its worker's desktop. */
 export const test = base.extend<object, WorkerFixtures>({
   workerDisplay: [
-    // eslint-disable-next-line no-empty-pattern -- Playwright requires destructured fixture dependencies.
+    // oxlint-disable-next-line no-empty-pattern -- Playwright requires destructured fixture dependencies.
     async ({}, runWithDisplay) => {
       if (process.platform !== 'linux') {
         await runWithDisplay(undefined);

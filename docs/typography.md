@@ -93,7 +93,7 @@ is not the public API: the helpers and tooltip internals are not exported by `ui
 only `textVariantClasses` and `TextVariant` are exposed from the typography helper.
 Implementations and internals use direct imports, never back through `ui-kit.ts`.
 Higher-level components and hooks stay at the `components/` root with direct imports.
-Raw shadcn parts stay unchanged in `components/ui/`; ESLint refuses their imports outside
+Raw shadcn parts stay unchanged in `components/ui/`; Oxlint refuses their imports outside
 the wrappers. Each wrapper draws the design's control with the roles built in:
 
 | Wrapper                                     | Design             | Type                                                                             |
@@ -120,8 +120,8 @@ new wrapper variant, not a class at the call site. Settings rows
 
 ## 5. Where the interface is
 
-Every screen is on the roles and the colour tokens. ESLint keeps it that way
-(`STYLE_RULES` in `eslint.config.js`): renderer code may not use an arbitrary `text-[…]`
+Every screen is on the roles and the colour tokens. Oxlint keeps it that way
+(`STYLE_RULES` in `oxlint.config.ts`): renderer code may not use an arbitrary `text-[…]`
 size, a Tailwind size or weight (`text-xs`, `font-semibold`), a palette shade
 (`zinc-500`), white or black, a literal colour in an arbitrary value (`oklch(…)`, `#…`), or
 a stock shadow (`shadow-md`). An arbitrary `tracking-[…]` or `leading-[…]` is allowed only

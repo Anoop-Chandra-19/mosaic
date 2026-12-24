@@ -48,7 +48,7 @@ Stored data goes features → stores → the storage service → main. Stores ho
 actions, and export their reads (`useVersion`, `readVersion`, …). Only stores use the
 service, and only `storage` and `useStored` from `lib/services/storageService.ts`: where a
 read comes from (cache or main) and what a write makes stale are the service's concern,
-along with `getDb()` (ESLint refuses the rest, `DbError` aside). A component that reads
+along with `getDb()` (Oxlint refuses the rest, `DbError` aside). A component that reads
 as it renders sits inside a `ReadBoundary`.
 
 ## Calling main
@@ -91,7 +91,7 @@ when called, never at import. State several screens share goes through a store
   `AppTabs`, `AppRadioGroup`, `AppCheckbox`, `AppSwitch`, `AppPopover`, `AppCollapsible`,
   `AppTooltip`, `AppCommand` (a search field over a list, on shadcn's command). Each draws
   the design's control (`components/kit/controlStyles.ts` holds the shared field, floating surface and list
-  row) and passes Radix props through. ESLint refuses
+  row) and passes Radix props through. Oxlint refuses
   `components/ui/` anywhere else: a primitive with no wrapper gets one first.
 - A wrapper builds on the shadcn part when its markup fits, and on Radix directly when the
   design's anatomy differs (a switch's knob, a radio's check, a segmented strip, tabs,
@@ -121,8 +121,8 @@ when called, never at import. State several screens share goes through a store
 - Colours come from the theme tokens in `index.css`, defined for both themes: never a
   literal (`oklch(…)`, `#…`) or a Tailwind palette shade (`zinc-500`, `amber-600`) in app UI.
   When one is missing, add a token. The resume page (black on white in both themes) is
-  the exception. ESLint refuses these, raw type sizes and weights, and stock shadows
-  (`STYLE_RULES` in `eslint.config.js`).
+  the exception. Oxlint refuses these, raw type sizes and weights, and stock shadows
+  (`STYLE_RULES` in `oxlint.config.ts`).
 - No opacity utilities for hierarchy in app-owned components (`text-*/..`, `bg-*/..`,
   `border-*/..`, `ring-*/..`, `opacity-*`). Use explicit tone steps or semantic tokens:
   stronger titles/actions get higher contrast, metadata/secondary copy lower.
@@ -144,7 +144,7 @@ when called, never at import. State several screens share goes through a store
   is a colour). Weights: `font-regular` 460, `font-control` 560, `font-strong` 650,
   `font-tag` 700. `caption` is meta's size in sans, for a small label that isn't a number.
 - Tracking and line height come with the role. A look that needs its own (a chip, a badge)
-  is written once in `components/kit/` (`Badge`, `AppButton size="chip"`); ESLint refuses
+  is written once in `components/kit/` (`Badge`, `AppButton size="chip"`); Oxlint refuses
   `tracking-[…]` and `leading-[…]` elsewhere.
 - Write interface text as `<Text variant="…">` (from `@/components/ui-kit`, implemented in
   `components/kit/Text.tsx`); its table in `components/kit/textVariants.ts` adds the
