@@ -55,7 +55,7 @@ describe('buildSuggestionPreview, All suggested', () => {
     expect(preview.notes.size).toBe(0);
   });
 
-  it('shows the version without a number, and says so', () => {
+  it('shows the wording without a number, and says so', () => {
     const preview = buildSuggestionPreview(makeResume(), [gapped()], 'all');
     expect(bulletsOf(preview.doc)[1]).toBe('Cut slow requests');
     expect(preview.notes.get('gap')).toEqual({ isOnPage: true, text: 'shown without its number' });

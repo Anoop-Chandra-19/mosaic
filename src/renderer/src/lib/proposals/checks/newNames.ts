@@ -2,8 +2,9 @@ import type { ProposalFlag } from '@/types/agentProposal';
 import { readSpecificWords, readWordSet } from './readSpecificWords';
 
 /**
- * Names, places, tools and acronyms in `after` that are in neither `before` nor what the
- * user asked: an invented employer or tool is what a resume can least afford.
+ * Flag names, places, tools and acronyms in `after` that are in neither `before` nor
+ * `requestText`. The assistant may have made them up, and an invented employer or tool on a
+ * resume can do the user real harm.
  */
 export function checkNewNames(before: string, after: string, requestText: string): ProposalFlag[] {
   const known = readWordSet(`${before}\n${requestText}`);

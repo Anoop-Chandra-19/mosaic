@@ -27,7 +27,7 @@ export interface TextEdit {
   /** The id of the bullet or line. For a heading, the id of its section. */
   textId: string;
   text: string;
-  /** Set when `text` holds a `{{?}}`. It is the version that needs no number. */
+  /** Set when `text` holds a `{{?}}`. It holds the wording that needs no number. */
   gap?: NumberGap;
 }
 

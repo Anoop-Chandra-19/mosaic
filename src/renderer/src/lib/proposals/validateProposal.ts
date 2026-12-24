@@ -10,7 +10,7 @@ export type ProposalRefusalCode =
   | 'bad-split'
   | 'not-a-permutation';
 
-/** The refusal and what to do about it: from step 3, the model reads `fix` and tries again. */
+/** Why a change was refused. `fix` tells the model what to do instead. */
 export interface ProposalRefusal {
   code: ProposalRefusalCode;
   fix: string;
@@ -29,9 +29,9 @@ const FIXES: Record<ProposalRefusalCode, string> = {
 };
 
 /*
- * The fact fence: these are the only changes there are. A field of an entry or the header
- * has no change kind, so nothing can propose one; a new entry's facts are confirmed by the
- * user field by field before it applies.
+ * These are the only kinds of change the assistant can propose. No kind changes the facts of
+ * an existing entry or the header, so only the user can edit those. A new entry does bring
+ * facts, and the user confirms each one before the entry can be applied.
  */
 const CHANGE_KINDS: ReadonlySet<ProposalChangeKind> = new Set<ProposalChangeKind>([
   'rewrite',
@@ -68,7 +68,11 @@ function findSectionProblem(
   return isFilled ? null : 'empty-text';
 }
 
-/** What is wrong with the change itself, whatever the draft says. */
+/**
+ * Return what is wrong with the change itself, such as empty text or a change that changes
+ * nothing. Returns null when nothing is wrong. Whether the change still matches the
+ * document's text is checked separately, by `findAnchorMismatch`.
+ */
 function findShapeProblem(doc: ResumeData, change: ProposalChange): ProposalRefusalCode | null {
   switch (change.kind) {
     case 'rewrite':
@@ -102,7 +106,7 @@ function findShapeProblem(doc: ResumeData, change: ProposalChange): ProposalRefu
   }
 }
 
-/** Why a change can't be staged against this draft, or null when it can. */
+/** Return why a change can't be staged against this document, or null when it can. */
 export function validateProposal(doc: ResumeData, change: ProposalChange): ProposalRefusal | null {
   const code = !CHANGE_KINDS.has(change.kind)
     ? 'unknown-change'

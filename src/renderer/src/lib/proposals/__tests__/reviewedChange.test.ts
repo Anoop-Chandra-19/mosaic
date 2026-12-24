@@ -32,7 +32,7 @@ describe('resolveChange', () => {
     expect(resolveChange(reviewed(GAPPED, {}))).toEqual(GAPPED);
   });
 
-  it('fills the gap, then takes the version without a number, then the user’s words over both', () => {
+  it('fills the gap, uses the wording without a number, and uses the user’s own words over both', () => {
     expect(afterOf(resolveChange(reviewed(GAPPED, { filledNumber: '30' })))).toBe(
       'Wrote the on-call runbook that cut pages by 30%'
     );
@@ -95,7 +95,7 @@ describe('resolveChange, added text', () => {
     });
   });
 
-  it('fills the gap, or takes the version without a number, as a rewrite does', () => {
+  it('fills the gap, or uses the wording without a number, as a rewrite does', () => {
     const gapped: ProposalChange = {
       ...addText('bullet', 'b3', 'Cut build time by {{?}}%'),
       gap: { withoutNumber: 'Cut build time' },

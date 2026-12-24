@@ -29,7 +29,7 @@ function isUserWording({ review, newContentIds }: ProposalVersion, textId: strin
   if (newContentIds?.kind === 'section' && newContentIds.sectionId === textId) {
     return review.sectionLabel !== undefined;
   }
-  // A new entry's bullet whose number the user filled, or whose version without one they took.
+  // The user filled in this bullet's number, or chose its wording without a number.
   if (review.filledNumbers?.[textId] || review.withoutNumberIds?.includes(textId)) return true;
   return review.userText !== undefined || !!review.filledNumber || !!review.isWithoutNumber;
 }
@@ -63,7 +63,7 @@ export function findVersionToChange(proposal: Proposal, textId?: string): Versio
  * Return the part of the user's review of `base` that the new version keeps.
  *
  * It keeps the facts they confirmed or corrected, the entries they left out, and where they
- * placed added text. It drops their own wording, their number and their choice of the text
+ * placed added text. It drops their own wording, their number and their choice of the wording
  * without a number for a rewrite, merge or added text, because the new version replaces
  * that text. The assistant read their wording when it wrote the new text. It also drops
  * what they did to the bullet or heading that `rewrittenTextId` names, for the same reason.

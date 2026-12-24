@@ -177,7 +177,7 @@ describe('the propose tools', () => {
     expect(result.content).toContain('No bullet "b9"');
   });
 
-  it('need the version without a number for a {{?}} gap', async () => {
+  it('need the wording without a number for a {{?}} gap', async () => {
     await readTheResume();
     expect(
       (await callTool('propose_rewrite', { id: 'b3', text: 'Cut pages by {{?}}%' })).isError
@@ -633,7 +633,7 @@ describe('propose_add', () => {
     expect(stagedChanges()).toMatchObject([{ kind: 'add', text: 'Mentored two interns' }]);
   });
 
-  it('keeps the version without a number for text with a gap, and refuses a gap without one', async () => {
+  it('keeps the wording without a number for text with a gap, and refuses a gap without one', async () => {
     const text = 'Cut build time by {{?}}%';
     expect((await callTool('propose_add', { into: 'e1', text })).content).toContain(
       'give withoutNumber too'

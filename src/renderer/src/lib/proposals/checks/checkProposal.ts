@@ -28,8 +28,10 @@ const TEXT_CHECKS: TextCheck[] = [
 ];
 
 /**
- * What new text sits among, which it may repeat without being new: an entry's heading and
- * bullets, or a section's lines. Nothing is removed by adding, so it is never "before".
+ * Return the text around the place where new text goes: the entry's heading, dates and
+ * bullets, or the section's lines. A name or number the new text repeats from there is not
+ * flagged as new. This text is not passed as `before`, because adding text doesn't remove
+ * any of it.
  */
 function readAddedContext(doc: ResumeData, place: AddPlace): string {
   if (place.unit === 'line') {
@@ -40,13 +42,17 @@ function readAddedContext(doc: ResumeData, place: AddPlace): string {
   return [formatEntryHeading(entry), entry.dates, ...entry.bullets.map((b) => b.text)].join('\n');
 }
 
-/** A new entry's facts, which its bullets may repeat: the user confirms each one. */
+/**
+ * Return a new entry's facts as text. Its bullets can repeat them without a flag, because
+ * the user confirms each fact.
+ */
 const readEntryFacts = ({ frame }: EntryDraft) =>
   [formatEntryHeading(frame), frame.dates].join('\n');
 
 /**
- * One text the checks read: what it replaces, what it writes, and what else it may repeat.
- * `textId` is set on a new entry's bullet, so its flags show on that bullet.
+ * One text for the checks to read. `before` is the text it replaces, `after` is the new
+ * text, and `context` is other text it can repeat without a flag. `textId` is set for a new
+ * entry's bullet, so its flags show on that bullet.
  */
 interface CheckedText {
   before: string;
@@ -56,8 +62,9 @@ interface CheckedText {
 }
 
 /**
- * A text for each bullet of a new entry, read against the entry's facts. Each is checked on
- * its own, so a flag belongs to one bullet. The ids are absent before staging gives them.
+ * Return one text to check for each bullet of a new entry, with the entry's facts as its
+ * context. Each bullet is checked separately, so a flag belongs to one bullet. `ids` is
+ * undefined when the change hasn't been staged yet.
  */
 const readEntryBullets = (entry: EntryDraft, ids: NewEntryIds | undefined): CheckedText[] =>
   entry.bullets.map((bullet, index) => ({
@@ -74,7 +81,7 @@ function readSectionEntryIds(newContentIds: NewContentIds | null): NewEntryIds[]
     : [];
 }
 
-/** The texts a change writes, each with what it replaces; empty when it writes none. */
+/** Return the texts a change writes, each with the text it replaces. The list is empty when it writes none. */
 function readCheckedTexts(
   doc: ResumeData,
   change: ProposalChange,
@@ -84,7 +91,8 @@ function readCheckedTexts(
     case 'rewrite':
       return [{ before: change.before, after: change.after, context: '' }];
     case 'merge':
-      // A line each, so the second bullet's first word isn't read as a name mid-sentence.
+      // Each bullet gets its own line. Otherwise the second one's capitalised first word
+      // would look like a name in the middle of a sentence.
       return [{ before: change.before.join('\n'), after: change.after, context: '' }];
     case 'split':
       // A split writes new words only when one of its two bullets was reworded.
@@ -107,15 +115,16 @@ function readCheckedTexts(
       return contents.entries.flatMap((entry, index) => readEntryBullets(entry, entryIds[index]));
     }
     default:
-      // A heading is the user's words, not a claim; the rest write no new words.
+      // A renamed heading makes no claim about the user, and the other kinds write no new words.
       return [];
   }
 }
 
 /**
- * What the local checks notice about a change, in the order the card lists them. Pass the
- * ids staging gave the change so the flags on a new entry's bullets name their bullet.
- * They must match the change: for a reviewed change, the ids from `resolveNewContentIds`.
+ * Run the checks on a change and return their flags, in the order the card lists them. Pass
+ * the ids that staging gave the change, so that each flag on a new entry's bullet has that
+ * bullet's id. The ids must match the change: for a change from `resolveChange`, pass the
+ * ids from `resolveNewContentIds`.
  */
 export function checkProposal(
   doc: ResumeData,

@@ -2,7 +2,7 @@ import type { ProposalFlag } from '@/types/agentProposal';
 import { readNumbers } from './readNumbers';
 import { readSpecificWords, readWordSet } from './readSpecificWords';
 
-/** Names, places, acronyms and numbers `before` had that `after` dropped. */
+/** Flag names, places, tools, acronyms and numbers that are in `before` but not in `after`. */
 export function checkRemovedDetail(before: string, after: string): ProposalFlag[] {
   const afterWords = readWordSet(after);
   const afterNumbers = readNumbers(after);
