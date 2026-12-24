@@ -175,7 +175,7 @@ graphs, dependency checks, the React Compiler, and end-to-end tests.
 | `bun run check:deps`       | Check import cycles and architecture boundaries          |
 | `bun run graph:build`      | Build the optional local code graph (requires uv)        |
 | `bun run graph`            | Query/explain/trace the local graph; pass CLI args       |
-| `bun run lint`             | Run ESLint                                               |
+| `bun run lint`             | Run Oxlint                                               |
 | `bun run format`           | Format supported project files with Oxfmt                |
 | `bun run format:check`     | Check formatting without changing files                  |
 
@@ -189,9 +189,9 @@ fix: correct preview pagination split behavior
 docs: align roadmap with implemented features
 ```
 
-`pre-commit` runs ESLint and Oxfmt through `lint-staged`. Formatting preferences live in
-`.oxfmtrc.json`; package-key sorting is disabled. `eslint-config-prettier` remains only to
-turn off conflicting stylistic lint rules—it does not run Prettier.
+`pre-commit` runs Oxlint and Oxfmt through `lint-staged`. Lint rules live in
+`oxlint.config.ts`. Formatting preferences live in `.oxfmtrc.json`; package-key sorting is
+disabled.
 
 Zed's project settings use the locally installed Oxfmt CLI for formatting, without an
 extra extension. Other editors should use Oxfmt as well to avoid formatting churn.

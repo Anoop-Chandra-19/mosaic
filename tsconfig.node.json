@@ -31,6 +31,7 @@
     "electron.vite.config.ts",
     "vitest.config.ts",
     "playwright.config.ts",
+    "oxlint.config.ts",
     "e2e",
     "scripts",
     // e2e specs call the preload bridge, typed by the same contract the renderer uses.

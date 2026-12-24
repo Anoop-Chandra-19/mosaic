@@ -36,7 +36,7 @@ const LINE_BODY = toTwips(LYT.bodyLeading);
 const LINE_HEADER = toTwips(LYT.contactFontSize * LYT.contactLineHeight);
 
 /** Characters XML 1.0 can't hold at all; they can't be typed into a resume either. */
-// eslint-disable-next-line no-control-regex
+// oxlint-disable-next-line no-control-regex
 const NOT_XML = /[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g;
 
 function escapeXml(text: string): string {

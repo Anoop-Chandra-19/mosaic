@@ -32,7 +32,7 @@ describe('a line of the log', () => {
   ): DevLogEntry => ({ at, level, context, message, fields });
   /** The readable line, without its colours. */
   const read = (line: DevLogEntry) =>
-    // eslint-disable-next-line no-control-regex
+    // oxlint-disable-next-line no-control-regex
     formatDevLogForReading(line).replace(/\u001b\[\d+m/g, '');
 
   const RUN = { conversation: 12, run: 1, runId: 17, provider: 'ollama', model: 'qwen3.5:9b' };
