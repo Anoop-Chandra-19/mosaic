@@ -176,9 +176,14 @@ do anything on import alone.
 
 ## React Compiler
 
-The renderer uses stable React Compiler through `@vitejs/plugin-react` in
-`electron.vite.config.ts`, in both development and production. React 19 supplies its
-runtime; main and preload are not compiled with it.
+The renderer uses the native (Rust) React Compiler through the `compiler` option of
+`@vitejs/plugin-react` in `electron.vite.config.ts`, in both development and production.
+React 19 supplies its runtime; main and preload are not compiled with it.
+
+`oxc-transform-react` holds the compiler. `@vitejs/plugin-react` still calls this support
+experimental and accepts only a range of its versions, so `package.json` pins it exactly.
+After changing its version, compare the number of compiled functions in an unminified build
+with the number before: a passing build does not show that the compiler ran.
 
 Write ordinary components and hooks: the compiler automatically memoizes eligible
 calculations, callbacks, and JSX. Keep rendering pure and follow the Rules of React;
