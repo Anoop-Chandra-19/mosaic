@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { relative, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'electron-vite';
@@ -25,26 +25,6 @@ const hasSideEffects = (id: string) => !id.startsWith(DEV_TOOLS_FOLDER);
 
 const { version } = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')) as {
   version: string;
-};
-
-/** The fields of a React Compiler log event that this config reads. */
-interface ReactCompilerEvent {
-  kind: string;
-  fnLoc?: { start?: { line: number } } | null;
-  detail?: { reason?: string; options?: { reason?: string } };
-}
-
-/**
- * Prints the file, line and reason for each function the React Compiler refuses. The build
- * then fails because of `panicThreshold`, but the compiler's own error does not name the file.
- */
-const reactCompilerLogger = {
-  logEvent(fileName: string | null, event: ReactCompilerEvent) {
-    if (event.kind !== 'CompileError') return;
-    const place = `${relative(root, fileName ?? 'an unknown file')}:${event.fnLoc?.start?.line ?? '?'}`;
-    const reason = event.detail?.reason ?? event.detail?.options?.reason ?? 'No reason given';
-    console.error(`The React Compiler refused the function at ${place}: ${reason}`);
-  },
 };
 
 /**
@@ -93,14 +73,14 @@ export default defineConfig({
     resolve: { alias: { ...sharedAlias, '@assets': resolve(root, 'assets') } },
     build: {
       outDir: resolve(root, 'out/main'),
-      rollupOptions: { input: resolve(root, 'src/main/index.ts') },
+      rolldownOptions: { input: resolve(root, 'src/main/index.ts') },
     },
   },
   preload: {
     resolve: { alias: sharedAlias },
     build: {
       outDir: resolve(root, 'out/preload'),
-      rollupOptions: {
+      rolldownOptions: {
         input: resolve(root, 'src/preload/index.ts'),
         // A sandboxed preload cannot load ES modules, and the package is "type": "module",
         // so the output must be CommonJS with an explicit .cjs extension.
@@ -115,24 +95,14 @@ export default defineConfig({
     define: { __APP_VERSION__: JSON.stringify(version) },
     plugins: [
       tailwindcss(),
-      react({
-        babel: {
-          // Keep the compiler first: it must analyze components before other Babel transforms.
-          // `all_errors` fails the build when the compiler refuses a component or hook.
-          // Without it, the compiler skips that function and the build still succeeds.
-          plugins: [
-            [
-              'babel-plugin-react-compiler',
-              { panicThreshold: 'all_errors', logger: reactCompilerLogger },
-            ],
-          ],
-        },
-      }),
+      // `all_errors` fails the build when the compiler refuses a component or hook.
+      // Without it, the compiler skips that function and the build still succeeds.
+      react({ compiler: { panicThreshold: 'all_errors' } }),
       contentSecurityPolicy(),
     ],
     build: {
       outDir: resolve(root, 'out/renderer'),
-      rollupOptions: {
+      rolldownOptions: {
         input: resolve(rendererRoot, 'index.html'),
         treeshake: { moduleSideEffects: hasSideEffects },
       },

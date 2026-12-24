@@ -1,16 +1,32 @@
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import type { Readable } from 'node:stream';
 import { pinProcessTreeToCore, readAppCore } from './pinToAppCore';
 
 const START_TIMEOUT_MS = 10_000;
 const STOP_TIMEOUT_MS = 2_000;
+/** The size of the test screen and of the monitor that the app sees on it. */
+export const SCREEN_SIZE = '1920x1080';
+
+/**
+ * Xvfb 26 reports a 1280x1024 monitor whatever the screen size, unless `-crtcs` sets it. The
+ * app sizes its window from the monitor. Older versions report the screen size, and refuse
+ * to start when given an option they do not know.
+ */
+function getMonitorSizeArgs(): string[] {
+  const { stdout, stderr } = spawnSync('Xvfb', ['-help'], { encoding: 'utf8' });
+  return `${stdout}${stderr}`.includes('-crtcs') ? ['-crtcs', `1@${SCREEN_SIZE}`] : [];
+}
 
 /** A worker's own X server: no shared window focus, pointer, or clipboard. */
 export async function startXvfb(): Promise<{ display: string; stop: () => Promise<void> }> {
   // Xvfb atomically chooses a free display and writes its number to fd 3 once ready.
   const server = spawn(
     'Xvfb',
-    ['-displayfd', '3', '-screen', '0', '1920x1080x24', '-nolisten', 'tcp', '-noreset'],
+    [
+      ...['-displayfd', '3', '-screen', '0', `${SCREEN_SIZE}x24`],
+      ...getMonitorSizeArgs(),
+      ...['-nolisten', 'tcp', '-noreset'],
+    ],
     { stdio: ['ignore', 'ignore', 'pipe', 'pipe'] }
   );
   const displayPipe = server.stdio[3] as Readable;

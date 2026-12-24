@@ -8,7 +8,7 @@ import {
   type Page,
 } from '@playwright/test';
 import { pinProcessTreeToCore, readAppCore } from './pinToAppCore';
-import { startXvfb } from './startXvfb';
+import { SCREEN_SIZE, startXvfb } from './startXvfb';
 
 const APP_DIR = path.resolve(import.meta.dirname, '../..');
 
@@ -128,10 +128,32 @@ async function launchApp(
   });
   page.on('pageerror', (error) => errors.push(error.message));
   await page.waitForLoadState('domcontentloaded');
+  if (process.platform === 'linux') {
+    await checkScreenSize(app).catch(async (error) => {
+      await app.close();
+      if (!existingUserDataDir) removeAppProfile(userDataDir);
+      throw error;
+    });
+  }
   if (!existingUserDataDir && (!showTour || !showHistoryTips)) {
     await seedLearning(page, { hasSeenTour: !showTour, areTipsOn: showHistoryTips });
   }
   return { app, page, userDataDir, errors };
+}
+
+/**
+ * The app sizes its window from the monitor, and a narrow window hides panels that the tests
+ * use. Without this check, a wrong monitor size shows up as unrelated missing elements.
+ */
+async function checkScreenSize(app: ElectronApplication): Promise<void> {
+  const { width, height } = await app.evaluate(({ screen }) => screen.getPrimaryDisplay().size);
+  const received = `${width}x${height}`;
+  if (received !== SCREEN_SIZE) {
+    throw new Error(
+      `Expected a ${SCREEN_SIZE} test screen, received ${received}. ` +
+        'Check how the installed Xvfb version sets its monitor size.'
+    );
+  }
 }
 
 /**
