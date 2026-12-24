@@ -100,6 +100,8 @@ function createAnthropicClient(apiKey: string, fetch: AnthropicFetch): Anthropic
     baseURL: PROVIDER_API_URL.anthropic,
     webhookKey: null,
     maxRetries: 0,
+    // The run's own stall limit is the reply's only timeout (`requestModelReply.ts`).
+    streamIdleTimeout: null,
     logLevel: 'off',
     openTelemetry: false,
   });

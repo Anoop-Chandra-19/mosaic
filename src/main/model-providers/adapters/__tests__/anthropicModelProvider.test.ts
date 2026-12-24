@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ModelStreamEvent } from '@shared/types/modelReply';
 import { createAnthropicModelProvider, type AnthropicFetch } from '../anthropicModelProvider';
 import type { ModelRequest } from '../../modelProvider';
@@ -133,6 +133,8 @@ async function collect(events: AsyncIterable<ModelStreamEvent>): Promise<ModelSt
   for await (const event of events) collected.push(event);
   return collected;
 }
+
+afterEach(() => vi.useRealTimers());
 
 describe('createAnthropicModelProvider', () => {
   it('streams text and finishes with all the input tokens, cached ones included', async () => {
@@ -407,5 +409,29 @@ describe('createAnthropicModelProvider', () => {
       throw new DOMException('This operation was aborted', 'AbortError');
     });
     expect(await collect(provider.streamReply(request({ signal: stop.signal })))).toEqual([]);
+  });
+
+  it('keeps waiting through a long silence, which only the run may time out', async () => {
+    vi.useFakeTimers();
+    const beginning = await streamed([messageStart]).bytes();
+    const ending = await streamed([...textBlock(0, 'Led'), ...messageEnd('end_turn')]).bytes();
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(beginning);
+        setTimeout(() => {
+          controller.enqueue(ending);
+          controller.close();
+        }, 20 * 60_000);
+      },
+    });
+    const { provider } = anthropic(
+      () => new Response(body, { headers: { 'content-type': 'text/event-stream' } })
+    );
+    const events = collect(provider.streamReply(request()));
+    await vi.advanceTimersByTimeAsync(20 * 60_000);
+    expect(await events).toEqual([
+      { type: 'textDelta', text: 'Led' },
+      { type: 'finish', reason: 'complete', usage: USAGE },
+    ]);
   });
 });

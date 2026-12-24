@@ -1,11 +1,7 @@
 // No imports: the eval scripts load this with plain Node.
 
 const loosenPhrase = (text: string) =>
-  text
-    .replace(/[‘’]/g, "'")
-    .replace(/[“”]/g, '"')
-    .replace(/[–—]/g, '-')
-    .replace(/\s+/g, ' ');
+  text.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/\s+/g, ' ');
 
 const WORD_CHARACTER = /[\p{L}\p{N}]/u;
 
