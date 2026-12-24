@@ -45,15 +45,15 @@ function describeLinesSection(context: ToolCallContext, sectionHandle: string): 
 export const proposeEntry: ProposeTool<'propose_entry'> = (context, args) => {
   const section = findSectionInReceipt(context, args.sectionId);
   if (isProblem(section)) return section;
-  // An empty custom section the assistant made holds whatever goes in first.
+  // An empty custom section the assistant made can take entries or lines, until one goes in.
   const takesEither = section.kind === 'custom' && context.emptySectionIds.has(section.id);
   if (section.layout === 'lines' && !takesEither) {
     return describeLinesSection(context, args.sectionId);
   }
   const previousEntry = findPreviousEntry(context, section, args.after);
   if (isProblem(previousEntry)) return previousEntry;
-  // A bullet given here can't come with a version without a number, but propose_add can.
-  // So a bullet that needs a number is refused here and goes through propose_add.
+  // This tool can't take a wording without a number for a bullet, but propose_add can.
+  // So a bullet that needs a number is refused here, and the model adds it with propose_add.
   const bullets = (args.bullets ?? []).map((bullet) => bullet.trim()).filter(Boolean);
   if (bullets.some((bullet) => bullet.includes('{{?}}'))) {
     return { problem: TOOL_FACTS.gapInEntryBullet };

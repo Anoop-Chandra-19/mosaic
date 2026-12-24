@@ -269,7 +269,7 @@ describe('review', () => {
     expect(bulletText(bulletId)).toBe('Mentored 4 new engineers');
   });
 
-  it('a bullet of a new entry can take its version without a number, and go back', () => {
+  it('a bullet of a new entry can use its wording without a number, and go back', () => {
     const [entry] = stageProposals('add my mentoring', [
       {
         source: 'entry',

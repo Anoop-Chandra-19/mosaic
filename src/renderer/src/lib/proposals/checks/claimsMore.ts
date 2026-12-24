@@ -5,7 +5,10 @@ const SUPPORTING_ROLE =
 const LEADING_ROLE =
   /\b(led|owned|spearheaded|drove|headed|directed|managed|architected|rewrote|built|designed|launched|delivered)\b/i;
 
-/** A supporting role in `before` turned into a leading one in `after`: "Assisted in" → "Led". */
+/**
+ * Flag a change that turns a supporting role in `before` into a leading role in `after`,
+ * such as "Assisted in" into "Led".
+ */
 export function checkClaimsMore(before: string, after: string): ProposalFlag[] {
   const isPromoted =
     SUPPORTING_ROLE.test(before) &&

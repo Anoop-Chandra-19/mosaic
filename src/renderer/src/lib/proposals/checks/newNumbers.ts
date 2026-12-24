@@ -1,7 +1,7 @@
 import type { ProposalFlag } from '@/types/agentProposal';
 import { readNumbers } from './readNumbers';
 
-/** What a number could have been worked out from, given two numbers the text already had. */
+/** The ways the model could calculate a new number from two numbers already in the text. */
 const DERIVATIONS: ((a: number, b: number) => number)[] = [
   (a, b) => a + b,
   (a, b) => a - b,
@@ -11,7 +11,10 @@ const DERIVATIONS: ((a: number, b: number) => number)[] = [
   (a, b) => (b / a) * 100,
 ];
 
-/** 18% → 3% gives 83%: a calculation the model did, to check, not a fact it made up. */
+/**
+ * Check whether a number could be calculated from two of the known numbers. For example, a
+ * drop from 18% to 3% is a reduction of 83%. The match allows for rounding.
+ */
 function isCalculated(value: number, known: number[]): boolean {
   return known.some((a, i) =>
     known.some(
@@ -26,8 +29,9 @@ function isCalculated(value: number, known: number[]): boolean {
 }
 
 /**
- * Numbers in `after` that neither `before` nor the user's request has. A number the model
- * could have worked out from the text is flagged apart from one with no source at all.
+ * Flag numbers in `after` that are in neither `before` nor `requestText`. A number the model
+ * could have calculated from the numbers in `before` gets a different flag from one that
+ * has no source.
  */
 export function checkNewNumbers(
   before: string,

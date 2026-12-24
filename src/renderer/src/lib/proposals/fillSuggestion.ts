@@ -173,7 +173,7 @@ function fillWithEntry(
 
 /**
  * Return the entry and its ids with the bullet added after `afterId`. A bullet with a
- * number to fill keeps its version without a number, under its new id.
+ * number to fill keeps its wording without a number, under its new id.
  */
 function addBulletToEntry(
   entry: { draft: EntryDraft; ids: NewEntryIds },

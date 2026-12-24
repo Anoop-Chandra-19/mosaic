@@ -14,7 +14,11 @@ import { readActiveVersion } from './proposalVersions';
 
 export const ENTRY_FACTS: EntryFact[] = ['title', 'organization', 'location', 'dates'];
 
-/** The text a version writes: the user's wording, the version without a number, or the gap filled. */
+/**
+ * Return the text a version writes, given the assistant's text in `after`. It is the user's
+ * own wording when they wrote one, the wording without a number when they chose that, or
+ * else `after` with their number in the gap.
+ */
 function reviewedText({ review, change }: ProposalVersion, after: string): string {
   if (review.userText !== undefined) return review.userText;
   const hasGap = change.kind === 'rewrite' || change.kind === 'add';
@@ -72,13 +76,13 @@ const listEntriesNotLeftOut = (version: ProposalVersion) =>
 /** A bullet of a new entry, with what the user did about its number. */
 export interface NewBullet {
   id: string;
-  /** The assistant's text, or its version without a number when the user took that. */
+  /** This is the assistant's text, or its wording without a number when the user chose that. */
   text: string;
   /** Set while the shown text still has a `{{?}}` to fill. */
   gap?: NumberGap;
   /** The number the user typed into the gap. */
   filledNumber?: string;
-  /** The user took the version without a number. It is only set when there is one. */
+  /** True when the bullet has a wording without a number and the user chose it. */
   isWithoutNumber: boolean;
 }
 
@@ -101,7 +105,7 @@ export function listNewBullets({ review }: ProposalVersion, { ids, draft }: NewE
 
 /**
  * Return the new entry with each bullet as the user reviewed it: with the number they typed
- * in, or the version without a number they chose.
+ * in, or the wording without a number if they chose it.
  */
 function resolveEntryDraft(version: ProposalVersion, entry: NewEntry): EntryDraft {
   const bullets = listNewBullets(version, entry);
@@ -118,10 +122,10 @@ function resolveEntryDraft(version: ProposalVersion, entry: NewEntry): EntryDraf
 }
 
 /**
- * The change as the user reviewed it: what checks, staleness and apply all read, so they
- * never disagree. The assistant's own `change` is left as it was. The entries the user left
- * out of a new section are not in it. Apply pairs it with `resolveNewContentIds`, which
- * leaves out the same entries' ids.
+ * Return the change with the user's edits in it. The checks, the out-of-date check and Apply
+ * all read this result, so they always work on the same text. The assistant's own `change`
+ * is not modified. Entries the user left out of a new section are not in the result. Apply
+ * uses it with `resolveNewContentIds`, which leaves out the ids of the same entries.
  */
 export function resolveChange(version: ProposalVersion): ProposalChange {
   const { change, review } = version;
@@ -199,7 +203,10 @@ export function resolveProposal(proposal: Proposal): ReviewedChange {
   };
 }
 
-/** What the user asked, plus every word they wrote in review: their own numbers are theirs. */
+/**
+ * Return the user's request with everything they typed in review added to it. The checks
+ * then don't flag a number the user typed as new.
+ */
 export function reviewedRequestText({ requestText, review }: ProposalVersion): string {
   const bulletNumbers = Object.values(review.filledNumbers ?? {});
   return [requestText, review.userText, review.filledNumber, ...bulletNumbers]

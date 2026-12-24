@@ -1,9 +1,12 @@
 import type { ProposalFlag } from '@/types/agentProposal';
 
-/** Where a rewrite wants a number only the user knows. */
+/** The assistant writes this mark where its text needs a number that only the user knows. */
 export const GAP_MARK = '{{?}}';
 
-/** A gap still in the text: it can't apply until the user fills it or takes the version without. */
+/**
+ * Flag a gap that is still in the text. The suggestion can't be applied until the user fills
+ * in the number or chooses the wording without one.
+ */
 export function checkUnfilledGap(_before: string, after: string): ProposalFlag[] {
   return after.includes(GAP_MARK) ? [{ kind: 'unfilledGap', words: [GAP_MARK] }] : [];
 }

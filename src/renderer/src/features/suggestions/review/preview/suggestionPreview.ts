@@ -13,21 +13,23 @@ import {
 import { needsNumber } from '../../suggestionState';
 
 /*
- * Preview: the page as it would print, with no marks, two ways. All suggested takes every
- * suggestion not dropped as if kept, to judge the whole idea first; What you kept is exactly
- * what Apply would leave. What isn't on the page is said on its row instead (`notes`), and
- * what is can be outlined there (`targets`).
+ * Build the page that Preview shows. It looks as it would print, with no marks. Preview has
+ * two looks. "All suggested" treats every suggestion the user hasn't dropped as kept, so
+ * they can judge all of them together. "What you kept" is exactly what Apply would produce.
+ *
+ * `notes` holds the text for a suggestion's row, such as why it isn't on the page. `targets`
+ * holds the parts of the page to outline for each suggestion that is on it.
  */
 
 export type PreviewLook = 'all' | 'kept';
 
-/** Why a suggestion is or isn't on the preview's page, said on its row. */
+/** The note on a suggestion's row. It says why the suggestion isn't on the page, or how it is shown there. */
 export interface PreviewNote {
   isOnPage: boolean;
   text: string;
 }
 
-/** A part of the clean page a suggestion made, by the preview's own ids on it. */
+/** The kind of thing on the page that a target outlines. */
 export type PreviewPart = 'bullet' | 'item' | 'section' | 'heading';
 
 export interface PreviewTarget {
@@ -37,13 +39,16 @@ export interface PreviewTarget {
 
 export interface SuggestionPreview {
   doc: ResumeData;
-  /** How many are on the page: none kept means the page is the draft as it is. */
+  /** The number of suggestions on the page. When it is 0, the page is the draft unchanged. */
   landedCount: number;
   notes: Map<string, PreviewNote>;
   targets: Map<string, PreviewTarget[]>;
 }
 
-/** Kept with a number still to fill: All suggested can only leave it off; Apply holds it back. */
+/**
+ * The note for a suggestion left off the page because it still needs a number. "All
+ * suggested" leaves one off only when it has no wording without a number to show instead.
+ */
 const HELD_NOTES: Record<PreviewLook, string> = {
   all: 'needs a number',
   kept: 'held back for its number',
@@ -62,9 +67,9 @@ export function buildSuggestionPreview(
 }
 
 /**
- * A suggestion as All suggested shows it: kept, a number to fill swapped for the wording
- * that needs none, facts still to confirm shown as written. Dropped and out-of-date ones
- * stay as they are.
+ * Return a suggestion as "All suggested" shows it: as if the user kept it. Text that still
+ * needs a number uses the wording without one, and unconfirmed facts show as the assistant
+ * wrote them. A dropped or out-of-date suggestion is returned unchanged.
  */
 function takeAsKept(proposal: Proposal, notes: Map<string, PreviewNote>): Proposal {
   if (proposal.isStale || proposal.status === 'rejected') return proposal;
@@ -122,7 +127,10 @@ function takeWithoutNumbers(proposal: Proposal): { proposal: Proposal; note: str
   };
 }
 
-/** Each one Apply would leave off, and why, numbered as the list numbers them. */
+/**
+ * Add a note for each suggestion that isn't on the page, saying why. A note that names
+ * another suggestion uses that suggestion's number in the list.
+ */
 function noteWhatIsLeftOut(
   plan: ApplyPlan,
   proposals: readonly Proposal[],
@@ -149,7 +157,11 @@ function noteWhatIsLeftOut(
   }
 }
 
-/** The landed ones laid in one at a time, in the order Apply lands them, so each knows its parts. */
+/**
+ * Apply the suggestions to the draft one at a time, in the order Apply uses, and find the
+ * parts of the page each one changed. Applying them one at a time shows which ids each
+ * suggestion added.
+ */
 function layInLanded(draft: ResumeData, landed: readonly Proposal[]) {
   const createdIdsByProposal = new Map<string, string[]>();
   let doc = draft;
@@ -171,7 +183,10 @@ function layInLanded(draft: ResumeData, landed: readonly Proposal[]) {
   return { doc, targets };
 }
 
-/** What of the draft a suggestion is about, by id: a reorder of bullets outlines the entry. */
+/**
+ * Return the ids of what a change affects in the draft, to outline it on the page. For a
+ * new order of bullets, that is their entry.
+ */
 function readAboutIds(change: ProposalChange): string[] {
   switch (change.kind) {
     case 'rewrite':
@@ -190,7 +205,7 @@ function readAboutIds(change: ProposalChange): string[] {
   }
 }
 
-/** Sections whose heading alone is what changed: renamed, or moved in the sections' order. */
+/** Return the ids of sections that a change renames or moves. Only their headings are outlined. */
 function readHeadingIds(change: ProposalChange): string[] {
   if (change.kind === 'rename') return [change.sectionId];
   if (change.kind === 'reorder' && change.place.unit === 'sections') {
@@ -199,7 +214,10 @@ function readHeadingIds(change: ProposalChange): string[] {
   return [];
 }
 
-/** Which part of the page an id is: a section, an entry or line, or a bullet; none when gone. */
+/**
+ * Find what an id belongs to on the page: a section, an entry or line, or a bullet. Returns
+ * an empty list when it is no longer on the page.
+ */
 function locateTarget(doc: ResumeData, id: string): PreviewTarget[] {
   for (const section of doc.sections) {
     if (section.id === id) return [{ part: 'section', id }];

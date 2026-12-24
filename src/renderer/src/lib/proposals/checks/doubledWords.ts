@@ -15,13 +15,16 @@ function placeWords(text: string): PlacedWord[] {
   }));
 }
 
-/** Rough on purpose: "reduced" and "reduce" share "reduc", which is all this needs. */
+/**
+ * Cut a common ending off a word, so that two forms of it compare as equal. "Reduced" and
+ * "reduce" both become "reduc". The result doesn't have to be a real word.
+ */
 function stemWord(word: string): string {
   const lower = word.toLowerCase();
   return lower.length > 4 ? lower.replace(/(ing|ed|es|e|s|d)$/, '') : lower;
 }
 
-/** Where in `after` the edit put new text. */
+/** Return the start and end positions in `after` of each piece of text the edit added. */
 function findAddedRanges(before: string, after: string): [number, number][] {
   const ranges: [number, number][] = [];
   let at = 0;
@@ -34,8 +37,9 @@ function findAddedRanges(before: string, after: string): [number, number][] {
 }
 
 /**
- * The same word, or the same word in another form, twice in a row where the edit joined
- * old text to new: "Reduced reduce", "the the". Doubles the user wrote stay theirs.
+ * Flag a word that appears twice in a row, in the same form or another one, such as "the
+ * the" or "Reduced reduce". Only a pair with a word the edit added is flagged. A pair that
+ * was already in the user's text is not.
  */
 export function checkDoubledWords(before: string, after: string): ProposalFlag[] {
   const added = findAddedRanges(before, after);
