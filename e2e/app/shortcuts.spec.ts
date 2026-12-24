@@ -26,6 +26,17 @@ async function importResume(page: Page) {
   await expect(page.getByText('Imported. Check the sections in the sidebar.')).toBeVisible();
 }
 
+/**
+ * Waits until the browser has drawn the page. Radix adds a dialog to the page a few
+ * milliseconds before the dialog listens for Escape, so a test can press Escape too early. A
+ * person cannot, because the dialog is not on the screen yet.
+ */
+async function waitUntilDrawn(page: Page) {
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+  );
+}
+
 test('Ctrl+/ opens the sheet, and keys pressed in its search say what they do', async () => {
   const { page, errors } = mosaic();
   await page.getByRole('button', { name: /Blank resume/ }).click();
@@ -114,11 +125,13 @@ test('the app’s own keys reach it: export, import, zoom and a new section', as
 
   await page.keyboard.press('Control+e');
   await expect(page.getByRole('dialog', { name: /^Export/ })).toBeVisible();
+  await waitUntilDrawn(page);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', { name: /^Export/ })).toHaveCount(0);
 
   await page.keyboard.press('Control+o');
   await expect(page.getByRole('dialog', { name: 'Import' })).toBeVisible();
+  await waitUntilDrawn(page);
   await page.keyboard.press('Escape');
 
   const zoom = page.getByRole('button', { name: 'Reset zoom' });
