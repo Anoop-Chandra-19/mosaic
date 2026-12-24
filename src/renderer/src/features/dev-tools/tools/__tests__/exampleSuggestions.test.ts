@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { makeProposal } from '@/features/suggestions/proposals/__tests__/proposalFixtures';
-import { applyProposalsToResume } from '@/features/suggestions/proposals/apply/applyProposalsToResume';
-import { checkProposal } from '@/features/suggestions/proposals/checks/checkProposal';
-import { resolveProposal } from '@/features/suggestions/proposals/reviewedChange';
-import { validateProposal } from '@/features/suggestions/proposals/validateProposal';
+import { makeProposal } from '@/lib/proposals/__tests__/proposalFixtures';
+import { applyProposalsToResume } from '@/lib/proposals/applyProposalsToResume';
+import { checkProposal } from '@/lib/proposals/checks/checkProposal';
+import { resolveProposal } from '@/lib/proposals/reviewedChange';
+import { validateProposal } from '@/lib/proposals/validateProposal';
 import type { ProposalFlagKind } from '@/types/agentProposal';
 import { createExampleResume } from '../exampleResume';
 import {

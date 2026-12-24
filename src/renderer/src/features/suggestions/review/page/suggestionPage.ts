@@ -3,12 +3,12 @@ import { readShowPlaceId, readTextPlaceId } from '@/lib/resume/proposalAnchor';
 import type { Proposal, ProposalChange, ProposalVersion, ShowPlace } from '@/types/agentProposal';
 import type { ResumeData } from '@shared/types/resume';
 import { layInProposal } from '../../proposals/apply/layInProposal';
-import { readActiveVersion } from '../../proposals/proposalVersions';
+import { readActiveVersion } from '@/lib/proposals/proposalVersions';
 import {
   findUnconfirmedFacts,
   listNewEntries,
   resolveChange,
-} from '../../proposals/reviewedChange';
+} from '@/lib/proposals/reviewedChange';
 import { readBulletFlags, readWholeChangeFlags } from '../../suggestionState';
 
 /** How a mark is drawn on the page: changed words, added text, or text being hidden. */

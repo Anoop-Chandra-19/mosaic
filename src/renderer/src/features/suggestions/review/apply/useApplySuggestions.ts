@@ -18,7 +18,7 @@ import {
   placeSuggestion,
 } from '../../proposals/describeSuggestion';
 import { planApply } from '../../proposals/apply/planApply';
-import { readActiveVersion } from '../../proposals/proposalVersions';
+import { readActiveVersion } from '@/lib/proposals/proposalVersions';
 import type { AppliedResult } from './ApplyResult';
 import {
   chooseDefaultHistory,

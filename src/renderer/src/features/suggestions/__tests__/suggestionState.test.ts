@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Proposal, ProposalVersion } from '@/types/agentProposal';
-import { makeProposal, rewrite } from '../proposals/__tests__/proposalFixtures';
+import { makeProposal, rewrite } from '@/lib/proposals/__tests__/proposalFixtures';
 import { labelLateAddition, labelSuggestionState } from '../suggestionState';
 
 const B1 = 'Assisted in migrating billing to Postgres';

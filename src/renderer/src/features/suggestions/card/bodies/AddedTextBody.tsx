@@ -10,7 +10,7 @@ import {
   clearProposalEdit,
   fillProposalNumber,
 } from '../../proposals/proposalActions';
-import { resolveChange } from '../../proposals/reviewedChange';
+import { resolveChange } from '@/lib/proposals/reviewedChange';
 import { BackLink, Caption, CaptionNote, CaptionTag, TagLine } from './BodyParts';
 import { readFlaggedWords } from '../text/describeFlag';
 import { GapField } from '../text/GapField';

@@ -3,9 +3,9 @@ import { CheckIcon } from '@phosphor-icons/react';
 import { AppButton, AppTextarea, Text } from '@/components/ui-kit';
 import { ShortcutKeys } from '@/components/ShortcutKeys';
 import type { Proposal, ProposalChange, ProposalVersion } from '@/types/agentProposal';
-import { GAP_MARK } from '../../proposals/checks/unfilledGap';
+import { GAP_MARK } from '@/lib/proposals/checks/unfilledGap';
 import { checkProposalEdit, editProposal } from '../../proposals/proposalActions';
-import { resolveChange } from '../../proposals/reviewedChange';
+import { resolveChange } from '@/lib/proposals/reviewedChange';
 import { SuggestionFlags } from './SuggestionFlags';
 
 /** How the gap reads while typing, so it can be kept, filled or written around. */

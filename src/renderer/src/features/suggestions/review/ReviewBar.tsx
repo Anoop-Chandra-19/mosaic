@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 import type { ResumePreviewMeta } from '@/types/preview';
 import type { Proposal } from '@/types/agentProposal';
 import { acceptProposals, rejectProposals } from '../proposals/proposalActions';
-import { readActiveVersion } from '../proposals/proposalVersions';
+import { readActiveVersion } from '@/lib/proposals/proposalVersions';
 import type { PreviewLook } from './preview/suggestionPreview';
 import type { ReviewMode } from './ReviewInspector';
 import { readSuggestionState, type SuggestionState } from '../suggestionState';

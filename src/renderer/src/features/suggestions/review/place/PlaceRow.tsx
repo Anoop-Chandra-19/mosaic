@@ -3,8 +3,8 @@ import { AppButton, Text } from '@/components/ui-kit';
 import { cn } from '@/lib/utils';
 import type { Proposal } from '@/types/agentProposal';
 import type { ResumeData } from '@shared/types/resume';
-import { readActiveVersion } from '../../proposals/proposalVersions';
-import { findUnconfirmedFacts } from '../../proposals/reviewedChange';
+import { readActiveVersion } from '@/lib/proposals/proposalVersions';
+import { findUnconfirmedFacts } from '@/lib/proposals/reviewedChange';
 import {
   FLAG_LABELS,
   labelSuggestionState,

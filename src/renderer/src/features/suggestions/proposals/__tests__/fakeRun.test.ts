@@ -4,7 +4,7 @@ import type { Proposal, ProposalChange } from '@/types/agentProposal';
 // The real main-process database code over SQLite in memory, minus the IPC hop.
 import { openDatabase, type Database } from '../../../../../../main/db/connection';
 import { createDbHandlers, settle } from '../../../../../../main/ipc/dbHandlers';
-import { makeResume, rewrite } from './proposalFixtures';
+import { makeResume, rewrite } from '@/lib/proposals/__tests__/proposalFixtures';
 
 const db = vi.hoisted(() => ({ current: undefined as MosaicDb | undefined }));
 vi.mock('@/lib/services/mosaicDb', async (importOriginal) => ({
@@ -34,9 +34,9 @@ const {
   stageProposals,
 } = await import('../proposalActions');
 const { applyAcceptedProposals } = await import('../apply/applyAcceptedProposals');
-const { listNewContentIds } = await import('../newContentIds');
-const { findUnconfirmedFacts, resolveChange } = await import('../reviewedChange');
-const { readActiveVersion } = await import('../proposalVersions');
+const { listNewContentIds } = await import('@/lib/proposals/newContentIds');
+const { findUnconfirmedFacts, resolveChange } = await import('@/lib/proposals/reviewedChange');
+const { readActiveVersion } = await import('@/lib/proposals/proposalVersions');
 
 let sqlite: Database;
 

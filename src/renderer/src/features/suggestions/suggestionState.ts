@@ -9,7 +9,7 @@ import {
   readActiveVersion,
   readNewestVersion,
   readVersionNumber,
-} from './proposals/proposalVersions';
+} from '@/lib/proposals/proposalVersions';
 
 /** Each check's name, as the card and the list show it. */
 export const FLAG_LABELS: Record<ProposalFlagKind, string> = {

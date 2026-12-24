@@ -1,7 +1,6 @@
-import type { StagedChange } from '@/features/suggestions/proposals/proposalActions';
 import { isPlaceShown, readOrder, readShowPlaceId } from '@/lib/resume/proposalAnchor';
 import type { HandleKind } from '@shared/agent-tools/handleKinds';
-import type { OrderPlace, ShowPlace } from '@/types/agentProposal';
+import type { OrderPlace, ShowPlace, StagedChange } from '@/types/agentProposal';
 import type { ResumeData } from '@shared/types/resume';
 import type { AgentToolRun, ToolCallContext } from '../tool-run/agentToolRun';
 import {

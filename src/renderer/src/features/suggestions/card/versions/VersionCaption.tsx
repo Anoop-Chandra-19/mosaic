@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Proposal, ProposalVersion } from '@/types/agentProposal';
-import { readNewestVersion, readVersionNumber } from '../../proposals/proposalVersions';
+import { readNewestVersion, readVersionNumber } from '@/lib/proposals/proposalVersions';
 import { Caption, CaptionNote, CaptionTag } from '../bodies/BodyParts';
 
 interface VersionCaptionProps {

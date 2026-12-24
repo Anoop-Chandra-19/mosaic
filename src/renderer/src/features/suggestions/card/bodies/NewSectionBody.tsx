@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 import type { ProposalVersion } from '@/types/agentProposal';
 import type { ResumeData } from '@shared/types/resume';
 import { renameProposedSection } from '../../proposals/proposalActions';
-import { listNewEntries, resolveChange } from '../../proposals/reviewedChange';
+import { listNewEntries, resolveChange } from '@/lib/proposals/reviewedChange';
 import { readWholeChangeFlags } from '../../suggestionState';
 import { readFlaggedWords } from '../text/describeFlag';
 import { SuggestionFlags } from '../text/SuggestionFlags';

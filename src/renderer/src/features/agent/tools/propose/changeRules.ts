@@ -1,5 +1,5 @@
-import { checkProposal } from '@/features/suggestions/proposals/checks/checkProposal';
-import { validateProposal } from '@/features/suggestions/proposals/validateProposal';
+import { checkProposal } from '@/lib/proposals/checks/checkProposal';
+import { validateProposal } from '@/lib/proposals/validateProposal';
 import { readShowPlaceId, readTextPlaceId } from '@/lib/resume/proposalAnchor';
 import type { OrderPlace, ProposalChange, ProposalFlagKind } from '@/types/agentProposal';
 import type { ToolCallContext } from '../tool-run/agentToolRun';

@@ -1,7 +1,7 @@
 import { createContext } from 'react';
 import type { Proposal, ProposalVersion } from '@/types/agentProposal';
-import { readActiveVersion } from './proposals/proposalVersions';
-import { findUnconfirmedFacts, listNewEntries } from './proposals/reviewedChange';
+import { readActiveVersion } from '@/lib/proposals/proposalVersions';
+import { findUnconfirmedFacts, listNewEntries } from '@/lib/proposals/reviewedChange';
 
 /**
  * The selected suggestion, the version each card shows, and the open entry on each new

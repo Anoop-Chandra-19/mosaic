@@ -1,19 +1,18 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useProposalStore } from '@/stores/proposalStore';
 import { getResumeSnapshot, useResumeStore } from '@/stores/resumeStore';
-import type { ProposalChange, TextPlace } from '@/types/agentProposal';
-import { listNewContentIds } from '../newContentIds';
-import { readActiveVersion } from '../proposalVersions';
+import type { ProposalChange, StagedChange, TextPlace } from '@/types/agentProposal';
+import { listNewContentIds } from '@/lib/proposals/newContentIds';
+import { readActiveVersion } from '@/lib/proposals/proposalVersions';
 import {
   acceptProposals,
   editProposal,
   rejectProposals,
   returnProposals,
   stageProposals,
-  type StagedChange,
 } from '../proposalActions';
-import { buildWorkingCopy } from '../workingCopy';
-import { addText, makeResumeWithLines, rewrite } from './proposalFixtures';
+import { buildWorkingCopy } from '@/lib/proposals/workingCopy';
+import { addText, makeResumeWithLines, rewrite } from '@/lib/proposals/__tests__/proposalFixtures';
 
 const B1 = 'Assisted in migrating billing to Postgres';
 const B2 = 'Reduced p99 latency from 18% to 3% of requests';

@@ -7,7 +7,7 @@ import {
   makeResume,
   makeResumeWithLines,
   rewrite,
-} from './proposalFixtures';
+} from '@/lib/proposals/__tests__/proposalFixtures';
 
 const doc = makeResume();
 const B3 = 'Wrote the on-call runbook for the payments team';

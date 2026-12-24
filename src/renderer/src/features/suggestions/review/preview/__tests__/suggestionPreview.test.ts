@@ -10,7 +10,7 @@ import {
   makeProposal,
   makeResume,
   rewrite,
-} from '../../../proposals/__tests__/proposalFixtures';
+} from '@/lib/proposals/__tests__/proposalFixtures';
 import { buildSuggestionPreview } from '../suggestionPreview';
 
 const B1 = 'Assisted in migrating billing to Postgres';

@@ -1,9 +1,9 @@
 import type { ResumeEntry, SectionKind, SectionLayout } from '@shared/types/resume';
 
 /*
- * What the assistant proposes. Nothing here changes the draft: a proposal waits until the
- * user accepts it, and applying accepted ones is the user's gesture. Shared because main
- * stores proposals once the agent runs there; until then they live in the renderer.
+ * These types describe what the assistant proposes. A proposal doesn't change the draft. It
+ * waits until the user keeps it, and only the user can apply the ones they kept. Proposals
+ * are held in the renderer (`stores/proposalStore.ts`).
  */
 
 /** Text the user wrote: a bullet of an entry, or a line of a lines section (its item). */
@@ -53,8 +53,9 @@ export type SectionContents =
   | { layout: 'lines'; lines: string[] };
 
 /**
- * One change, anchored to the text it was made against (`before`): the text the model
- * read, never the draft's text at staging time, so an edit made since shows as stale.
+ * One change to the resume. `before` is the text the model read, not the draft's text when
+ * the change was staged. If the user edited that text in between, the change is then found
+ * to be out of date.
  */
 export type ProposalChange =
   | {
@@ -62,7 +63,7 @@ export type ProposalChange =
       place: TextPlace;
       before: string;
       after: string;
-      /** The rewrite holds a `{{?}}` the user fills; this is the version that needs none. */
+      /** Set when `after` contains a `{{?}}` for the user to fill. It is the text that needs no number. */
       gap?: NumberGap;
     }
   | {
@@ -96,14 +97,14 @@ export type ProposalChange =
   | {
       kind: 'select';
       place: ShowPlace;
-      /** What the user sees of it: its text, an entry's heading, or a section's label. */
+      /** This is what the user sees of the place: its text, an entry's heading, or a section's label. */
       before: string;
       selected: boolean;
     }
   | {
       kind: 'add';
       place: AddPlace;
-      /** The bullet or line it goes after; null: it goes first. */
+      /** The text goes after this bullet or line. When it is null, the text goes first. */
       afterId: string | null;
       text: string;
       /** Set when `text` contains a `{{?}}` for the user to fill. It is the text that needs no number. */
@@ -112,9 +113,9 @@ export type ProposalChange =
   | {
       kind: 'entry';
       sectionId: string;
-      /** Absent: the entry goes first. */
+      /** The new entry goes after this one. When it is not set, the new entry goes first. */
       afterEntryId?: string;
-      /** Facts the user confirms field by field before it applies. */
+      /** The user confirms each of these facts before the entry can be applied. */
       frame: Pick<ResumeEntry, EntryFact>;
       bullets: string[];
       /** The bullets that hold a `{{?}}`, by the bullet's new id, as in `EntryDraft`. */
@@ -122,9 +123,9 @@ export type ProposalChange =
     }
   | {
       kind: 'section';
-      /** The section it goes after; null: it goes first. */
+      /** The new section goes after this one. When it is null, the new section goes first. */
       afterSectionId: string | null;
-      /** A preset of the Add section menu, or `custom` with the layout its contents need. */
+      /** This is a preset of the Add section menu, or `custom` with the layout its contents need. */
       section: { kind: SectionKind; layout: SectionLayout; label: string };
       /**
        * Its entries or its lines. Null while the assistant has made the section but
@@ -177,22 +178,22 @@ export type DropReason = 'inaccurate' | 'overstated' | 'wrongTone' | 'keepMyWord
  * so "back to the assistant's wording" and "use it anyway" can be undone.
  */
 export interface ProposalReview {
-  /** Their own wording for a rewrite, merge, added text or heading. */
+  /** The user's own wording for a rewrite, merge, added text or heading. */
   userText?: string;
-  /** A new section's heading as they changed it: their words, nothing to confirm. */
+  /** The user's own wording for a new section's heading. It needs no confirming. */
   sectionLabel?: string;
   /**
-   * Added text whose place is gone, put last by them instead: the item it now follows
-   * (null when the list is empty).
+   * Set when the place for added text no longer exists and the user put the text last
+   * instead. It is the id of the item the text now follows, or null when the list is empty.
    */
   placedAfterId?: string | null;
-  /** The number they typed into the gap of a rewrite or added text. */
+  /** The number the user typed into the gap of a rewrite or added text. */
   filledNumber?: string;
-  /** They took the version of a rewrite or added text that needs no number. */
+  /** True when the user chose the wording of a rewrite or added text that needs no number. */
   isWithoutNumber?: boolean;
-  /** The numbers they typed into the gaps of a new entry's bullets, by bullet id. */
+  /** The numbers the user typed into the gaps of a new entry's bullets, by bullet id. */
   filledNumbers?: Record<string, string>;
-  /** The bullets of a new entry whose version without a number they took. */
+  /** The ids of a new entry's bullets for which the user chose the wording that needs no number. */
   withoutNumberIds?: string[];
   /**
    * The facts they confirmed, by the id of the new entry they belong to. The entry is a new
@@ -204,8 +205,9 @@ export interface ProposalReview {
   /** The entries of a new section they left out. The rest of the section is kept or dropped. */
   leftOutEntryIds?: string[];
   /**
-   * Out of date, but they chose to review it against their edited bullet: its text now
-   * (both texts for a merge), which the suggestion replaces instead.
+   * Set when the suggestion was out of date and the user chose to review it anyway. It is
+   * the current text of their bullet or heading, or both texts for a merge. The suggestion
+   * replaces this text instead of `before`.
    */
   rebasedBefore?: string | [string, string];
 }
@@ -220,6 +222,14 @@ export type ProposalChangeKind = ProposalChange['kind'];
 
 /** Which tool made it: `replace` makes ordinary rewrites, one per bullet it touches. */
 export type ProposalSource = ProposalChangeKind | 'replace';
+
+/** A change that a run asks to stage, before it becomes a suggestion or updates one. */
+export interface StagedChange {
+  change: ProposalChange;
+  source: ProposalSource;
+  /** The model's one-line reason, shown on the card. */
+  reason?: string;
+}
 
 export type ProposalStatus = 'pending' | 'accepted' | 'rejected' | 'applied';
 
@@ -287,8 +297,11 @@ export interface Proposal {
    * `rejected`: the user dropped the whole suggestion.
    */
   status: ProposalStatus;
-  /** Its anchor no longer matches the draft. Rechecked both ways: an undo can bring it back. */
+  /**
+   * True when the suggestion no longer fits the draft with the earlier suggestions applied.
+   * It becomes false again when the suggestion fits again, for example after an undo.
+   */
   isStale: boolean;
-  /** Why the user dropped it, when they said. It belongs to the suggestion, since a drop drops every version. */
+  /** Set when the user said why they dropped the suggestion. A drop applies to every version. */
   dropReasons?: DropReasons;
 }

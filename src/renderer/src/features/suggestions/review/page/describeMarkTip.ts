@@ -1,7 +1,7 @@
 import { diffTextsAsPhrases } from '@/lib/resume/changes/diffTextsAsPhrases';
-import { GAP_MARK } from '../../proposals/checks/unfilledGap';
+import { GAP_MARK } from '@/lib/proposals/checks/unfilledGap';
 import { labelSuggestionKind } from '../../proposals/describeSuggestion';
-import { readActiveVersion } from '../../proposals/proposalVersions';
+import { readActiveVersion } from '@/lib/proposals/proposalVersions';
 import { readSuggestionState, type SuggestionState } from '../../suggestionState';
 import type { SuggestionMark, SuggestionMove } from './suggestionPage';
 

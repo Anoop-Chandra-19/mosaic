@@ -1,7 +1,7 @@
 import type { ResumeData } from '@shared/types/resume';
 import { useProposalStore } from '@/stores/proposalStore';
 import { getResumeSnapshot, useResumeStore } from '@/stores/resumeStore';
-import { findOutOfDateIds } from './workingCopy';
+import { findOutOfDateIds } from '@/lib/proposals/workingCopy';
 
 /**
  * Update which of a template's suggestions are out of date. A suggestion can become

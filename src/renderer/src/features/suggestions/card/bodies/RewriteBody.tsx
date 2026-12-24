@@ -7,8 +7,8 @@ import {
   clearProposalEdit,
   fillProposalNumber,
 } from '../../proposals/proposalActions';
-import { readKeptVersion, readVersionNumber } from '../../proposals/proposalVersions';
-import { resolveChange } from '../../proposals/reviewedChange';
+import { readKeptVersion, readVersionNumber } from '@/lib/proposals/proposalVersions';
+import { resolveChange } from '@/lib/proposals/reviewedChange';
 import { VersionCaption } from '../versions/VersionCaption';
 import { readFlaggedWords, readLostWords } from '../text/describeFlag';
 import { GapField } from '../text/GapField';

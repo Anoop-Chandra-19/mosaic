@@ -4,8 +4,8 @@ import { AppButton, Text } from '@/components/ui-kit';
 import { cn } from '@/lib/utils';
 import type { Proposal, ProposalVersion } from '@/types/agentProposal';
 import { keepProposalVersion } from '../../proposals/proposalActions';
-import { readNewestVersion, readVersionNumber } from '../../proposals/proposalVersions';
-import { canKeepVersion } from '../../proposals/reviewedChange';
+import { readNewestVersion, readVersionNumber } from '@/lib/proposals/proposalVersions';
+import { canKeepVersion } from '@/lib/proposals/reviewedChange';
 import { summarizeVersion } from './versionWords';
 
 /*

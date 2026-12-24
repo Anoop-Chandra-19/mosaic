@@ -3,7 +3,7 @@ import { Text } from '@/components/ui-kit';
 import { DIFF_MARKS } from '@/features/document-diff/diffMarks';
 import { cn } from '@/lib/utils';
 import { clearProposalEdit } from '../../proposals/proposalActions';
-import { resolveChange } from '../../proposals/reviewedChange';
+import { resolveChange } from '@/lib/proposals/reviewedChange';
 import { BackLink, Caption, CaptionTag, Hint } from './BodyParts';
 import type { SuggestionBodyProps } from './suggestionBodyProps';
 import { SuggestionEditor } from '../text/SuggestionEditor';

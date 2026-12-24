@@ -22,7 +22,7 @@ import {
   rejectProposals,
   returnProposals,
 } from '../proposals/proposalActions';
-import { readActiveVersion, readShownVersion } from '../proposals/proposalVersions';
+import { readActiveVersion, readShownVersion } from '@/lib/proposals/proposalVersions';
 import { ApplyBar } from './apply/ApplyBar';
 import { ApplyResult } from './apply/ApplyResult';
 import { useApplySuggestions } from './apply/useApplySuggestions';

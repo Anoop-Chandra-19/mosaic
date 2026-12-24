@@ -4,8 +4,8 @@ import {
   acceptProposals,
   confirmProposalFact,
 } from '@/features/suggestions/proposals/proposalActions';
-import { readActiveVersion } from '@/features/suggestions/proposals/proposalVersions';
-import { findUnconfirmedFacts } from '@/features/suggestions/proposals/reviewedChange';
+import { readActiveVersion } from '@/lib/proposals/proposalVersions';
+import { findUnconfirmedFacts } from '@/lib/proposals/reviewedChange';
 import { agentService } from '@/lib/services/agentService';
 import { useAgentSettingsStore } from '@/stores/agentSettingsStore';
 import { openConversation } from '@/stores/conversationStore';

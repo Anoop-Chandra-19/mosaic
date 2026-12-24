@@ -1,9 +1,9 @@
 import type { Proposal } from '@/types/agentProposal';
 import type { ResumeData } from '@shared/types/resume';
-import { applyProposalsToResume } from './applyProposalsToResume';
-import { listNewContentIds } from '../newContentIds';
-import { readActiveVersion } from '../proposalVersions';
-import { resolveProposal } from '../reviewedChange';
+import { applyProposalsToResume } from '@/lib/proposals/applyProposalsToResume';
+import { listNewContentIds } from '@/lib/proposals/newContentIds';
+import { readActiveVersion } from '@/lib/proposals/proposalVersions';
+import { resolveProposal } from '@/lib/proposals/reviewedChange';
 
 /** Collect every section, entry, line and bullet id in a document. */
 function listDocumentIds(doc: ResumeData): Set<string> {

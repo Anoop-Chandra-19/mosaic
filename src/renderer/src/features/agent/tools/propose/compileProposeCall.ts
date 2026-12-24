@@ -1,4 +1,4 @@
-import type { StagedChange } from '@/features/suggestions/proposals/proposalActions';
+import type { StagedChange } from '@/types/agentProposal';
 import type { ProposeToolArgs, ProposeToolName } from '@shared/agent-tools/proposeTools';
 import type { ToolCallContext } from '../tool-run/agentToolRun';
 import { applyChangeRules } from './changeRules';

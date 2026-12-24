@@ -1,7 +1,7 @@
 import { findAnchorMismatch } from '@/lib/resume/proposalAnchor';
 import type { Proposal } from '@/types/agentProposal';
 import type { ResumeData } from '@shared/types/resume';
-import { applyProposalsToResume, type AppliedProposals } from './apply/applyProposalsToResume';
+import { applyProposalsToResume, type AppliedProposals } from './applyProposalsToResume';
 import { readActiveVersion } from './proposalVersions';
 import { listWrittenTextIds } from './rewordSuggestion';
 import { resolveChange, resolveProposal } from './reviewedChange';

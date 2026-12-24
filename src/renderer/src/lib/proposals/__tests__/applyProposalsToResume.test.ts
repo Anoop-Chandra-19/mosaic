@@ -7,7 +7,7 @@ import {
   makeResume,
   makeResumeWithLines,
   rewrite,
-} from '../../__tests__/proposalFixtures';
+} from './proposalFixtures';
 
 const B1 = 'Assisted in migrating billing to Postgres';
 const B2 = 'Reduced p99 latency from 18% to 3% of requests';

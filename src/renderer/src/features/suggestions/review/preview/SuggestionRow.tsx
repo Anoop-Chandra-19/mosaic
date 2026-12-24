@@ -4,7 +4,7 @@ import { AppButton, Text } from '@/components/ui-kit';
 import { cn } from '@/lib/utils';
 import type { Proposal, ProposalChange } from '@/types/agentProposal';
 import { labelSuggestionKind } from '../../proposals/describeSuggestion';
-import { readActiveVersion } from '../../proposals/proposalVersions';
+import { readActiveVersion } from '@/lib/proposals/proposalVersions';
 import { FLAG_LABELS, needsNumber, readSuggestionState, STATE_TONES } from '../../suggestionState';
 
 /** What a row is about: its bullet or entry, or for a new entry, the entry's own name. */
