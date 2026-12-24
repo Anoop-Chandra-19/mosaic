@@ -58,10 +58,11 @@ function streamed(...pieces: string[]): Response {
 const sse = (...chunks: RecordedChunk[]) =>
   streamed(...chunks.map((sent) => `data: ${JSON.stringify(sent)}\r\n\r\n`));
 
+/** Google labels a refused streaming request as an event stream, though its body is plain JSON. */
 function failedWith(status: number, error: Record<string, unknown>): Response {
-  return new Response(JSON.stringify({ error: { code: status, ...error } }), {
+  return new Response(JSON.stringify({ error: { code: status, ...error } }, null, 2), {
     status,
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'text/event-stream' },
   });
 }
 
@@ -313,6 +314,31 @@ describe('createGoogleModelProvider', () => {
         message: 'You exceeded your current quota.',
         httpStatus: 429,
       },
+    ],
+    [
+      'spent credits, which share a status with rate limits',
+      failedWith(402, {
+        status: 'RESOURCE_EXHAUSTED',
+        message: 'Your prepayment credits are depleted.',
+      }),
+      {
+        reason: 'quotaExceeded',
+        message: 'Your prepayment credits are depleted.',
+        httpStatus: 402,
+      },
+    ],
+    [
+      'a refusal labelled as JSON',
+      new Response(
+        JSON.stringify({ error: { code: 404, status: 'NOT_FOUND', message: 'No such model.' } }),
+        { status: 404, headers: { 'content-type': 'application/json' } }
+      ),
+      { reason: 'model-not-found', message: 'No such model.', httpStatus: 404 },
+    ],
+    [
+      'a page that is not Google’s JSON',
+      new Response('<html>Bad gateway</html>', { status: 502 }),
+      { reason: 'failed', message: '<html>Bad gateway</html>', httpStatus: 502 },
     ],
     [
       'a missing model',
