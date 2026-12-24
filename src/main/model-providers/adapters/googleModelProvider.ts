@@ -350,16 +350,16 @@ function describeGoogleError(error: unknown): ModelProviderError {
   return { reason: 'failed', message };
 }
 
-/** The SDK puts Google's body in the message as JSON, after a prefix midway through a stream. */
+/**
+ * The SDK puts Google's body in the message as JSON, after a prefix midway through a stream.
+ * Google labels a refused streaming request as an event stream, so the SDK takes that body for
+ * plain text and wraps it in an error of its own. Google's error is then in that one's message.
+ */
 function readErrorBody(sdkMessage: string): GoogleErrorBody {
-  let inner: unknown;
-  try {
-    const body: unknown = JSON.parse(sdkMessage.slice(sdkMessage.indexOf('{')));
-    inner = isRecord(body) ? body.error : undefined;
-  } catch {
-    return { message: sdkMessage, reasons: [] };
-  }
-  if (!isRecord(inner)) return { message: sdkMessage, reasons: [] };
+  const outer = parseErrorObject(sdkMessage);
+  const wrapped = typeof outer?.message === 'string' ? parseErrorObject(outer.message) : undefined;
+  const inner = wrapped ?? outer;
+  if (!inner) return { message: sdkMessage, reasons: [] };
   const details = Array.isArray(inner.details) ? inner.details.filter(isRecord) : [];
   return {
     message: typeof inner.message === 'string' ? inner.message : sdkMessage,
@@ -373,12 +373,28 @@ function readErrorBody(sdkMessage: string): GoogleErrorBody {
   };
 }
 
+/** The `error` object in a JSON body, or undefined when the text holds none. */
+function parseErrorObject(text: string): Record<string, unknown> | undefined {
+  try {
+    const body: unknown = JSON.parse(text.slice(text.indexOf('{')));
+    return isRecord(body) && isRecord(body.error) ? body.error : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function readNamedReason(error: GoogleErrorBody, httpStatus: number): NamedReason | undefined {
+  // Spent credits have the same `status` as a rate limit, but waiting doesn't help.
+  if (httpStatus === 402) return 'quotaExceeded';
+  if (error.status === 'INVALID_ARGUMENT') {
+    return REASON_BY_INVALID_ARGUMENT.find(([matches]) => matches(error))?.[1];
+  }
+  return error.status === undefined ? undefined : REASON_BY_STATUS[error.status];
+}
+
 function sortError(error: GoogleErrorBody, httpStatus: number): ModelProviderError {
   const { message } = error;
-  const reason =
-    error.status === 'INVALID_ARGUMENT'
-      ? REASON_BY_INVALID_ARGUMENT.find(([matches]) => matches(error))?.[1]
-      : error.status && REASON_BY_STATUS[error.status];
+  const reason = readNamedReason(error, httpStatus);
   if (reason === 'rateLimited') {
     const retryAfterMs = readRetryDelayMs(error.retryDelay);
     return retryAfterMs === undefined
