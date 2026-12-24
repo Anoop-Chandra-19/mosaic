@@ -10,6 +10,7 @@
       }
     },
     "JavaScript": {
+      "language_servers": ["typescript-ls", "!vtsls", "!eslint", "..."],
       "formatter": {
         "external": {
           "command": "node",
@@ -18,6 +19,7 @@
       }
     },
     "TypeScript": {
+      "language_servers": ["typescript-ls", "!vtsls", "!eslint", "..."],
       "formatter": {
         "external": {
           "command": "node",
@@ -26,6 +28,7 @@
       }
     },
     "TSX": {
+      "language_servers": ["typescript-ls", "!vtsls", "!eslint", "..."],
       "formatter": {
         "external": {
           "command": "node",
