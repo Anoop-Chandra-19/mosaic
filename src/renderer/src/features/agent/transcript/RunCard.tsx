@@ -33,8 +33,8 @@ import {
 
 /*
  * Shows a run's staged suggestion summary and links to review the changes on the resume page.
- * If the user stopped the run, first asks whether to keep its suggestions. Suggestion state
- * lives in memory, so runs from before an app restart have no card.
+ * If the user stopped the run, first asks whether to keep its suggestions. For a run from
+ * before this session, `conversationStore` reads its suggestions with its messages.
  */
 
 function discardOpen(staged: readonly Proposal[], suggestionsBeforeRun: readonly Proposal[]): void {

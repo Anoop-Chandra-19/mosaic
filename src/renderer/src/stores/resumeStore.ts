@@ -6,6 +6,19 @@ import { storage } from '@/lib/services/storageService';
 import { createEmptyResume } from '@shared/resume/defaultResume';
 import { createHeaderItem, createHeaderLine } from '@shared/resume/resumeHeader';
 import type { Draft } from '@shared/types/db';
+import type { DbErrorCode } from '@shared/types/dbBridge';
+import type { SuggestionChanges } from '@shared/types/suggestionStorage';
+import type { Proposal } from '@/types/agentProposal';
+import { useProposalStore } from './proposalStore';
+import {
+  findSuggestionChanges,
+  listRunSuggestionsByTemplate,
+  listSuggestionsToSave,
+  noteStoredSuggestions,
+  saveAllSuggestions,
+  type ProposalLists,
+  type UnsavedRunLists,
+} from './suggestionSaves';
 import { ExplainedError } from './toastStore';
 import { useUiStore } from './uiStore';
 import type {
@@ -24,7 +37,10 @@ import type {
  * The draft in the editor: one template's document. Every edit bumps `rev` and schedules a
  * save; main stores the draft and the rev together. Documents from outside the editor
  * (opening a template, an import, a restore) arrive through `loadDraft` and are not saved
- * back — main just wrote them.
+ * back, because main just wrote them.
+ *
+ * The assistant's suggestions are saved from here too, because applying them changes the
+ * draft and the suggestions together. `suggestionSaves` works out what to save.
  */
 
 /** A save goes out once typing pauses this long… */
@@ -264,6 +280,7 @@ export const useResumeStore = create<ResumeState>()(
        */
       loadDraft: (draft, options) => {
         cancelPendingSave();
+        failedDraftId = null;
         const doc = draft?.doc ?? createEmptyResume();
         const step = options?.asStep;
         if (step) {
@@ -637,6 +654,12 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 let pendingSince: number | null = null;
 /** Saves run one after another, so `flushDraft` can wait for all of them. */
 let saving: Promise<void> = Promise.resolve();
+/**
+ * The template whose draft couldn't be saved. Its suggestions aren't saved until the draft
+ * is. Some may be marked as applied, and the database would then have neither the suggestion
+ * nor the text it added.
+ */
+let failedDraftId: string | null = null;
 
 function scheduleSave() {
   const now = Date.now();
@@ -652,37 +675,128 @@ function cancelPendingSave() {
   pendingSince = null;
 }
 
-async function save(templateId: string, doc: ResumeData, rev: number) {
+/** What one save writes. It is collected when the save is queued, not when it runs. */
+interface QueuedSave {
+  /** Null when the draft has no unsaved edits. */
+  draft: Draft | null;
+  proposals: ProposalLists;
+  runLists: UnsavedRunLists;
+}
+
+/**
+ * Save the draft, and `changes` to its suggestions when there are any. Returns the reason
+ * when main refuses, and null when the draft was saved.
+ */
+async function writeDraft(
+  { templateId, doc, rev }: Draft,
+  changes?: SuggestionChanges
+): Promise<DbErrorCode | null> {
   try {
-    await storage.drafts.save(templateId, doc, rev);
+    await storage.drafts.save(templateId, doc, rev, changes);
     useResumeStore.setState({ saveFailed: false, savedAt: Date.now() });
+    return null;
   } catch (error) {
-    // A newer draft already came from main (an import or restore landed after this edit
-    // was queued), or the template was deleted: either way this save has nothing to keep.
-    if (error instanceof DbError && (error.code === 'stale-rev' || error.code === 'not-found')) {
-      return;
-    }
+    const code = error instanceof DbError ? error.code : 'internal';
+    // Main already has a newer draft (an import or a restore was written after this edit was
+    // queued), or the template was deleted. In both cases this draft is no longer needed.
+    if (code === 'stale-rev' || code === 'not-found') return code;
     console.error('Could not save the draft', error);
     useResumeStore.setState({ saveFailed: true });
+    return code;
   }
 }
 
 /**
- * Save now whatever is waiting, a failed save included, and resolve with whether the draft
- * is saved once every save so far has landed. Called before anything that reads the draft
- * from main (switching or duplicating a template, an import) and when the window closes.
+ * Save the draft and its template's unsaved suggestions in one transaction. Applying
+ * suggestions changes both. If only one were saved, a suggestion could be lost, or offered
+ * again after it was applied. Returns false when the draft still has to be saved.
  */
-export function flushDraft(): Promise<boolean> {
+async function saveDraft(draft: Draft, save: QueuedSave): Promise<boolean> {
+  const { templateId } = draft;
+  const proposals = save.proposals.get(templateId) ?? [];
+  const changes = findSuggestionChanges(templateId, proposals, save.runLists.get(templateId));
+  if (!changes) return isDraftSettled(await writeDraft(draft));
+  const refusal = await writeDraft(draft, changes);
+  if (refusal === null) {
+    noteStoredSuggestions(templateId, proposals);
+    save.runLists.delete(templateId);
+  }
+  // Main may have refused only the suggestions. That must not stop the user's edits from saving.
+  if (refusal === 'invalid-argument') return isDraftSettled(await writeDraft(draft));
+  return isDraftSettled(refusal);
+}
+
+/** True when the draft was saved, or when main no longer needs it. */
+const isDraftSettled = (refusal: DbErrorCode | null) =>
+  refusal === null || refusal === 'stale-rev' || refusal === 'not-found';
+
+async function runQueuedSave(save: QueuedSave): Promise<void> {
+  if (save.draft) {
+    const isSaved = await saveDraft(save.draft, save);
+    failedDraftId = isSaved ? null : save.draft.templateId;
+  }
+  const failedIds = await saveAllSuggestions(save.proposals, save.runLists, failedDraftId);
+  const { templateId } = useResumeStore.getState();
+  if (templateId !== null && failedIds.includes(templateId)) {
+    useResumeStore.setState({ saveFailed: true });
+  }
+}
+
+/** Queue a save of the draft's unsaved edits and of every unsaved suggestion. */
+function queueSave(runLists: UnsavedRunLists = new Map()): Promise<void> {
   const { templateId, rev, saveFailed } = useResumeStore.getState();
+  let draft: Draft | null = null;
   if (pendingSince !== null || saveFailed) {
     cancelPendingSave();
-    if (templateId !== null) {
-      const doc = getResumeSnapshot();
-      saving = saving.then(() => save(templateId, doc, rev));
-    }
+    if (templateId !== null) draft = { templateId, doc: getResumeSnapshot(), rev };
   }
-  // Read after the saves settle: a draft loaded since starts out saved.
-  return saving.then(() => !useResumeStore.getState().saveFailed);
+  const proposals = listSuggestionsToSave(useProposalStore.getState().byTemplate);
+  saving = saving.then(() => runQueuedSave({ draft, proposals, runLists }));
+  return saving;
+}
+
+/**
+ * Save now whatever is waiting, a failed save included. Resolves with whether the draft is
+ * saved, once every save asked for so far has finished. Called before anything that reads the
+ * draft from main (switching or duplicating a template, an import) and when the window closes.
+ */
+export function flushDraft(): Promise<boolean> {
+  // Read after the saves finish: a draft loaded since then starts out saved.
+  return queueSave().then(() => !useResumeStore.getState().saveFailed);
+}
+
+/**
+ * Save suggestions whenever they change. The save is queued after the code that changed them
+ * has finished. Applying marks the suggestions as applied and then edits the draft, so one
+ * save writes both. Returns a function that stops the saving.
+ */
+export function saveSuggestionsAsTheyChange(): () => void {
+  let isSaveQueued = false;
+  return useProposalStore.subscribe((state, previous) => {
+    if (state.byTemplate === previous.byTemplate || isSaveQueued) return;
+    isSaveQueued = true;
+    queueMicrotask(() => {
+      isSaveQueued = false;
+      void queueSave();
+    });
+  });
+}
+
+/**
+ * Save the suggestions a run has made or changed so far, and the list of which ones they
+ * are. Rejects when they couldn't be saved. The assistant is then told, rather than
+ * believing that it suggested a change which closing Mosaic would lose.
+ */
+export async function saveRunSuggestions(
+  runId: number,
+  ids: ReadonlySet<string>,
+  before: ReadonlyMap<string, Proposal>
+): Promise<void> {
+  const { byTemplate } = useProposalStore.getState();
+  const { templateId } = useResumeStore.getState();
+  const runLists = listRunSuggestionsByTemplate(byTemplate, templateId, { runId, ids, before });
+  await queueSave(runLists);
+  if (runLists.size > 0) throw new Error('The suggestions could not be saved');
 }
 
 export class UnsavedDraftError extends ExplainedError {

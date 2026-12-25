@@ -1,9 +1,10 @@
 import { useEffect } from 'react';
 import { discardEmptySections } from '@/features/suggestions/proposals/proposalActions';
 import { agentService } from '@/lib/services/agentService';
-import { useResumeStore } from '@/stores/resumeStore';
+import { saveRunSuggestions, useResumeStore } from '@/stores/resumeStore';
 import { useRunStore } from '@/stores/runStore';
 import type { AgentToolResult } from '@shared/agent-tools/agentTools';
+import { PROPOSE_TOOLS } from '@shared/agent-tools/proposeTools';
 import type { AgentStart, AgentToolCall } from '@shared/types/agentBridge';
 import { runAgentTool } from './runAgentTool';
 import { createAgentToolRun, type AgentToolRun } from './tool-run/agentToolRun';
@@ -24,6 +25,9 @@ const toolRunById = new Map<number, ToolRunEntry>();
 
 /** Retain each conversation's last run for this session; restarting requires a new read. */
 const lastToolRunByConversation = new Map<number, AgentToolRun>();
+
+const NOT_STORED =
+  'Mosaic could not save this suggestion on the user’s computer, so it may be lost. Tell the user, and do not suggest more changes in this run.';
 
 /** Wait for run registration: the first tool call can arrive before the start response. */
 let starting: Promise<unknown> = Promise.resolve();
@@ -64,10 +68,30 @@ async function answerToolCall(call: AgentToolCall): Promise<AgentToolResult> {
   await starting;
   const entry = toolRunById.get(call.runId);
   if (!entry) throw new Error(`Run ${call.runId} wasn’t asked for from this page`);
-  return runAgentTool(entry.run, call.name, call.args);
+  const result = await runAgentTool(entry.run, call.name, call.args);
+  if (!Object.hasOwn(PROPOSE_TOOLS, call.name)) return result;
+  return storeBeforeAnswering(call.runId, entry.run, result);
 }
 
-/** Keep staged suggestion IDs and retain the run's reading for the next conversation turn. */
+/** Save the run's suggestions, and only then tell the model that they were suggested. */
+async function storeBeforeAnswering(
+  runId: number,
+  run: AgentToolRun,
+  result: AgentToolResult
+): Promise<AgentToolResult> {
+  try {
+    await saveRunSuggestions(runId, run.stagedIds, run.suggestionsBeforeRun);
+    return result;
+  } catch (error) {
+    console.error(`Could not store what run ${runId} suggested`, error);
+    return { ...result, isError: true, content: NOT_STORED };
+  }
+}
+
+/**
+ * Keep staged suggestion IDs and retain the run's reading for the next conversation turn.
+ * Nothing is saved here, because `storeBeforeAnswering` saved the run's list after each call.
+ */
 function endToolRun(runId: number): void {
   const entry = toolRunById.get(runId);
   if (!entry) return;

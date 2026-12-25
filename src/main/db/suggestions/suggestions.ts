@@ -2,6 +2,7 @@ import type { Database } from 'better-sqlite3';
 import type { ResumeData } from '@shared/types/resume';
 import type {
   RunSuggestion,
+  RunSuggestionList,
   RunSuggestionRecords,
   RunSuggestions,
   StoredSuggestion,
@@ -51,9 +52,13 @@ function writeSuggestions(
 function replaceRunSuggestions(
   db: Database,
   templateId: string,
-  { runId, suggestions }: { runId: number; suggestions: RunSuggestion[] }
+  { runId, suggestions }: RunSuggestionList
 ): void {
-  db.prepare('delete from run_suggestions where run_id = ?').run(runId);
+  // The run may also have suggested changes to another template, if the user switched during it.
+  db.prepare('delete from run_suggestions where run_id = ? and template_id = ?').run(
+    runId,
+    templateId
+  );
   const insert = db.prepare(
     `insert into run_suggestions (run_id, suggestion_id, template_id, position, before)
      values (?, ?, ?, ?, ?)`
@@ -141,14 +146,6 @@ function readVersionsHolding(db: Database, suggestionIds: string[]): VersionSugg
   return [...idsByVersion].map(([versionId, ids]) => ({ versionId, suggestionIds: ids }));
 }
 
-const withVersions = (db: Database, suggestions: StoredSuggestion[]): SuggestionRecords => ({
-  suggestions,
-  versions: readVersionsHolding(
-    db,
-    suggestions.map((suggestion) => suggestion.id)
-  ),
-});
-
 /** A template's suggestions, applied and dropped ones included. */
 export function listSuggestions(db: Database, templateId: string): SuggestionRecords {
   return db.transaction(() => {
@@ -158,12 +155,14 @@ export function listSuggestions(db: Database, templateId: string): SuggestionRec
           where template_id = ? order by position`
       )
       .all(templateId);
-    return withVersions(db, suggestions);
+    const suggestionIds = suggestions.map((suggestion) => suggestion.id);
+    return { suggestions, versions: readVersionsHolding(db, suggestionIds) };
   })();
 }
 
 interface RunSuggestionRow extends RunSuggestion {
   runId: number;
+  templateId: string;
   isStopDecided: 0 | 1;
 }
 
@@ -179,28 +178,17 @@ function groupByRun(rows: RunSuggestionRow[]): RunSuggestions[] {
 
 /**
  * What these runs suggested, for their cards in a conversation. The suggestions can belong
- * to any template, open or not.
+ * to any template, open or not, and `listSuggestions` reads them.
  */
 export function listRunSuggestions(db: Database, runIds: number[]): RunSuggestionRecords {
-  const ids = JSON.stringify(runIds);
-  return db.transaction(() => {
-    const rows = db
-      .prepare<[string], RunSuggestionRow>(
-        `select rs.run_id as runId, r.is_stop_decided as isStopDecided,
-                rs.suggestion_id as suggestionId, rs.before
-           from run_suggestions rs join runs r on r.id = rs.run_id
-          where rs.run_id in (select value from json_each(?))
-          order by rs.run_id, rs.position`
-      )
-      .all(ids);
-    const suggestions = db
-      .prepare<[string], StoredSuggestion>(
-        `select id, template_id as templateId, body from suggestions
-          where id in (select suggestion_id from run_suggestions
-                        where run_id in (select value from json_each(?)))
-          order by template_id, position`
-      )
-      .all(ids);
-    return { runs: groupByRun(rows), ...withVersions(db, suggestions) };
-  })();
+  const rows = db
+    .prepare<[string], RunSuggestionRow>(
+      `select rs.run_id as runId, r.is_stop_decided as isStopDecided,
+              rs.template_id as templateId, rs.suggestion_id as suggestionId, rs.before
+         from run_suggestions rs join runs r on r.id = rs.run_id
+        where rs.run_id in (select value from json_each(?))
+        order by rs.run_id, rs.template_id, rs.position`
+    )
+    .all(JSON.stringify(runIds));
+  return { runs: groupByRun(rows), templateIds: [...new Set(rows.map((row) => row.templateId))] };
 }

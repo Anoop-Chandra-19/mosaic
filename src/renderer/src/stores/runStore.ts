@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
+import { storage } from '@/lib/services/storageService';
 import type { AgentRunEnvelope } from '@shared/types/agentBridge';
 import type { AgentRunEvent } from '@shared/types/agentRunEvents';
 import type { ModelProviderError } from '@shared/types/modelReply';
@@ -9,8 +10,10 @@ import type { RunPart } from '@/types/agentRunView';
 /*
  * The run under way, as its events tell it, kept apart from `conversationStore` so
  * streaming never re-renders the transcript. When the run ends and the stored log has it,
- * the live copy is dropped. Also each run's staged suggestions, in memory until the
- * agent's tables keep them.
+ * the live copy is dropped.
+ *
+ * This store also lists the suggestions each run made or changed, for the run's card in the
+ * conversation. `suggestionLoading` reads the lists of earlier runs from the database.
  */
 
 export interface RunRetry {
@@ -61,8 +64,14 @@ interface RunState {
     suggestionIds: string[],
     suggestionsBeforeRun?: Proposal[]
   ) => void;
-  /** Runs the user stopped and has said what to do with what they staged. */
+  /** Add an earlier run's suggestions, read from the database. A run already here is not changed. */
+  addLoadedRun: (
+    runId: number,
+    stored: { ids: string[]; before: Proposal[]; isStopDecided: boolean }
+  ) => void;
+  /** Runs the user stopped, and then chose to keep or discard what they had suggested. */
   decidedStopRunIds: number[];
+  /** Also writes it to the database, so the user isn't asked again after a restart. */
   noteStopDecided: (runId: number) => void;
 }
 
@@ -166,7 +175,7 @@ function applyRunEvent(run: LiveRun, event: AgentRunEvent): void {
 }
 
 export const useRunStore = create<RunState>()(
-  immer((set) => ({
+  immer((set, get) => ({
     live: null,
 
     followRunEvent: (envelope) =>
@@ -190,11 +199,26 @@ export const useRunStore = create<RunState>()(
         state.suggestionsBeforeRun[runId] = suggestionsBeforeRun;
       }),
 
+    addLoadedRun: (runId, { ids, before, isStopDecided }) =>
+      set((state) => {
+        if (runId in state.stagedIdsByRun) return;
+        state.stagedIdsByRun[runId] = ids;
+        state.suggestionsBeforeRun[runId] = before;
+        if (isStopDecided) state.decidedStopRunIds.push(runId);
+      }),
+
     decidedStopRunIds: [],
 
-    noteStopDecided: (runId) =>
+    noteStopDecided: (runId) => {
+      if (get().decidedStopRunIds.includes(runId)) return;
       set((state) => {
-        if (!state.decidedStopRunIds.includes(runId)) state.decidedStopRunIds.push(runId);
-      }),
+        state.decidedStopRunIds.push(runId);
+      });
+      storage.suggestions
+        .markStopDecided(runId)
+        .catch((error: unknown) =>
+          console.error('Could not store the choice about a stopped run', error)
+        );
+    },
   }))
 );

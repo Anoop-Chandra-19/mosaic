@@ -29,16 +29,17 @@ let stopWatching: (() => void) | null = null;
 
 /**
  * Rechecks the open draft's proposals whenever its document changes: an edit, undo, import,
- * restore, or opening another template. Started by the first proposal staged, so with the
- * assistant unused, nothing watches.
+ * restore, or opening another template. `main.tsx` calls this at launch. Staging calls it too,
+ * for tests that don't launch the app. Only the first call does anything.
  */
 export function watchProposalAnchors(): void {
   stopWatching ??= useResumeStore.subscribe((state, previous) => {
-    const isSameDocument =
-      state.templateId === previous.templateId && state.sections === previous.sections;
+    const { templateId, sections } = state;
+    const isSameDocument = templateId === previous.templateId && sections === previous.sections;
+    if (isSameDocument || templateId === null) return;
+    // Copying the resume on every edit is only worth it when it has suggestions to check.
+    if (!useProposalStore.getState().byTemplate[templateId]?.length) return;
     // Pass the snapshot. The store's state holds functions, which can't be copied.
-    if (!isSameDocument && state.templateId) {
-      recheckProposals(state.templateId, getResumeSnapshot());
-    }
+    recheckProposals(templateId, getResumeSnapshot());
   });
 }

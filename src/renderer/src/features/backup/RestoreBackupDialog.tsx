@@ -19,6 +19,7 @@ import { formatCount } from '@/lib/formatCount';
 import { easeHeightChanges } from '@/lib/motion/easeHeightChanges';
 
 import { cn } from '@/lib/utils';
+import { useAgentSettingsStore } from '@/stores/agentSettingsStore';
 import { useDialog, useOverlayStore } from '@/stores/overlayStore';
 import { attempt, showToast } from '@/stores/toastStore';
 import { useTemplateStore } from '@/stores/templateStore';
@@ -60,6 +61,8 @@ function RestoreForm({ backup, onDone }: { backup: OpenedBackup; onDone: () => v
   const localCount = useTemplateStore((s) => s.templates.length);
   const importBundle = useTemplateStore((s) => s.importBundle);
   const closeSurface = useOverlayStore((s) => s.closeSurface);
+  // While the assistant is off, nothing in the app mentions suggestions.
+  const isAssistantOn = useAgentSettingsStore((s) => s.enabled);
   const [mode, setMode] = useState<ImportMode>('as-new-template');
   const [restoring, setRestoring] = useState(false);
 
@@ -135,7 +138,7 @@ function RestoreForm({ backup, onDone }: { backup: OpenedBackup; onDone: () => v
               value="restore-all"
               selected={mode}
               label="Replace everything"
-              description={`Deletes the ${formatCount(localCount, 'template')} here, history included, and rebuilds Mosaic from the backup.`}
+              description={`Deletes the ${formatCount(localCount, 'template')} here, ${isAssistantOn ? 'history and suggestions' : 'history'} included, and rebuilds Mosaic from the backup.`}
             />
           </AppRadioGroup>
         )}

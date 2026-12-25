@@ -2,6 +2,7 @@ import { use, useSyncExternalStore } from 'react';
 import type { ImportMode } from '@shared/types/bundle';
 import type { AppliedHistory, NamingMode, SnapshotOccasion, VersionMeta } from '@shared/types/db';
 import type { ResumeData } from '@shared/types/resume';
+import type { SuggestionChanges } from '@shared/types/suggestionStorage';
 import { getDb } from './mosaicDb';
 import { createReadCache, type Change } from './readCache';
 
@@ -72,8 +73,11 @@ export const storage = {
   drafts: {
     /** Another template's stored draft. The open template's is the editor's. */
     get: (templateId: string) => cache.read('draft', templateId),
-    save: (templateId: string, doc: ResumeData, rev: number) =>
-      writeAndRefresh(getDb().drafts.save(templateId, doc, rev), () => [changed.draft(templateId)]),
+    /** With `suggestions`, the draft and those changes are saved together, or neither is. */
+    save: (templateId: string, doc: ResumeData, rev: number, suggestions?: SuggestionChanges) =>
+      writeAndRefresh(getDb().drafts.save(templateId, doc, rev, suggestions), () => [
+        changed.draft(templateId),
+      ]),
     importInto: (templateId: string, doc: ResumeData, from: string, isRecorded: boolean) =>
       writeAndRefresh(getDb().drafts.importInto(templateId, doc, from, isRecorded), () => [
         changed.draft(templateId),
@@ -114,6 +118,20 @@ export const storage = {
         changed.version(),
         changed.history(restored.templateId),
       ]),
+  },
+
+  /**
+   * The assistant's suggestions. They are not cached here: `proposalStore` and `runStore` keep
+   * them in memory after the first read.
+   */
+  suggestions: {
+    list: async (templateId: string) => getDb().suggestions.list(templateId),
+    listForRuns: async (runIds: number[]) => getDb().suggestions.listForRuns(runIds),
+    save: async (templateId: string, changes: SuggestionChanges) =>
+      getDb().suggestions.save(templateId, changes),
+    recordVersion: async (versionId: string, suggestionIds: string[]) =>
+      getDb().suggestions.recordVersion(versionId, suggestionIds),
+    markStopDecided: async (runId: number) => getDb().suggestions.markStopDecided(runId),
   },
 
   bundles: {
