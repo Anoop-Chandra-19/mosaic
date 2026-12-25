@@ -18,7 +18,10 @@ import type { ProposeTool } from './toolReadings';
  * apply each group's supplied order. Groups already in document order do not change,
  * so listing "e1" before its bullets can reorder only the bullets.
  * Reorder a whole list or a contiguous subset within its existing slots, leaving other
- * items in place. Refuse noncontiguous subsets as ambiguous and report the current list.
+ * items in place. Models often leave out hidden items, since those aren't on the page. An
+ * order that leaves out only hidden items is accepted: each one stays after the item it
+ * follows now, and the page is the same wherever it goes. Refuse an order that leaves out
+ * a visible item between the ones it names, because the page depends on where that goes.
  * Each changed list becomes a separate suggestion.
  */
 
@@ -82,11 +85,26 @@ function groupByList(context: ToolCallContext, order: string[]): FoundLists {
   return lists.length ? { lists } : { problem: TOOL_FACTS.orderEmpty };
 }
 
+const isHidden = (doc: ResumeData, list: NamedList, id: string) =>
+  isPlaceShown(doc, placeInList(list.place, list.kind, id)) === false;
+
 /** "b2", or "b2 (hidden)" for one left off the page, which still counts in its list. */
 function describeItem(run: AgentToolRun, doc: ResumeData, list: NamedList, id: string) {
   const [handle] = handlesOf(run, [id]);
-  const isShown = isPlaceShown(doc, placeInList(list.place, list.kind, id)) !== false;
-  return isShown ? handle : `${handle} (hidden)`;
+  return isHidden(doc, list, id) ? `${handle} (hidden)` : handle;
+}
+
+/**
+ * Return `named` with each left-out item placed after the item it follows in `span`. The
+ * span is the part of the list from the first named item to the last, so every left-out
+ * item in it follows another one.
+ */
+function placeLeftOutItems(span: string[], named: string[]): string[] {
+  return span.reduce(
+    (order, id, index) =>
+      order.includes(id) ? order : order.toSpliced(order.indexOf(span[index - 1]) + 1, 0, id),
+    named
+  );
 }
 
 /** Compile a list's before/after order, or explain why the requested order is ambiguous. */
@@ -100,9 +118,11 @@ function compileListOrder(
   const keptOrder = before.filter(isNamed);
   if (keptOrder.every((id, index) => id === list.ids[index])) return { before, after: before };
 
-  const slots = before.flatMap((id, index) => (isNamed(id) ? [index] : []));
-  const between = before.slice(slots[0], slots.at(-1)! + 1).filter((id) => !isNamed(id));
-  if (between.length) {
+  const start = before.findIndex(isNamed);
+  const end = before.findLastIndex(isNamed) + 1;
+  const span = before.slice(start, end);
+  const between = span.filter((id) => !isNamed(id));
+  if (between.some((id) => !isHidden(doc, list, id))) {
     const holder = list.holderId && handlesOf(run, [list.holderId])[0];
     return {
       problem: TOOL_FACTS.orderApart(
@@ -113,8 +133,7 @@ function compileListOrder(
       ),
     };
   }
-  const after = [...before];
-  slots.forEach((slot, index) => (after[slot] = list.ids[index]));
+  const after = before.toSpliced(start, span.length, ...placeLeftOutItems(span, list.ids));
   return { before, after };
 }
 
@@ -147,8 +166,8 @@ export const proposeReorder: ProposeTool<'propose_reorder'> = (context, args) =>
     ? []
     : changed.map(({ list, after }) => {
         const holder = list.holderId && handlesOf(context.run, [list.holderId])[0];
-        const order = handlesOf(context.run, after).join(', ');
-        return `Took order as ${describeList(list.kind, holder)}: ${order}.`;
+        const order = after.map((id) => describeItem(context.run, receipt.doc, list, id));
+        return `Took order as ${describeList(list.kind, holder)}: ${order.join(', ')}.`;
       });
   return [{ changes, adjustments, summary: '' }];
 };
