@@ -1,6 +1,9 @@
+import { findMoves } from '@/lib/resume/changes/findMoves';
 import { readSplitHalves } from '@/lib/resume/splitHalves';
 import type { Proposal, ProposalChange, ProposalVersion } from '@/types/agentProposal';
+import type { ResumeData } from '@shared/types/resume';
 import { labelSuggestionKind } from '../../proposals/describeSuggestion';
+import { nameReordered } from '../text/suggestionWords';
 import {
   readKeptVersion,
   readNewestVersion,
@@ -16,7 +19,21 @@ import { resolveChange } from '@/lib/proposals/reviewedChange';
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
-const SUMMARIES: Record<ProposalChange['kind'], (change: ProposalChange) => string> = {
+/** Name what an order moves, with its positions before and after: "Skills 3 → 1". */
+function summarizeOrder(change: ProposalChange, draft: ResumeData): string {
+  if (change.kind !== 'reorder') return '';
+  return findMoves(change.before, change.after)
+    .map(({ id, position, positionBefore }) => {
+      const name = nameReordered(draft, change, id) ?? 'A new item';
+      return `${name} ${positionBefore} → ${position}`;
+    })
+    .join(', ');
+}
+
+const SUMMARIES: Record<
+  ProposalChange['kind'],
+  (change: ProposalChange, draft: ResumeData) => string
+> = {
   rewrite: (change) => (change.kind === 'rewrite' ? change.after : ''),
   merge: (change) => (change.kind === 'merge' ? change.after : ''),
   rename: (change) => (change.kind === 'rename' ? change.after : ''),
@@ -37,17 +54,17 @@ const SUMMARIES: Record<ProposalChange['kind'], (change: ProposalChange) => stri
     const lineCount = change.contents?.lines.length ?? 0;
     return `${label}, with ${plural(lineCount, 'line', 'lines')}`;
   },
-  reorder: labelSuggestionKind,
+  reorder: summarizeOrder,
   select: labelSuggestionKind,
 };
 
 /**
  * Return one line for a version's row in the list: the text it writes, with the user's
- * edits in it, or for a new entry or section, what it holds.
+ * edits in it, for a new entry or section, what it holds, or for a new order, what moves.
  */
-export function summarizeVersion(version: ProposalVersion): string {
+export function summarizeVersion(version: ProposalVersion, draft: ResumeData): string {
   const change = resolveChange(version);
-  return SUMMARIES[change.kind](change);
+  return SUMMARIES[change.kind](change, draft);
 }
 
 /**

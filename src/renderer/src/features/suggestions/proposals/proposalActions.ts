@@ -26,6 +26,11 @@ import {
   undoDecision,
 } from '@/lib/proposals/proposalVersions';
 import {
+  changeOrder,
+  findSuggestionToReorder,
+  type ReorderChange,
+} from '@/lib/proposals/reorderAgain';
+import {
   canKeepProposal,
   canKeepVersion,
   listNewEntries,
@@ -49,6 +54,7 @@ import {
   findTextItem,
   isEmptyNewSection,
   readAddedAmong,
+  readOrder,
 } from '@/lib/resume/proposalAnchor';
 import { useProposalStore } from '@/stores/proposalStore';
 import { getResumeSnapshot, useResumeStore } from '@/stores/resumeStore';
@@ -61,9 +67,9 @@ import { recheckOpenProposals, watchProposalAnchors } from './recheckProposals';
  * `lib/proposals/`, and the opening comment of `proposalVersions.ts` there explains them.
  *
  * A run stages changes here. A change that doesn't fit the working copy is refused. A
- * change to what an earlier suggestion wrote or added updates that suggestion, and any
- * other change becomes a new suggestion. Once the user has kept a version of a suggestion,
- * a later change to it makes a new version.
+ * change to what an earlier suggestion wrote, added or reordered updates that suggestion,
+ * and any other change becomes a new suggestion. Once the user has kept a version of a
+ * suggestion, a later change to it makes a new version.
  *
  * The user keeps, drops or edits proposals. A review edit acts on the version the card
  * shows, which may not be the active one. `recheckProposals` marks a suggestion stale when
@@ -90,11 +96,11 @@ interface ChangedVersion {
   isNewVersion: boolean;
 }
 
-/** A suggestion whose text a staged change rewrote. No new suggestion was made. */
-export interface RewordedSuggestion extends ChangedVersion {
-  /** The suggestion with its new text. When it was removed, the suggestion as it was. */
+/** A suggestion whose text or order a staged change replaced. No new suggestion was made. */
+export interface RevisedSuggestion extends ChangedVersion {
+  /** The suggestion with its new text or order. When it was removed, the suggestion as it was. */
   proposal: Proposal;
-  /** True when the change put back the text the suggestion replaced, which removes it. */
+  /** True when the change put back the text or order the suggestion replaced, which removes it. */
   isRemoved: boolean;
 }
 
@@ -111,7 +117,7 @@ export interface FilledSuggestion extends ChangedVersion {
 export interface StagingResult {
   /** The new suggestions. */
   proposals: Proposal[];
-  reworded: RewordedSuggestion[];
+  revised: RevisedSuggestion[];
   filled: FilledSuggestion[];
   /** `index` is the refused change's position in the staged list, so a run can say which one to fix. */
   refusals: { index: number; refusal: ProposalRefusal }[];
@@ -207,33 +213,74 @@ function putChangedVersion(
 }
 
 /**
- * Put new wording into the suggestion that wrote the text, and run its checks again.
+ * Save a suggestion's new text or order, and run its checks again. `revised` holds the
+ * version it goes into, and the change that version makes now.
  *
- * When the new wording is the text the suggestion replaced, nothing is left to suggest. A
- * suggestion the user hasn't kept is then removed. For a kept suggestion this returns
- * null, and the change becomes a separate suggestion that puts the old text back.
+ * The change is null when it puts back what the suggestion replaced, because then nothing is
+ * left to suggest. A suggestion the user hasn't kept is then removed. For a kept suggestion
+ * this returns null, and the staged change becomes a separate suggestion that puts the old
+ * text or order back.
  */
+function saveRevision(
+  draft: ResumeData,
+  proposals: readonly Proposal[],
+  suggestion: Proposal,
+  target: VersionToChange,
+  revised: { version: ProposalVersion; change: ProposalChange | null },
+  staged: { requestText: string; reason?: string }
+): Omit<RevisedSuggestion, 'index'> | null {
+  const { version, change } = revised;
+  const changed = {
+    before: suggestion,
+    versionId: version.id,
+    isNewVersion: target.kind === 'newVersion',
+  };
+  if (!change) {
+    const isRemoved = suggestion.status === 'pending';
+    return isRemoved ? { ...changed, proposal: suggestion, isRemoved } : null;
+  }
+  const proposal = putChangedVersion(draft, proposals, suggestion, target, {
+    ...staged,
+    version: { ...version, change },
+  });
+  return { ...changed, proposal, isRemoved: false };
+}
+
+/** Put new wording into the suggestion that wrote the text. `saveRevision` says when it is null. */
 function rewordSuggestion(
   draft: ResumeData,
   proposals: readonly Proposal[],
   { writer, edit, target }: SuggestionToReword,
   staged: { requestText: string; reason?: string }
-): Omit<RewordedSuggestion, 'index'> | null {
+): Omit<RevisedSuggestion, 'index'> | null {
   const version = readVersionToChange(target, edit.textId);
-  const changed = {
-    before: writer,
-    versionId: version.id,
-    isNewVersion: target.kind === 'newVersion',
-  };
   const change = rewordChange(version, edit);
-  if (!change) {
-    return writer.status === 'pending' ? { ...changed, proposal: writer, isRemoved: true } : null;
-  }
-  const proposal = putChangedVersion(draft, proposals, writer, target, {
-    ...staged,
-    version: { ...version, change },
-  });
-  return { ...changed, proposal, isRemoved: false };
+  return saveRevision(draft, proposals, writer, target, { version, change }, staged);
+}
+
+/** Join the reasons for two orders of one list, because the card then shows the moves of both. */
+const joinReasons = (earlier: string | undefined, later: string | undefined) =>
+  [...new Set([earlier, later])].filter(Boolean).join(' ') || undefined;
+
+/**
+ * Put a later order into the suggestion that already reorders the list. Returns null when
+ * there is no such suggestion, and when `saveRevision` does.
+ */
+function reorderSuggestion(
+  draft: ResumeData,
+  proposals: readonly Proposal[],
+  later: ReorderChange,
+  staged: { requestText: string; reason?: string }
+): Omit<RevisedSuggestion, 'index'> | null {
+  const suggestion = findSuggestionToReorder(proposals, later);
+  const target = suggestion && findVersionToChange(suggestion);
+  if (!target) return null;
+  const orderBefore = readOrder(buildCopyBefore(draft, proposals, suggestion.id), later.place);
+  if (!orderBefore) return null;
+  const current = readVersionToChange(target);
+  const version = { ...current, reason: joinReasons(current.reason, staged.reason) };
+  const change = changeOrder(version, later, orderBefore);
+  return saveRevision(draft, proposals, suggestion, target, { version, change }, staged);
 }
 
 /**
@@ -269,10 +316,11 @@ function fillOpenSuggestion(
 /**
  * Stage changes as proposals for the open draft. Each change is checked against the
  * working copy, which includes the changes staged before it in this call. A change that
- * doesn't fit is refused. Two kinds of change update an earlier suggestion instead of
- * making a new one: a rewrite of text that the suggestion wrote, and an entry, line or
- * bullet added to a new section or entry that the suggestion makes. Once the user has kept
- * that suggestion, the change makes a new version of it.
+ * doesn't fit is refused. Three kinds of change update an earlier suggestion instead of
+ * making a new one: a rewrite of text that the suggestion wrote, a new order for a list that
+ * the suggestion reorders, and an entry, line or bullet added to a new section or entry that
+ * the suggestion makes. Once the user has kept that suggestion, the change makes a new
+ * version of it.
  *
  * `isFromThisRun` says whether the run staging these changes made a given suggestion.
  * When a change is added to a suggestion that an earlier run made, the card labels the
@@ -286,7 +334,7 @@ export function stageProposals(
   const templateId = openTemplateId();
   const draft = getResumeSnapshot();
   let proposals = listOpenProposals();
-  const result: StagingResult = { proposals: [], reworded: [], filled: [], refusals: [] };
+  const result: StagingResult = { proposals: [], revised: [], filled: [], refusals: [] };
   const isMadeNow = (proposalId: string) =>
     isFromThisRun(proposalId) || result.proposals.some((each) => each.id === proposalId);
   const putProposal = (proposal: Proposal) => {
@@ -314,13 +362,15 @@ export function stageProposals(
       return;
     }
     const toReword = findSuggestionToReword(draft, proposals, change);
-    const reworded =
-      toReword && rewordSuggestion(draft, proposals, toReword, { requestText, reason });
-    if (reworded) {
-      result.reworded.push({ index, ...reworded });
-      const { id } = reworded.proposal;
-      if (reworded.isRemoved) proposals = proposals.filter((each) => each.id !== id);
-      else putProposal(reworded.proposal);
+    const revised =
+      change.kind === 'reorder'
+        ? reorderSuggestion(draft, proposals, change, { requestText, reason })
+        : toReword && rewordSuggestion(draft, proposals, toReword, { requestText, reason });
+    if (revised) {
+      result.revised.push({ index, ...revised });
+      const { id } = revised.proposal;
+      if (revised.isRemoved) proposals = proposals.filter((each) => each.id !== id);
+      else putProposal(revised.proposal);
       return;
     }
     const newContentIds = createNewContentIds(change);
@@ -347,11 +397,11 @@ export function stageProposals(
     result.proposals.push(proposal);
     proposals = [...proposals, proposal];
   });
-  if (result.proposals.length || result.reworded.length || result.filled.length) {
+  if (result.proposals.length || result.revised.length || result.filled.length) {
     watchProposalAnchors();
     useProposalStore.getState().setProposals(templateId, proposals);
     // A dropped suggestion can start from the old wording. It is out of date now.
-    if (result.reworded.length) recheckOpenProposals();
+    if (result.revised.length) recheckOpenProposals();
   }
   return result;
 }

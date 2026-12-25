@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Proposal, ProposalChange, ProposalStatus } from '@/types/agentProposal';
-import { makeProposal, rewrite } from '@/lib/proposals/__tests__/proposalFixtures';
+import { makeProposal, makeResume, rewrite } from '@/lib/proposals/__tests__/proposalFixtures';
 import { describeVersionConsequence, summarizeVersion } from '../versionWords';
 
 const B1 = 'Assisted in migrating billing to Postgres';
@@ -64,7 +64,19 @@ describe('summarizeVersion', () => {
     const [shown] = makeProposal(rewrite('b1', B1, 'Led it'), 'p1', {
       review: { userText: 'Ran the billing move' },
     }).versions;
-    expect(summarizeVersion(shown)).toBe('Ran the billing move');
+    expect(summarizeVersion(shown, makeResume())).toBe('Ran the billing move');
+  });
+
+  it('reads a new order as what it moves, and from where to where', () => {
+    const order: ProposalChange = {
+      kind: 'reorder',
+      place: { unit: 'items', sectionId: 's1' },
+      before: ['e1', 'e2'],
+      after: ['e2', 'e1'],
+    };
+    expect(summarizeVersion(makeProposal(order, 'o').versions[0], makeResume())).toBe(
+      'Lantern Maps 2 → 1'
+    );
   });
 
   it('reads a new entry or section as what it holds, without the entries left out', () => {
@@ -74,7 +86,7 @@ describe('summarizeVersion', () => {
       frame: { title: 'Volunteer Mentor', organization: 'Code for Portland' },
       bullets: ['Mentored new contributors'],
     };
-    expect(summarizeVersion(makeProposal(entry, 'e').versions[0])).toBe(
+    expect(summarizeVersion(makeProposal(entry, 'e').versions[0], makeResume())).toBe(
       'Volunteer Mentor, Code for Portland, with 1 bullet'
     );
     const section: ProposalChange = {
@@ -92,6 +104,6 @@ describe('summarizeVersion', () => {
     const [withOneLeftOut] = makeProposal(section, 'v', {
       review: { leftOutEntryIds: ['v-new3'] },
     }).versions;
-    expect(summarizeVersion(withOneLeftOut)).toBe('Volunteering, with 1 entry');
+    expect(summarizeVersion(withOneLeftOut, makeResume())).toBe('Volunteering, with 1 entry');
   });
 });

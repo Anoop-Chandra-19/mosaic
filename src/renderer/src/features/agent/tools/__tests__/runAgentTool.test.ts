@@ -321,6 +321,23 @@ describe('the order compiler', () => {
     ]);
   });
 
+  it('changes the waiting order of a list it orders again, and removes it when the order is put back', async () => {
+    await readTheResume();
+    await reorder('b3', 'b1', 'b2');
+    // This starts from the order the run just suggested, without another read.
+    expect((await reorder('b2', 'b1')).content).toContain('e1: suggested. Checks: none.');
+    expect(stagedChanges()).toMatchObject([
+      { before: ['b1', 'b2', 'b3'], after: ['b3', 'b2', 'b1'] },
+    ]);
+
+    expect(await reorder('b1', 'b2', 'b3')).toMatchObject({
+      content: 'e1: the order is the user’s own again, so no new order is suggested now.',
+      isError: false,
+    });
+    expect(stagedSuggestions()).toEqual([]);
+    expect([...run.stagedIds]).toEqual([]);
+  });
+
   it('refuses a new order with an item between, naming it, hidden or not', async () => {
     openDraft(withBulletHidden('b2'));
     await readTheResume();

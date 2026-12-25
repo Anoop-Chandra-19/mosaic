@@ -58,8 +58,8 @@ async function stageExampleVersions(): Promise<string> {
   await stageExampleSuggestions();
   const [first] = useProposalStore.getState().byTemplate[openTemplateIdOrThrow()] ?? [];
   if (first) acceptProposals([first.id]);
-  const { reworded, refusals } = stageProposals(EXAMPLE_REQUEST, createExampleSecondVersion());
-  if (refusals.length || !reworded[0]?.isNewVersion) {
+  const { revised, refusals } = stageProposals(EXAMPLE_REQUEST, createExampleSecondVersion());
+  if (refusals.length || !revised[0]?.isNewVersion) {
     throw new Error('Expected the example rewrite to make version 2 of the kept suggestion');
   }
   return 'Staged the example suggestions, kept the first, and made its version 2';

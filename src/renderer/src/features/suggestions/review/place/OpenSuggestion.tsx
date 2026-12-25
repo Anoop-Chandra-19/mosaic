@@ -116,6 +116,7 @@ export function OpenSuggestion({
         <VersionList
           proposal={proposal}
           shown={version}
+          draft={draft}
           onShow={(versionId) => showVersion(proposal.id, versionId)}
         />
         {!proposal.isStale && !hasOwnVersionCaption(version.change) && (

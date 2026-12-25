@@ -56,7 +56,7 @@ describe('a rewrite of text that a waiting rewrite wrote', () => {
     const result = stage(rewrite('b1', LED, 'Led billing to Postgres'));
 
     expect(result.proposals).toEqual([]);
-    expect(result.reworded).toMatchObject([{ index: 0, isRemoved: false }]);
+    expect(result.revised).toMatchObject([{ index: 0, isRemoved: false }]);
     expect(changes()).toMatchObject([
       { kind: 'rewrite', before: B1, after: 'Led billing to Postgres' },
     ]);
@@ -83,7 +83,7 @@ describe('a rewrite of text that a waiting rewrite wrote', () => {
     stage(rewrite('b1', B1, LED));
     const result = stage(rewrite('b1', LED, B1));
 
-    expect(result.reworded).toMatchObject([{ isRemoved: true }]);
+    expect(result.revised).toMatchObject([{ isRemoved: true }]);
     expect(proposals()).toEqual([]);
   });
 
@@ -113,7 +113,7 @@ describe('a rewrite of text that the user kept or worded themselves', () => {
     const result = stage(rewrite('b1', LED, 'Led billing'));
 
     expect(result.proposals).toEqual([]);
-    expect(result.reworded).toMatchObject([{ isNewVersion: true }]);
+    expect(result.revised).toMatchObject([{ isNewVersion: true }]);
     expect(proposals()).toHaveLength(1);
     expect(proposals()[0].versions.map((version) => version.change)).toMatchObject([
       { before: B1, after: LED },
@@ -127,7 +127,7 @@ describe('a rewrite of text that the user kept or worded themselves', () => {
 
     const result = stage(rewrite('b1', LED, B1));
 
-    expect(result.reworded).toEqual([]);
+    expect(result.revised).toEqual([]);
     expect(changes()).toMatchObject([{ after: LED }, { before: LED, after: B1 }]);
   });
 

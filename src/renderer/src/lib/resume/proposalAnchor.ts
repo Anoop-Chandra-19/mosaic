@@ -93,10 +93,12 @@ export function readAddedAmong(doc: ResumeData, place: AddPlace): string[] | und
   return findEntry(doc, place.sectionId, place.entryId)?.bullets.map((bullet) => bullet.id);
 }
 
-const sameList = (a: readonly string[], b: readonly string[]) =>
+/** Check whether two lists hold the same values in the same order. */
+export const isSameOrder = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((value, index) => value === b[index]);
 
-const sameSet = (a: readonly string[], b: readonly string[]) =>
+/** Check whether two lists hold the same ids, in any order. */
+export const hasSameIds = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((value) => b.includes(value));
 
 function compareText(text: string | undefined, before: string): AnchorMismatch | null {
@@ -114,7 +116,7 @@ function findMergeMismatch(
   if (first < 0 || second < 0) return 'unknown-target';
   // The two bullets are no longer next to each other, so they can't be merged.
   if (second !== first + 1) return 'changed-since-read';
-  return sameList([bullets[first].text, bullets[second].text], change.before)
+  return isSameOrder([bullets[first].text, bullets[second].text], change.before)
     ? null
     : 'changed-since-read';
 }
@@ -143,7 +145,7 @@ export function findAnchorMismatch(doc: ResumeData, change: ProposalChange): Anc
     case 'reorder': {
       const ids = readOrder(doc, change.place);
       if (!ids) return 'unknown-target';
-      return sameSet(ids, change.before) ? null : 'changed-since-read';
+      return hasSameIds(ids, change.before) ? null : 'changed-since-read';
     }
     case 'add': {
       const among = readAddedAmong(doc, change.place);
@@ -186,6 +188,12 @@ export function readShowPlaceId(place: ShowPlace): string {
     case 'section':
       return place.sectionId;
   }
+}
+
+/** Return what identifies a list: "sections", or the id of the section or entry that holds it. */
+export function readOrderPlaceId(place: OrderPlace): string {
+  if (place.unit === 'sections') return 'sections';
+  return place.unit === 'bullets' ? place.entryId : place.sectionId;
 }
 
 /**
