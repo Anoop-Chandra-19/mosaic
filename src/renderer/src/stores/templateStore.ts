@@ -3,6 +3,7 @@ import { immer } from 'zustand/middleware/immer';
 import { storage, useStored } from '@/lib/services/storageService';
 import { usePreviewStore } from '@/stores/previewStore';
 import { flushDraft, saveDraftOrStop, useResumeStore } from '@/stores/resumeStore';
+import { forgetLoadedSuggestions, loadTemplateSuggestions } from '@/stores/suggestionLoading';
 import { useUiStore } from '@/stores/uiStore';
 import type { ImportMode, MosaicBundle } from '@shared/types/bundle';
 import type {
@@ -133,6 +134,13 @@ export const useTemplateStore = create<TemplateState>()(
       useResumeStore.getState().loadDraft(draft, asStep ? { asStep } : undefined);
     };
 
+    /** Open a template in the editor, with its suggestions read first so both show at once. */
+    const showTemplate = async (id: string) => {
+      const draft = await storage.templates.open(id);
+      await loadTemplateSuggestions(id);
+      showDraft(draft);
+    };
+
     /**
      * Keeps a version the user didn't ask for. Failing one must not stop what they were
      * doing: switching template, closing the window, or applying suggestions.
@@ -175,7 +183,7 @@ export const useTemplateStore = create<TemplateState>()(
         await saveDraftOrStop();
         await get().snapshotOpenDraft('switched');
         const created = await storage.templates.create(name, doc, importedFrom);
-        showDraft(await storage.templates.open(created.id));
+        await showTemplate(created.id);
         await get().refresh();
       },
 
@@ -184,7 +192,7 @@ export const useTemplateStore = create<TemplateState>()(
         // Undo does not survive the switch, so what it could have taken back is kept.
         await saveDraftOrStop();
         await get().snapshotOpenDraft('switched');
-        showDraft(await storage.templates.open(id));
+        await showTemplate(id);
         // The template left behind may have just saved; its summary is out of date.
         await get().refresh();
       },
@@ -220,7 +228,8 @@ export const useTemplateStore = create<TemplateState>()(
             (latest, t) => (latest && latest.updatedAt >= t.updatedAt ? latest : t),
             undefined
           );
-          showDraft(next ? await storage.templates.open(next.id) : null);
+          if (next) await showTemplate(next.id);
+          else showDraft(null);
         }
         return { bundle, wasOpen };
       },
@@ -233,11 +242,13 @@ export const useTemplateStore = create<TemplateState>()(
       importBundle: async (text, mode) => {
         await saveDraftOrStop();
         const { templateIds } = await storage.bundles.import(text, mode);
+        // Replacing every template deleted their suggestions, even where the same ids came back.
+        if (mode === 'restore-all') forgetLoadedSuggestions();
         const open = openTemplateId();
         if (open === null || mode === 'restore-all') {
           // A backup of this app brings the same ids back; keep the same template open.
           const id = open !== null && templateIds.includes(open) ? open : templateIds[0];
-          showDraft(await storage.templates.open(id));
+          await showTemplate(id);
         }
         await get().refresh();
         return templateIds;
@@ -288,7 +299,7 @@ export const useTemplateStore = create<TemplateState>()(
         const restored = await storage.versions.restore(templateId, versionId, beforeRestore);
         // Restoring into the open draft is a step of it; another template is a fresh start.
         if (templateId === openTemplateId()) showDraft(restored, 'restore');
-        else showDraft(await storage.templates.open(templateId));
+        else await showTemplate(templateId);
         await get().refresh();
       },
 

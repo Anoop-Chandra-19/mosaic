@@ -33,6 +33,10 @@ Each store holds one kind of state; put new state with its kind, not in the near
   suggestion chosen), reported by the surface while it is open, for the view's address.
 - `secretsStore`: which API keys main holds and what is known about them. A key never
   reaches it. Screens read `useSecretsStatus` and change keys through its actions.
+- `proposalStore`: the assistant's suggestions, in memory. `suggestionLoading` fills it from
+  the database, and `resumeStore` saves every change to it, together with the draft when both
+  changed. An action only changes the store and never saves. A new field on `Proposal` that
+  the app can't do without also gets a check in `lib/proposals/parseStoredProposal.ts`.
 
 Getting somewhere that takes more than one store (another template's history, a dialog on
 a template that isn't open, clearing what covers the app) goes through

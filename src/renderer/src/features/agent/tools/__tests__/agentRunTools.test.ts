@@ -13,7 +13,14 @@ let follow: (envelope: AgentRunEnvelope) => void;
 let finishStart: (start: AgentStart) => void;
 let stopAnswering: () => void;
 
+const saveSuggestions = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/services/mosaicDb', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/services/mosaicDb')>()),
+  getDb: () => ({ suggestions: { save: saveSuggestions } }),
+}));
+
 beforeEach(() => {
+  saveSuggestions.mockReset().mockResolvedValue(undefined);
   vi.stubGlobal('window', {
     mosaic: {
       agent: {
@@ -91,6 +98,32 @@ describe('the page’s side of a run', () => {
     const staged = useProposalStore.getState().byTemplate.t1.map((proposal) => proposal.id);
     expect(staged).toHaveLength(1);
     expect(useRunStore.getState().stagedIdsByRun[4]).toEqual(staged);
+  });
+
+  it('saves a suggestion with its run before answering, and says so when it can’t', async () => {
+    const asked = askAgent('Tighten my bullets.');
+    finishStart({ ok: true, conversationId: 1, runId: 12 });
+    await asked;
+    await runTool(readCall(12));
+    const rewrite = (text: string) =>
+      runTool({ runId: 12, callId: 'c2', name: 'propose_rewrite', args: { id: 'b1', text } });
+
+    expect(await rewrite('Led billing')).toMatchObject({ isError: false });
+    const [{ id }] = useProposalStore.getState().byTemplate.t1;
+    expect(saveSuggestions).toHaveBeenLastCalledWith(
+      't1',
+      expect.objectContaining({
+        saved: [expect.objectContaining({ id })],
+        run: { runId: 12, suggestions: [{ suggestionId: id, before: null }] },
+      })
+    );
+
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    saveSuggestions.mockRejectedValue(new Error('disk full'));
+    const refused = await rewrite('Led the billing rework');
+    expect(refused).toMatchObject({ isError: true });
+    expect(refused.content).toContain('could not save this suggestion');
+    vi.restoreAllMocks();
   });
 
   it('lets a follow-up ask or Send again suggest from the read before it, in its conversation only', async () => {

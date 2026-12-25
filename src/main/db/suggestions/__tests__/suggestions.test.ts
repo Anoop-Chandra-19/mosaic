@@ -157,8 +157,26 @@ describe('listRunSuggestions', () => {
         ],
       },
     ]);
-    expect(records.suggestions.map(({ id }) => id)).toEqual(['p1', 'p2']);
-    expect(listRunSuggestions(db, [first]).suggestions.map(({ id }) => id)).toEqual(['p1']);
+    expect(records.templateIds).toEqual([templateId]);
+  });
+
+  it('keeps what a run did to one template when it goes on to another', () => {
+    const otherId = createTemplate(db, 'Data', createDefaultResume()).id;
+    const runId = startTestRun();
+    const suggest = (id: string, to: string) =>
+      save(
+        {
+          saved: [{ id, body: body(id) }],
+          run: { runId, suggestions: [{ suggestionId: id, before: null }] },
+        },
+        to
+      );
+    suggest('p1', templateId);
+    suggest('p2', otherId);
+
+    const { runs, templateIds } = listRunSuggestions(db, [runId]);
+    expect(runs[0].suggestions.map((each) => each.suggestionId).sort()).toEqual(['p1', 'p2']);
+    expect([...templateIds].sort()).toEqual([templateId, otherId].sort());
   });
 
   it('still names a suggestion that was discarded, and drops one the run no longer has', () => {
@@ -177,9 +195,9 @@ describe('listRunSuggestions', () => {
     save({ removedIds: ['p2'], run: made('p1') });
     save({ removedIds: ['p1'] });
 
-    const { runs, suggestions } = listRunSuggestions(db, [runId]);
+    const { runs } = listRunSuggestions(db, [runId]);
     expect(runs[0].suggestions).toEqual([{ suggestionId: 'p1', before: null }]);
-    expect(suggestions).toEqual([]);
+    expect(listIds()).toEqual([]);
   });
 });
 
@@ -243,7 +261,7 @@ describe('deleting', () => {
   it('deletes a template’s suggestions, and the earlier text runs kept, with it', () => {
     const runId = saveOneFromRun();
     removeTemplate(db, templateId);
-    expect(listRunSuggestions(db, [runId])).toEqual({ runs: [], suggestions: [], versions: [] });
+    expect(listRunSuggestions(db, [runId])).toEqual({ runs: [], templateIds: [] });
     expect(countRunRows()).toBe(0);
   });
 });

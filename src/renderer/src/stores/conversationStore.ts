@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { agentService } from '@/lib/services/agentService';
 import type { TranscriptMessage } from '@shared/types/agentConversation';
+import { loadRunSuggestions } from './suggestionLoading';
 import { useUiStore } from './uiStore';
 
 /*
@@ -66,11 +67,18 @@ function keepWholeRuns(page: TranscriptMessage[]): TranscriptMessage[] {
   return nextRun > 0 ? page.slice(nextRun) : page;
 }
 
-const requestPage = (conversationId: number, beforeSeq: number | undefined) =>
-  agentService.readMessages(conversationId, {
+/**
+ * Reads a page of messages, and the suggestions its runs made. Both are read before the page
+ * is shown. If a run's card appeared later, it would move the text the user is reading.
+ */
+async function requestPage(conversationId: number, beforeSeq: number | undefined) {
+  const page = await agentService.readMessages(conversationId, {
     ...(beforeSeq === undefined ? {} : { beforeSeq }),
     limit: MESSAGE_PAGE_SIZE,
   });
+  await loadRunSuggestions(page.flatMap((message) => message.runId ?? []));
+  return page;
+}
 
 async function readPage(conversationId: number, beforeSeq?: number) {
   const page = await requestPage(conversationId, beforeSeq);

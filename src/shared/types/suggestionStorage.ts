@@ -21,13 +21,19 @@ export interface RunSuggestion {
   before: string | null;
 }
 
+/** What one run has made or changed so far, within one template. */
+export interface RunSuggestionList {
+  runId: number;
+  suggestions: RunSuggestion[];
+}
+
 /** Changes to one template's suggestions, written together. */
 export interface SuggestionChanges {
   /** New suggestions, in the order they were made, and changed ones. Each is written in full. */
   saved: Omit<StoredSuggestion, 'templateId'>[];
   removedIds: string[];
-  /** Everything the run has made or changed so far. It replaces what was stored for the run. */
-  run?: { runId: number; suggestions: RunSuggestion[] };
+  /** This replaces what was stored for the run and this template. */
+  run?: RunSuggestionList;
 }
 
 /** The suggestions a saved version of the resume holds. */
@@ -37,21 +43,21 @@ export interface VersionSuggestions {
 }
 
 export interface SuggestionRecords {
-  /** In the order they were made, within each template. */
+  /** In the order they were made. */
   suggestions: StoredSuggestion[];
   /** The versions that hold any of `suggestions`, oldest first. */
   versions: VersionSuggestions[];
 }
 
-export interface RunSuggestions {
-  runId: number;
+/** Everything a run made or changed, for any template. */
+export interface RunSuggestions extends RunSuggestionList {
   /** True when the user stopped the run and chose to keep or discard what it had suggested. */
   isStopDecided: boolean;
-  /** These include suggestions that have been discarded since. */
-  suggestions: RunSuggestion[];
 }
 
-export interface RunSuggestionRecords extends SuggestionRecords {
-  /** Only runs that made or changed a suggestion. */
+export interface RunSuggestionRecords {
+  /** Only runs that made or changed a suggestion. They include suggestions discarded since. */
   runs: RunSuggestions[];
+  /** The templates those suggestions belong to. */
+  templateIds: string[];
 }
