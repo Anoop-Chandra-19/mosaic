@@ -27,6 +27,7 @@ describe('database preload bridge', () => {
       'bundle',
       'drafts',
       'settings',
+      'suggestions',
       'templates',
       'versions',
     ]);

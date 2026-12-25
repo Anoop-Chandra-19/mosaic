@@ -10,10 +10,16 @@ import type {
   VersionMeta,
 } from './db';
 import type { ResumeData } from './resume';
+import type {
+  RunSuggestionRecords,
+  SuggestionChanges,
+  SuggestionRecords,
+} from './suggestionStorage';
 
 /*
  * The contract between the renderer and main's database: what `window.mosaic.db` can do,
- * and how each outcome crosses IPC. The returned records are defined in `db.ts`.
+ * and how each outcome crosses IPC. The returned records are defined in `db.ts` and
+ * `suggestionStorage.ts`.
  */
 
 /**
@@ -37,8 +43,16 @@ export interface MosaicDb {
   drafts: {
     /** Reads a template's draft without opening it or changing the last active template. */
     get(templateId: string): Promise<Draft>;
-    /** Refused with `stale-rev` when `rev` is older than the stored one. */
-    save(templateId: string, doc: ResumeData, rev: number): Promise<void>;
+    /**
+     * Refused with `stale-rev` when `rev` is older than the stored one. `suggestions` are
+     * changes to save with the draft, as when suggestions are applied. Both are saved, or neither.
+     */
+    save(
+      templateId: string,
+      doc: ResumeData,
+      rev: number,
+      suggestions?: SuggestionChanges
+    ): Promise<void>;
     /**
      * Replaces the draft. When `isRecorded`, unsaved edits are kept as a "Before importing …"
      * version and the import is saved as a separate version.
@@ -92,6 +106,19 @@ export interface MosaicDb {
     remove(versionId: string): Promise<void>;
     /** Undoes a `remove` made since the app started. Fails with `not-found` if undo is no longer possible. */
     putBack(versionId: string): Promise<VersionMeta>;
+  };
+  /** The assistant's suggestions. They are stored apart from drafts and versions. */
+  suggestions: {
+    /** All of a template's suggestions, including applied and dropped ones. */
+    list(templateId: string): Promise<SuggestionRecords>;
+    /** What these runs suggested, for any template. Runs that suggested nothing are left out. */
+    listForRuns(runIds: number[]): Promise<RunSuggestionRecords>;
+    /** Doesn't change the draft, its rev, or when the template was last edited. */
+    save(templateId: string, changes: SuggestionChanges): Promise<void>;
+    /** Records which suggestions a version holds. */
+    recordVersion(versionId: string, suggestionIds: string[]): Promise<void>;
+    /** Remembers that the user chose to keep or discard what a stopped run suggested. */
+    markStopDecided(runId: number): Promise<void>;
   };
   settings: {
     set(key: string, value: string): Promise<void>;

@@ -114,6 +114,37 @@ describe('db handlers', () => {
       ['versions.rename', 'v1', ''],
       ['versions.remove', 7],
       ['versions.putBack', null],
+      ['suggestions.list', 7],
+      ['suggestions.listForRuns', 1],
+      ['suggestions.listForRuns', ['1']],
+      ['suggestions.markStopDecided', 0],
+      ['suggestions.recordVersion', 'v1', ['p1', 'p1']],
+      ['suggestions.save', 'id', undefined],
+      ['suggestions.save', 'id', { saved: [] }],
+      ['suggestions.save', 'id', { saved: [{ id: 'p1', body: 'not json' }], removedIds: [] }],
+      ['suggestions.save', 'id', { saved: [{ id: 'p1', body: '[]' }], removedIds: [] }],
+      ['suggestions.save', 'id', { saved: [], removedIds: [], run: { runId: 1 } }],
+      [
+        'suggestions.save',
+        'id',
+        { saved: [], removedIds: [], run: { runId: 1, suggestions: [{ suggestionId: 'p1' }] } },
+      ],
+      [
+        'suggestions.save',
+        'id',
+        {
+          saved: [],
+          removedIds: [],
+          run: {
+            runId: 1,
+            suggestions: [
+              { suggestionId: 'p1', before: null },
+              { suggestionId: 'p1', before: null },
+            ],
+          },
+        },
+      ],
+      ['drafts.save', 'id', doc, 1, { saved: 'none', removedIds: [] }],
       ['settings.set', 'ui', { darkMode: true }],
       // `app.` settings are main's own: where keys live, the template to reopen.
       ['settings.set', 'app.apiKeys', '{"location":"session","keychain":[]}'],
@@ -131,6 +162,21 @@ describe('db handlers', () => {
       });
     }
     expect(db.prepare('select count(*) from templates').pluck().get()).toBe(0);
+  });
+
+  it('save a draft with its suggestions, and list them', () => {
+    const { value: template } = call('templates.create', 'Backend', createDefaultResume()) as {
+      value: TemplateSummary;
+    };
+    const suggestion = { id: 'p1', body: '{"status":"applied"}' };
+    const changes = { saved: [suggestion], removedIds: [] };
+    expect(call('drafts.save', template.id, createDefaultResume(), 1, changes)).toMatchObject({
+      ok: true,
+    });
+    expect(call('suggestions.list', template.id)).toEqual({
+      ok: true,
+      value: { suggestions: [{ ...suggestion, templateId: template.id }], versions: [] },
+    });
   });
 
   it('carry a backup out as a bundle and back in from its text', () => {
