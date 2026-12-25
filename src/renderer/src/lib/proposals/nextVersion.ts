@@ -7,11 +7,11 @@ import { reviewedRequestText } from './reviewedChange';
  * when the change needs one.
  *
  * The assistant can rewrite text that a suggestion wrote. It can also add an entry, line or
- * bullet to a new section or entry that a suggestion makes. While the user hasn't kept any
- * version, the change edits the newest version. Once the user keeps the newest version, the
- * change makes a new version that copies the kept one, so the version they kept never
- * changes. When the user kept an older version and a newer one is still waiting, the
- * change edits the newer one.
+ * bullet to a new section or entry that a suggestion makes, or reorder a list that a
+ * suggestion reordered. While the user hasn't kept any version, the change edits the newest
+ * version. Once the user keeps the newest version, the change makes a new version that
+ * copies the kept one, so the version they kept never changes. When the user kept an older
+ * version and a newer one is still waiting, the change edits the newer one.
  *
  * Staging calls `findVersionToChange`, then `buildNextVersion` when the answer is a new
  * version.

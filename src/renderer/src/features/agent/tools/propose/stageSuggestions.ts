@@ -1,7 +1,7 @@
 import {
   stageProposals,
   type FilledSuggestion,
-  type RewordedSuggestion,
+  type RevisedSuggestion,
   type StagingResult,
 } from '@/features/suggestions/proposals/proposalActions';
 import { applyProposalsToResume } from '@/lib/proposals/applyProposalsToResume';
@@ -31,7 +31,8 @@ import { TOOL_FACTS } from './toolFacts';
  * A rewrite of text that an earlier suggestion wrote changes that suggestion. The model
  * gets the same answer as for a new suggestion, with the changed suggestion's checks. An
  * entry, line or bullet for a section or entry that an earlier suggestion made goes into
- * that suggestion, and is answered the same way.
+ * that suggestion, and is answered the same way. So is a new order for a list that an earlier
+ * suggestion reordered.
  *
  * Once the user has kept a version of that suggestion, the change goes into a newer version
  * that waits for them. The working copy, and so read_document, still shows the kept
@@ -39,7 +40,7 @@ import { TOOL_FACTS } from './toolFacts';
  * receipt. Instead, the answer tells the model which version it made.
  */
 
-const NOTHING_STAGED: StagingResult = { proposals: [], reworded: [], filled: [], refusals: [] };
+const NOTHING_STAGED: StagingResult = { proposals: [], revised: [], filled: [], refusals: [] };
 
 /** Return a new suggestion's change. The user hasn't seen it yet, so it is as the model sent it. */
 function readNewAsAsked(proposal: Proposal): ChangeAsAsked {
@@ -48,13 +49,13 @@ function readNewAsAsked(proposal: Proposal): ChangeAsAsked {
 }
 
 /**
- * Return the rewrite the model asked for, with the checks of the version it changed.
- * The receipt and the answer need the rewrite as the model made it. The changed
- * suggestion can't be used for that, because it starts from the user's text and the
- * receipt holds the text the model last wrote.
+ * Return the rewrite or new order the model asked for, with the checks of the version it
+ * changed. The receipt and the answer need the change as the model made it. The changed
+ * suggestion can't be used for that, because it starts from the user's text or order and
+ * the receipt holds what the model last suggested.
  */
-const readRewriteAsAsked = (
-  { proposal, versionId }: RewordedSuggestion,
+const readRevisionAsAsked = (
+  { proposal, versionId }: RevisedSuggestion,
   asked: StagedChange
 ): ChangeAsAsked => ({
   proposalId: proposal.id,
@@ -71,7 +72,7 @@ const readRewriteAsAsked = (
 function describeWaitingVersion({
   proposal,
   versionId,
-}: RewordedSuggestion | FilledSuggestion): string | null {
+}: RevisedSuggestion | FilledSuggestion): string | null {
   if (proposal.status !== 'accepted' || proposal.keptVersionId === versionId) return null;
   const kept = readVersionNumber(proposal, proposal.keptVersionId ?? '');
   return TOOL_FACTS.newerThanKept(kept, readVersionNumber(proposal, versionId));
@@ -94,9 +95,9 @@ const readFillingAsAsked = (filled: FilledSuggestion, asked: StagedChange): Chan
  * Record which suggestions the run made or changed. The run card counts them. A changed
  * suggestion from before the run is also stored as it was, for discarding the run.
  */
-function recordStagedIds(run: AgentToolRun, { proposals, reworded, filled }: StagingResult) {
+function recordStagedIds(run: AgentToolRun, { proposals, revised, filled }: StagingResult) {
   for (const proposal of proposals) run.stagedIds.add(proposal.id);
-  for (const { before, proposal, ...changed } of [...reworded, ...filled]) {
+  for (const { before, proposal, ...changed } of [...revised, ...filled]) {
     const isFromBeforeRun = !run.stagedIds.has(before.id);
     if (isFromBeforeRun) run.suggestionsBeforeRun.set(before.id, before);
     const isRemoved = 'isRemoved' in changed && changed.isRemoved;
@@ -146,11 +147,14 @@ function describeStaged(
   return diagnose('ok', describeTarget(run, staged.change), text.filter(Boolean).join(' '));
 }
 
-const describeRemoved = (run: AgentToolRun, rewrite: ChangeAsAsked): Diagnostic =>
+/** Tell the model that its change put the user's own text or order back. */
+const describeRemoved = (run: AgentToolRun, { change }: ChangeAsAsked): Diagnostic =>
   diagnose(
     'ok',
-    describeTarget(run, rewrite.change),
-    'it reads as the user wrote it again, so nothing is suggested for it now.'
+    describeTarget(run, change),
+    change.kind === 'reorder'
+      ? 'the order is the user’s own again, so no new order is suggested now.'
+      : 'it reads as the user wrote it again, so nothing is suggested for it now.'
   );
 
 export function stageCompiledCall(context: ToolCallContext, compiled: CompiledCall): ToolAnswer {
@@ -160,10 +164,10 @@ export function stageCompiledCall(context: ToolCallContext, compiled: CompiledCa
   const staging = compiled.toStage.length
     ? stageProposals(run.requestText, compiled.toStage, isFromThisRun)
     : NOTHING_STAGED;
-  const rewrites = staging.reworded.map((reworded) => ({
-    isRemoved: reworded.isRemoved,
-    rewrite: readRewriteAsAsked(reworded, compiled.toStage[reworded.index]),
-    waitingVersion: describeWaitingVersion(reworded),
+  const revisions = staging.revised.map((revised) => ({
+    isRemoved: revised.isRemoved,
+    revision: readRevisionAsAsked(revised, compiled.toStage[revised.index]),
+    waitingVersion: describeWaitingVersion(revised),
   }));
   const fillings = staging.filled.map((filled) => ({
     filling: readFillingAsAsked(filled, compiled.toStage[filled.index]),
@@ -177,7 +181,7 @@ export function stageCompiledCall(context: ToolCallContext, compiled: CompiledCa
     run,
     [
       ...made,
-      ...rewrites.filter(isShown).map(({ rewrite }) => rewrite),
+      ...revisions.filter(isShown).map(({ revision }) => revision),
       ...fillings.filter(isShown).map(({ filling }) => filling),
     ],
     staging.filled.filter((_, index) => isShown(fillings[index]))
@@ -192,8 +196,8 @@ export function stageCompiledCall(context: ToolCallContext, compiled: CompiledCa
   return formatToolAnswer([
     ...compiled.diagnostics,
     ...made.map((staged) => describeStaged(run, staged)),
-    ...rewrites.map(({ rewrite, isRemoved, waitingVersion }) =>
-      isRemoved ? describeRemoved(run, rewrite) : describeStaged(run, rewrite, waitingVersion)
+    ...revisions.map(({ revision, isRemoved, waitingVersion }) =>
+      isRemoved ? describeRemoved(run, revision) : describeStaged(run, revision, waitingVersion)
     ),
     ...fillings.map(({ filling, waitingVersion }) => describeStaged(run, filling, waitingVersion)),
     ...refused,

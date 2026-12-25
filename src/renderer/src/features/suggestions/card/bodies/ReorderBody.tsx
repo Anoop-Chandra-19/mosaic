@@ -1,29 +1,10 @@
 import { ArrowsOutCardinalIcon } from '@phosphor-icons/react';
 import { Chip, Text } from '@/components/ui-kit';
 import { findMoves } from '@/lib/resume/changes/findMoves';
-import { findEntry, findSection } from '@/lib/resume/proposalAnchor';
 import { cn } from '@/lib/utils';
-import type { ProposalChange } from '@/types/agentProposal';
-import type { ResumeData } from '@shared/types/resume';
-import { nameEntry } from '../text/suggestionWords';
+import { nameReordered } from '../text/suggestionWords';
 import { Caption } from './BodyParts';
 import type { SuggestionBodyProps } from './suggestionBodyProps';
-
-/** What a reordered item is called: a section's label, a line's or bullet's text, an entry's name. */
-function nameReordered(
-  draft: ResumeData,
-  change: Extract<ProposalChange, { kind: 'reorder' }>,
-  id: string
-) {
-  const { place } = change;
-  if (place.unit === 'sections') return findSection(draft, id)?.label;
-  if (place.unit === 'bullets') {
-    return findEntry(draft, place.sectionId, place.entryId)?.bullets.find((b) => b.id === id)?.text;
-  }
-  const section = findSection(draft, place.sectionId);
-  const item = section?.items.find((each) => each.id === id);
-  return section?.layout === 'lines' ? item?.text : nameEntry(item);
-}
 
 export function ReorderBody({ version, draft }: SuggestionBodyProps) {
   const { change } = version;

@@ -420,7 +420,7 @@ describe('a second rewrite of a bullet that a kept rewrite already changed', () 
   it('is a second version of the same card, built on the kept one, and the kept one still applies', async () => {
     const { first, staged } = stageTwoRewrites();
     expect(staged.proposals).toEqual([]);
-    expect(staged.reworded).toMatchObject([{ isNewVersion: true, isRemoved: false }]);
+    expect(staged.revised).toMatchObject([{ isNewVersion: true, isRemoved: false }]);
 
     const { versions, keptVersionId } = card(first.id);
     expect(versions.map((version) => version.change)).toMatchObject([

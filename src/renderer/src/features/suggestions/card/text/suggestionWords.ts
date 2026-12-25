@@ -30,6 +30,24 @@ export function nameAddedContainer(draft: ResumeData, place: AddPlace): string {
   return findSection(draft, place.sectionId)?.label ?? 'this section';
 }
 
+/**
+ * What a reordered item is called: a section's label, a line's or bullet's text, or an
+ * entry's name. Returns undefined when the item isn't in the draft.
+ */
+export function nameReordered(
+  draft: ResumeData,
+  { place }: Extract<ProposalChange, { kind: 'reorder' }>,
+  id: string
+): string | undefined {
+  if (place.unit === 'sections') return findSection(draft, id)?.label;
+  if (place.unit === 'bullets') {
+    return findEntry(draft, place.sectionId, place.entryId)?.bullets.find((b) => b.id === id)?.text;
+  }
+  const section = findSection(draft, place.sectionId);
+  const item = section?.items.find((each) => each.id === id);
+  return section?.layout === 'lines' ? item?.text : nameEntry(item);
+}
+
 const TEXT_STALE: Record<TextNoun, string> = {
   bullet: 'You changed this bullet after it was suggested, so it no longer fits your text.',
   line: 'You changed this line after it was suggested, so it no longer fits your text.',

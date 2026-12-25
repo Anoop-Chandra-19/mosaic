@@ -17,7 +17,9 @@ import type { Proposal, ProposalVersion } from '@/types/agentProposal';
  * flags what the user should look at. When a change rewrites text that an earlier
  * suggestion wrote, `rewordSuggestion.ts` changes that suggestion's text. When a change
  * adds an entry or a line to a section that an earlier suggestion made, or a bullet to an
- * entry that one made, `fillSuggestion.ts` puts it into that suggestion.
+ * entry that one made, `fillSuggestion.ts` puts it into that suggestion. When a change
+ * reorders a list that an earlier suggestion reordered, `reorderAgain.ts` changes the order
+ * in that suggestion.
  *
  * This file reads and changes a suggestion's list of versions. Every suggestion has at
  * least one. Its active version is the one the page, Preview and Apply use: the version the

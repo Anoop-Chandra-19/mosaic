@@ -1,7 +1,7 @@
 import { checkProposal } from '@/lib/proposals/checks/checkProposal';
 import { validateProposal } from '@/lib/proposals/validateProposal';
-import { readShowPlaceId, readTextPlaceId } from '@/lib/resume/proposalAnchor';
-import type { OrderPlace, ProposalChange, ProposalFlagKind } from '@/types/agentProposal';
+import { readOrderPlaceId, readShowPlaceId, readTextPlaceId } from '@/lib/resume/proposalAnchor';
+import type { ProposalChange, ProposalFlagKind } from '@/types/agentProposal';
 import type { ToolCallContext } from '../tool-run/agentToolRun';
 import { describeFlag, describeNoChange, describeTarget } from './describeForModel';
 import { diagnose, type Diagnostic } from './toolDiagnostics';
@@ -16,12 +16,6 @@ import { diagnose, type Diagnostic } from './toolDiagnostics';
 
 /** Mistake kinds that require a repair attempt before staging a target's change. */
 const DEFINITE_MISTAKES: ReadonlySet<ProposalFlagKind> = new Set(['doubledWords']);
-
-/** Identify the reordered list by "sections", its section ID, or its entry ID. */
-function readOrderKey(place: OrderPlace): string {
-  if (place.unit === 'sections') return 'sections';
-  return place.unit === 'bullets' ? place.entryId : place.sectionId;
-}
 
 /**
  * Return a key for the change's kind and target. The key is used to send a target back
@@ -38,7 +32,7 @@ function targetKeyOf(change: ProposalChange): string | null {
     case 'merge':
       return `merge:${change.firstId}`;
     case 'reorder':
-      return `reorder:${readOrderKey(change.place)}`;
+      return `reorder:${readOrderPlaceId(change.place)}`;
     case 'rename':
       return `rename:${change.sectionId}`;
     case 'add':

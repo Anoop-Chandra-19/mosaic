@@ -3,6 +3,7 @@ import { FoldChevron } from '@/components/FoldChevron';
 import { AppButton, Text } from '@/components/ui-kit';
 import { cn } from '@/lib/utils';
 import type { Proposal, ProposalVersion } from '@/types/agentProposal';
+import type { ResumeData } from '@shared/types/resume';
 import { keepProposalVersion } from '../../proposals/proposalActions';
 import { readNewestVersion, readVersionNumber } from '@/lib/proposals/proposalVersions';
 import { canKeepVersion } from '@/lib/proposals/reviewedChange';
@@ -11,8 +12,8 @@ import { summarizeVersion } from './versionWords';
 /*
  * The list of a suggestion's versions, newest first. It is closed until the user opens it,
  * and then shows one line: "3 versions · version 2 kept". Each row shows the version's
- * number, whether it is the newest or the kept one, the text it writes, and the assistant's
- * reason. It has two links: Show displays that version on the card, and Use this one keeps
+ * number, whether it is the newest or the kept one, what it writes or moves, and the
+ * assistant's reason. It has two links: Show displays that version on the card, and Use this one keeps
  * it.
  */
 
@@ -20,10 +21,11 @@ interface VersionListProps {
   proposal: Proposal;
   /** The version the card shows. */
   shown: ProposalVersion;
+  draft: ResumeData;
   onShow: (versionId: string) => void;
 }
 
-export function VersionList({ proposal, shown, onShow }: VersionListProps) {
+export function VersionList({ proposal, shown, draft, onShow }: VersionListProps) {
   const [isOpen, setIsOpen] = useState(false);
   const { versions } = proposal;
   if (versions.length < 2 || proposal.isStale) return null;
@@ -52,6 +54,7 @@ export function VersionList({ proposal, shown, onShow }: VersionListProps) {
               key={version.id}
               proposal={proposal}
               version={version}
+              draft={draft}
               isShown={version.id === shown.id}
               isKept={version.id === keptId}
               onShow={() => onShow(version.id)}
@@ -66,13 +69,14 @@ export function VersionList({ proposal, shown, onShow }: VersionListProps) {
 interface VersionRowProps {
   proposal: Proposal;
   version: ProposalVersion;
+  draft: ResumeData;
   isShown: boolean;
   isKept: boolean;
   onShow: () => void;
 }
 
 /** One version in the list. The row of the version the card shows is green, with a bar on its left. */
-function VersionRow({ proposal, version, isShown, isKept, onShow }: VersionRowProps) {
+function VersionRow({ proposal, version, draft, isShown, isKept, onShow }: VersionRowProps) {
   const isNewest = readNewestVersion(proposal).id === version.id;
   const canKeep = canKeepVersion(proposal, version);
   const useThisOne = () => {
@@ -99,7 +103,7 @@ function VersionRow({ proposal, version, isShown, isKept, onShow }: VersionRowPr
         )}
       </div>
       <Text as="p" variant="secondary" className="text-pretty">
-        {summarizeVersion(version)}
+        {summarizeVersion(version, draft)}
       </Text>
       {(!isShown || !isKept) && (
         <div className="flex flex-wrap gap-x-3 gap-y-1">
