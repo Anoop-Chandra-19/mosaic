@@ -338,13 +338,43 @@ describe('the order compiler', () => {
     expect([...run.stagedIds]).toEqual([]);
   });
 
-  it('refuses a new order with an item between, naming it, hidden or not', async () => {
+  it('refuses a new order that leaves out a visible item between, naming it', async () => {
+    await readTheResume();
+    expect((await reorder('b3', 'b1')).content).toBe(
+      "In e1's bullets, b2 sits between b3, b1, so their new order can be read more than one way. e1's bullets holds b1, b2, b3: give all of them in the new order."
+    );
+    expect(stagedSuggestions()).toEqual([]);
+  });
+
+  it('keeps a hidden item the order leaves out after the one it follows, and says so', async () => {
     openDraft(withBulletHidden('b2'));
     await readTheResume();
     expect((await reorder('b3', 'b1')).content).toBe(
-      "In e1's bullets, b2 (hidden) sits between b3, b1, so their new order can be read more than one way. e1's bullets holds b1, b2 (hidden), b3: give all of them in the new order."
+      "Took order as e1's bullets: b3, b1, b2 (hidden).\ne1: suggested. Checks: none."
     );
-    expect(stagedSuggestions()).toEqual([]);
+    expect(stagedChanges()).toMatchObject([
+      { before: ['b1', 'b2', 'b3'], after: ['b3', 'b1', 'b2'] },
+    ]);
+  });
+
+  it('keeps hidden items in a row together, and still refuses when a visible one is left out too', async () => {
+    const doc = makeResume();
+    const { bullets } = doc.sections[0].items[0];
+    for (const id of ['x1', 'x2', 'x3'])
+      bullets.push({ id, text: `Shipped ${id}`, selected: true });
+    bullets[1].selected = false;
+    bullets[2].selected = false;
+    openDraft(doc);
+    const [b1, b2, b3, x1, x2, x3] = bullets.map((bullet) => bullet.id);
+    await readTheResume();
+    const handleOf = (id: string) => run.handles.handleById.get(id)!;
+
+    const refused = await reorder(handleOf(x2), handleOf(b1));
+    expect(refused.isError).toBe(true);
+    expect(refused.content).toContain('(hidden)');
+
+    await reorder(...[x2, x1, b1].map(handleOf));
+    expect(stagedChanges()).toMatchObject([{ after: [x2, x1, b1, b2, b3, x3] }]);
   });
 
   it('answers an order that changes nothing, and a handle given twice', async () => {
