@@ -1,5 +1,5 @@
 import type { Database } from 'better-sqlite3';
-import { isResumeData } from '@shared/resume/validateResume';
+import { isRecord, isResumeData } from '@shared/resume/validateResume';
 import { parseBundle } from '@shared/vault/parseBundle';
 import type { ImportMode, MosaicBundle } from '@shared/types/bundle';
 import {
@@ -11,6 +11,7 @@ import {
 } from '@shared/types/db';
 import { type DbResult, type MosaicDb } from '@shared/types/dbBridge';
 import type { ResumeData } from '@shared/types/resume';
+import type { SuggestionChanges } from '@shared/types/suggestionStorage';
 import type { DbMethod } from '@shared/ipc/dbMethods';
 import { readBootState } from '../db/readBootState';
 import { exportBundle, importBundle } from '../db/resumes/bundle';
@@ -36,6 +37,14 @@ import {
   snapshotAppliedSuggestions,
   snapshotEditedDraft,
 } from '../db/resumes/versions';
+import {
+  listRunSuggestions,
+  listSuggestions,
+  markStopDecided,
+  recordVersionSuggestions,
+  saveDraftAndSuggestions,
+  saveSuggestions,
+} from '../db/suggestions/suggestions';
 
 /*
  * Main's side of `MosaicDb`, kept free of Electron so tests can drive it directly;
@@ -96,10 +105,84 @@ function settingValue(value: unknown): string {
   return value;
 }
 
+function list(value: unknown, what: string): unknown[] {
+  if (!Array.isArray(value)) throw new InvalidArgumentError(`${what} must be a list`);
+  return value;
+}
+
+function ids(value: unknown, what: string): string[] {
+  return list(value, what).map((id) => text(id, what));
+}
+
+function refuseRepeatedIds(checkedIds: string[], what: string): void {
+  if (new Set(checkedIds).size !== checkedIds.length) {
+    throw new InvalidArgumentError(`${what} must name each id once`);
+  }
+}
+
+function versionSuggestionIds(value: unknown): string[] {
+  const suggestionIds = ids(value, 'suggestionIds');
+  refuseRepeatedIds(suggestionIds, 'suggestionIds');
+  return suggestionIds;
+}
+
 function optionalIds(value: unknown, what: string): string[] | undefined {
+  return value === undefined ? undefined : ids(value, what);
+}
+
+function runId(value: unknown): number {
+  if (!Number.isSafeInteger(value) || (value as number) < 1) {
+    throw new InvalidArgumentError('runId must be a whole number of 1 or more');
+  }
+  return value as number;
+}
+
+function record(value: unknown, what: string): Record<string, unknown> {
+  if (!isRecord(value)) throw new InvalidArgumentError(`${what} must be an object`);
+  return value;
+}
+
+/** A suggestion's JSON. Only the renderer knows its fields, so this checks that it can be read. */
+function suggestionJson(value: unknown, what: string): string {
+  // The limit only stops a runaway: a suggestion holds a few bullets, or one new section.
+  if (typeof value !== 'string' || value.length > 1_000_000) {
+    throw new InvalidArgumentError(`${what} must be text under 1 MB`);
+  }
+  try {
+    record(JSON.parse(value), what);
+  } catch {
+    throw new InvalidArgumentError(`${what} must be a JSON object`);
+  }
+  return value;
+}
+
+function runSuggestions(value: unknown): SuggestionChanges['run'] {
   if (value === undefined) return undefined;
-  if (!Array.isArray(value)) throw new InvalidArgumentError(`${what} must be a list of ids`);
-  return value.map((id: unknown) => text(id, what));
+  const run = record(value, 'run');
+  const suggestions = list(run.suggestions, 'run.suggestions').map((item) => {
+    const { suggestionId, before } = record(item, 'run.suggestions');
+    return {
+      suggestionId: text(suggestionId, 'suggestionId'),
+      before: before === null ? null : suggestionJson(before, 'before'),
+    };
+  });
+  refuseRepeatedIds(
+    suggestions.map((suggestion) => suggestion.suggestionId),
+    'run.suggestions'
+  );
+  return { runId: runId(run.runId), suggestions };
+}
+
+function suggestionChanges(value: unknown): SuggestionChanges {
+  const changes = record(value, 'changes');
+  return {
+    saved: list(changes.saved, 'saved').map((item) => {
+      const { id, body } = record(item, 'saved');
+      return { id: text(id, 'id'), body: suggestionJson(body, 'body') };
+    }),
+    removedIds: ids(changes.removedIds, 'removedIds'),
+    run: runSuggestions(changes.run),
+  };
 }
 
 const IMPORT_MODES: ReadonlySet<unknown> = new Set<ImportMode>(['restore-all', 'as-new-template']);
@@ -168,8 +251,12 @@ export function createDbHandlers(db: Database): Handlers<MosaicDb> {
     },
     drafts: {
       get: (templateId) => readDraft(db, text(templateId, 'templateId')),
-      save: (templateId, doc, rev) =>
-        saveDraft(db, text(templateId, 'templateId'), resume(doc), revision(rev)),
+      save: (templateId, doc, rev, suggestions) => {
+        const id = text(templateId, 'templateId');
+        const draft = { doc: resume(doc), rev: revision(rev) };
+        if (suggestions === undefined) saveDraft(db, id, draft.doc, draft.rev);
+        else saveDraftAndSuggestions(db, id, draft, suggestionChanges(suggestions));
+      },
       importInto: (templateId, doc, from, isRecorded) =>
         importIntoDraft(
           db,
@@ -205,6 +292,19 @@ export function createDbHandlers(db: Database): Handlers<MosaicDb> {
         renameVersion(db, text(versionId, 'versionId'), text(name, 'name')),
       remove: (versionId) => removeVersion(db, text(versionId, 'versionId')),
       putBack: (versionId) => putBackVersion(db, text(versionId, 'versionId')),
+    },
+    suggestions: {
+      list: (templateId) => listSuggestions(db, text(templateId, 'templateId')),
+      listForRuns: (runIds) => listRunSuggestions(db, list(runIds, 'runIds').map(runId)),
+      save: (templateId, changes) =>
+        saveSuggestions(db, text(templateId, 'templateId'), suggestionChanges(changes)),
+      recordVersion: (versionId, suggestionIds) =>
+        recordVersionSuggestions(
+          db,
+          text(versionId, 'versionId'),
+          versionSuggestionIds(suggestionIds)
+        ),
+      markStopDecided: (id) => markStopDecided(db, runId(id)),
     },
     settings: {
       set: (key, value) => setSetting(db, rendererSettingKey(key), settingValue(value)),

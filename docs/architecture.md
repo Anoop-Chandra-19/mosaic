@@ -84,5 +84,7 @@ From the Claude Design project's `src/lib/agent/README.md` and design memory:
   reads or validates and stages proposed ops (reconstruction, anchor against `rev`,
   commutativity) and returns a `ToolResult`. Only a user gesture commits staged ops,
   through `resumeStore`.
-- Conversations persist as `conversations → runs → messages · tool_calls · ops`, one write
-  per assistant message. Staged suggestions never enter `drafts` or `versions`.
+- Conversations persist as `conversations → runs → messages · tool_calls`, one write per
+  assistant message. Suggestions have their own table, `suggestions`, and never enter
+  `drafts` or `versions`; `run_suggestions` and `version_suggestions` link them to the runs
+  that made them and the versions that hold them.

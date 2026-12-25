@@ -49,11 +49,14 @@ describe('migrateDatabase', () => {
       'drafts',
       'message_queue',
       'messages',
+      'run_suggestions',
       'runs',
       'schema_migrations',
       'settings',
+      'suggestions',
       'templates',
       'tool_calls',
+      'version_suggestions',
       'versions',
     ]);
   });

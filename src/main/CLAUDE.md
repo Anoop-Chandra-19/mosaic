@@ -165,6 +165,15 @@ log in pages, never whole. At boot, a run still marked running failed, and its p
 tool calls get error results. Deleting a conversation is a real `DELETE`, `VACUUM`, and
 WAL checkpoint, not a flag.
 
+## The assistant's suggestions (`db/suggestions/`)
+
+A suggestion belongs to a template and is stored apart from its draft and versions, never in
+a bundle. Its body is JSON that main doesn't interpret: the renderer's `Proposal`. Applying
+suggestions saves them with the draft in one transaction (`drafts.save` with `suggestions`).
+`run_suggestions` keeps what each run made or changed, including suggestions discarded
+since, for its card in the conversation. Deleting a conversation keeps its suggestions;
+deleting a template deletes them.
+
 ## Words
 
 - **conversation:** the whole log. It isn't tied to a template; each run records the one

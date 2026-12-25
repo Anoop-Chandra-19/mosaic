@@ -82,6 +82,8 @@ create table runs (
   error           text,
   started_at      integer not null,
   finished_at     integer,
+  -- 1 when the user stopped the run and chose to keep or discard what it had suggested.
+  is_stop_decided integer not null default 0 check (is_stop_decided in (0, 1)),
   unique (conversation_id, seq)
 ) strict;
 
@@ -130,6 +132,41 @@ create table message_queue (
   created_at      integer not null,
   unique (conversation_id, position)
 ) strict;
+
+-- The assistant's suggestions for a template, with what the user did with each. They are
+-- never part of its draft or versions. The renderer writes and reads body; main doesn't
+-- interpret it.
+create table suggestions (
+  id          text primary key,
+  template_id text not null references templates(id) on delete cascade,
+  position    integer not null,             -- the order they were made in
+  body        text not null check (json_valid(body)),
+  updated_at  integer not null,
+  unique (template_id, position)
+) strict;
+
+-- The suggestions each run made or changed. suggestion_id references nothing, because the
+-- conversation still shows a run whose suggestions were discarded. before holds resume
+-- text, so these rows are deleted with the template as well as with the run.
+create table run_suggestions (
+  run_id        integer not null references runs(id) on delete cascade,
+  suggestion_id text not null,
+  template_id   text not null references templates(id) on delete cascade,
+  position      integer not null,
+  before        text check (json_valid(before)),  -- as it was before the run; null: the run made it
+  primary key (run_id, suggestion_id)
+) strict;
+create index run_suggestions_by_template on run_suggestions (template_id);
+
+-- The suggestions each version holds. Adding to a version makes a new one that holds the
+-- earlier one's suggestions too, so a suggestion can be in several.
+create table version_suggestions (
+  version_id    text not null references versions(id) on delete cascade,
+  suggestion_id text not null,
+  position      integer not null,
+  primary key (version_id, suggestion_id)
+) strict;
+create index version_suggestions_by_suggestion on version_suggestions (suggestion_id);
 
 -- Blob-shaped app state: zustand persist keys (mosaic-ui, mosaic-ai) and app keys
 -- (app.activeTemplateId). Never document content.
