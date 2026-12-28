@@ -1,66 +1,54 @@
 import { describe, expect, it } from 'vitest';
 import { groupModelChoices } from '../groupModelChoices';
 
-const headingsAndModels = (groups: ReturnType<typeof groupModelChoices>) =>
-  groups.map((group) => [group.heading, group.choices.map((choice) => choice.model)]);
-
 describe('groupModelChoices', () => {
-  it('lists Mosaic’s pick, then Used before, then the rest of the key’s list, each once', () => {
+  it('lists the models used before, then the rest of the key’s list, each once', () => {
     const groups = groupModelChoices({
       provider: 'anthropic',
-      suggested: 'claude-sonnet-5',
-      used: ['claude-opus-5', 'claude-sonnet-5'],
+      used: ['claude-opus-5'],
       listed: ['claude-sonnet-5', 'claude-opus-5', 'claude-haiku-5'],
       query: '',
     });
-    expect(headingsAndModels(groups)).toEqual([
-      [null, ['claude-sonnet-5']],
-      ['Used before', ['claude-opus-5']],
-      ['From your key', ['claude-haiku-5']],
+    expect(groups).toEqual([
+      { heading: 'Used before', models: ['claude-opus-5'] },
+      { heading: 'From your key', models: ['claude-sonnet-5', 'claude-haiku-5'] },
     ]);
-    expect(groups[0].choices[0].tag).toBe('Mosaic’s pick');
   });
 
-  it('keeps Used before even when the key doesn’t list them', () => {
+  it('includes models used before even when the key doesn’t list them', () => {
     const groups = groupModelChoices({
       provider: 'openai',
-      suggested: 'gpt-5.6-terra',
       used: ['gpt-old'],
       listed: [],
       query: '',
     });
-    expect(headingsAndModels(groups)).toEqual([
-      [null, ['gpt-5.6-terra']],
-      ['Used before', ['gpt-old']],
-    ]);
+    expect(groups).toEqual([{ heading: 'Used before', models: ['gpt-old'] }]);
   });
 
   it('groups OpenRouter’s list by vendor, in the list’s order, with counts', () => {
     const groups = groupModelChoices({
       provider: 'openrouter',
-      suggested: 'openai/gpt-5.6-terra',
       used: [],
       listed: ['openai/gpt-5.6-terra', 'qwen/qwen-4-max', 'openai/o5', 'anthropic/claude-sonnet-5'],
       query: '',
     });
-    expect(groups.slice(1).map((group) => [group.heading, group.count])).toEqual([
+    expect(groups.map((group) => [group.heading, group.count])).toEqual([
+      ['openai', 2],
       ['qwen', 1],
-      ['openai', 1],
       ['anthropic', 1],
     ]);
   });
 
-  it('keeps what matches the query in every group, ignoring case', () => {
+  it('includes only the models that match the query, ignoring case', () => {
     const groups = groupModelChoices({
       provider: 'openrouter',
-      suggested: 'openai/gpt-5.6-terra',
-      used: ['anthropic/claude-opus-5'],
+      used: ['anthropic/claude-opus-5', 'openai/gpt-5.6-terra'],
       listed: ['anthropic/claude-sonnet-5', 'openai/o5', 'google/gemini-3.8-pro'],
       query: ' CLAUDE ',
     });
-    expect(headingsAndModels(groups)).toEqual([
-      ['Used before', ['anthropic/claude-opus-5']],
-      ['anthropic', ['anthropic/claude-sonnet-5']],
+    expect(groups).toEqual([
+      { heading: 'Used before', models: ['anthropic/claude-opus-5'] },
+      { heading: 'anthropic', count: 1, models: ['anthropic/claude-sonnet-5'] },
     ]);
   });
 });

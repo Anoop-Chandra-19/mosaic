@@ -72,8 +72,8 @@ interface KeyedModelRowProps {
   active: boolean;
   provider: KeyedProvider;
   status: SecretsStatus | null;
-  model: string;
-  suggested: string;
+  /** The chosen model, or null if none is chosen. */
+  model: string | null;
   onChange: (model: string) => void;
 }
 
@@ -81,19 +81,13 @@ interface KeyedModelRowProps {
  * This row sets the model for a provider that needs an API key. The user can pick from the
  * provider's list or type any name. If the name is not in the list, the row shows a warning.
  */
-export function KeyedModelRow({
-  active,
-  provider,
-  status,
-  model,
-  suggested,
-  onChange,
-}: KeyedModelRowProps) {
+export function KeyedModelRow({ active, provider, status, model, onChange }: KeyedModelRowProps) {
   const label = MODEL_PROVIDER_OPTION_BY_ID[provider].label;
   const keyState = readKeyState(provider, status);
   const modelList = useKeyedModelList(active, provider, status?.saved[provider]);
   const listing = modelList.answer;
-  const isModelUnlisted = listing?.ok === true && !isModelListed(listing.list.models, model);
+  const isModelUnlisted =
+    model !== null && listing?.ok === true && !isModelListed(listing.list.models, model);
   const hasCheckedKey = keyState === 'saved' || keyState === 'savedForSession';
 
   return (
@@ -104,11 +98,13 @@ export function KeyedModelRow({
           {hasCheckedKey
             ? `Models ${label} lists for your key. Type to search.`
             : 'Pick from the list once a key is saved, or type a name.'}
+          {model === null &&
+            ' A provider’s mid-priced models are usually enough for resume writing.'}
           {isModelUnlisted && (
             <span className="mt-1.5 block">
               <KeyMessageLine tone="warn">
-                Your key works, but {label} doesn’t offer “{model}” to it. Check the name, or pick{' '}
-                {suggested}.
+                Your key works, but {label} doesn’t offer “{model}” to it. Check the name, or pick
+                one from the list.
               </KeyMessageLine>
             </span>
           )}
@@ -118,7 +114,6 @@ export function KeyedModelRow({
       <ModelCombobox
         provider={provider}
         model={model}
-        suggested={suggested}
         listed={listing?.ok ? listing.list.models : []}
         footer={buildListFooter(provider, keyState, modelList)}
         onChange={onChange}

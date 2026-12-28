@@ -3,6 +3,7 @@
  * and reports how the editor and the live preview kept up.
  */
 import { expect, type ElectronApplication, type Page } from '@playwright/test';
+import { chooseServerModel } from '../../e2e/harness/chooseServerModel';
 import { test, withApp } from '../../e2e/harness/launch';
 import { importLargeResume } from '../large-resume';
 
@@ -94,8 +95,7 @@ async function askTheServerAboutTheResume(page: Page) {
     .getByRole('button', { name: /AI assistant/ })
     .click();
   await settings.getByRole('switch', { name: 'Enable AI assistant' }).click();
-  await settings.getByRole('button', { name: 'Provider' }).click();
-  await page.getByRole('menuitemradio', { name: /^OpenAI-compatible/ }).click();
+  await chooseServerModel(page, settings);
   await settings.getByRole('button', { name: 'Close settings' }).click();
   const box = page
     .getByRole('complementary', { name: 'Assistant' })

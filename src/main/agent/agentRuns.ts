@@ -111,8 +111,9 @@ export function createAgentRuns(needs: AgentRunsNeeds): AgentRuns {
   ): Promise<AgentStart> {
     if (active || pending) return refused('runInProgress');
     const db = needs.currentDb();
-    const choice = readModelChoice(db);
-    if (!choice) return refused('assistantOff');
+    const read = readModelChoice(db);
+    if (!read.ok) return refused(read.reason);
+    const { choice } = read;
     const start: PendingStart = { isCancelled: false, opened: needs.createProvider(choice) };
     pending = start;
     const opened = await start.opened.finally(() => (pending = null));

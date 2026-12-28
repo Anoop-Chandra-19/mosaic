@@ -1,9 +1,10 @@
 import type { NoticeRefusalReason } from '@/stores/agentNoticeStore';
+import type { ChosenModel } from '@/stores/useChosenModel';
 import type { NoticeAction, NoticeWords } from './noticeWords';
 
 /*
- * What the pane says when main won't start a run. Each needs the user before anything can
- * run, so each is a "Can’t run" notice, and the message stays in the box.
+ * The text the pane shows when main refuses to start a run. The user has to fix each of these
+ * before a run can start, so each is a "Can’t run" notice. The message stays in the box.
  */
 
 interface RefusalWords {
@@ -28,6 +29,11 @@ const WORDS: Record<NoticeRefusalReason, (provider: string) => RefusalWords> = {
       { kind: 'settings', label: 'Open Settings' },
     ],
   }),
+  noModelChosen: (provider) => ({
+    sentence: `Choose a model for ${provider} in Settings.`,
+    did: NOT_SENT,
+    actions: [{ kind: 'settings', label: 'Choose a model' }],
+  }),
   assistantOff: () => ({
     sentence: 'The assistant is off in Settings.',
     did: NOT_SENT,
@@ -35,16 +41,16 @@ const WORDS: Record<NoticeRefusalReason, (provider: string) => RefusalWords> = {
   }),
 };
 
-/** For the provider and model chosen now, which the message would have used. */
+/** `chosen` is the provider and model in Settings, which the message would have used. */
 export function describeStartRefusal(
   refusal: NoticeRefusalReason,
-  chosen: { providerLabel: string; model: string }
+  chosen: ChosenModel
 ): NoticeWords {
   return {
     ...WORDS[refusal](chosen.providerLabel),
     kind: refusal,
     level: 'cantRun',
-    who: `${chosen.providerLabel} · ${chosen.model}`,
+    who: [chosen.providerLabel, chosen.model].filter(Boolean).join(' · '),
     quoted: null,
     isKeptShown: false,
   };

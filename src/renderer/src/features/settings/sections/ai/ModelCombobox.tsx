@@ -95,9 +95,8 @@ function ModelRow({
 
 interface ModelComboboxProps {
   provider: ModelProviderId;
-  model: string;
-  /** Mosaic's pick for the provider, if it has one. */
-  suggested: string | null;
+  /** The chosen model, or null if none is chosen. */
+  model: string | null;
   /** The provider's models. Empty if the list hasn't loaded. */
   listed: string[];
   /** Shown under the list. It says when the list was loaded or why it couldn't be. */
@@ -106,18 +105,11 @@ interface ModelComboboxProps {
 }
 
 /**
- * The field for choosing a model. Typing in it searches the list below, which shows Mosaic's
- * pick and the models used before, then the provider's list. A name that is not in the list
- * can still be used.
+ * The field for choosing a model. Typing in it searches the list below, which shows the
+ * models used before, then the provider's list. A name that is not in the list can still be
+ * used.
  */
-export function ModelCombobox({
-  provider,
-  model,
-  suggested,
-  listed,
-  footer,
-  onChange,
-}: ModelComboboxProps) {
+export function ModelCombobox({ provider, model, listed, footer, onChange }: ModelComboboxProps) {
   const label = MODEL_PROVIDER_OPTION_BY_ID[provider].label;
   // The text typed while the list is open. When it is null, the field shows the saved model.
   const [query, setQuery] = useState<string | null>(null);
@@ -138,16 +130,8 @@ export function ModelCombobox({
   };
 
   const typed = query?.trim() ?? '';
-  const groups = groupModelChoices({
-    provider,
-    suggested,
-    used,
-    listed,
-    query: typed,
-  });
-  const isTypedListed = groups.some((group) =>
-    group.choices.some((choice) => choice.model === typed)
-  );
+  const groups = groupModelChoices({ provider, used, listed, query: typed });
+  const isTypedListed = groups.some((group) => group.models.includes(typed));
 
   return (
     <AppCommand label={`${label} models`} className="h-auto w-auto overflow-visible">
@@ -155,7 +139,7 @@ export function ModelCombobox({
         <AppPopoverAnchor asChild>
           <div ref={fieldRef} className="w-[15.625rem]">
             <AppCommandField
-              value={query ?? model}
+              value={query ?? model ?? ''}
               onValueChange={(text) => setQuery(text)}
               onFocus={open}
               onClick={open}
@@ -165,7 +149,7 @@ export function ModelCombobox({
                   open();
                 }
               }}
-              placeholder={isOpen ? 'Search models' : (suggested ?? undefined)}
+              placeholder={isOpen ? 'Search models' : 'Choose a model'}
               aria-label={`${label} model`}
               spellCheck={false}
               autoComplete="off"
@@ -201,7 +185,7 @@ export function ModelCombobox({
           // Choosing with the pointer keeps the typing in the field.
           onMouseDown={(event) => event.preventDefault()}
         >
-          {query === '' && (
+          {query === '' && model !== null && (
             <Text
               as="p"
               variant="secondary"
@@ -213,30 +197,26 @@ export function ModelCombobox({
           <AppCommandList className="max-h-58 flex-none p-1.25">
             {groups.map((group) => (
               <AppCommandGroup
-                key={group.heading ?? 'pick'}
-                // cmdk takes a null heading for a ref and throws, so none is undefined.
+                key={group.heading}
                 heading={
-                  group.heading === null ? undefined : (
-                    <>
-                      <span>{group.heading}</span>
-                      {group.count !== undefined && (
-                        <span className="ml-auto font-mono font-regular tracking-normal normal-case">
-                          {group.count}
-                        </span>
-                      )}
-                    </>
-                  )
+                  <>
+                    <span>{group.heading}</span>
+                    {group.count !== undefined && (
+                      <span className="ml-auto font-mono font-regular tracking-normal normal-case">
+                        {group.count}
+                      </span>
+                    )}
+                  </>
                 }
               >
-                {group.choices.map((choice) => (
+                {group.models.map((name) => (
                   <ModelRow
-                    key={choice.model}
-                    value={choice.model}
-                    isCurrent={choice.model === model}
-                    tag={choice.tag}
-                    onPick={() => pick(choice.model)}
+                    key={name}
+                    value={name}
+                    isCurrent={name === model}
+                    onPick={() => pick(name)}
                   >
-                    <MatchedName model={choice.model} query={typed} />
+                    <MatchedName model={name} query={typed} />
                   </ModelRow>
                 ))}
               </AppCommandGroup>
