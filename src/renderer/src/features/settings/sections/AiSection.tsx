@@ -1,27 +1,29 @@
 import { ShieldCheckIcon } from '@phosphor-icons/react';
 import { AppSwitch, Note, Text } from '@/components/ui-kit';
+import { readKeyState } from '@/lib/model-choice/readKeyState';
 import { MODEL_PROVIDER_OPTION_BY_ID } from '@/lib/modelProviderOptions';
 import { isLocalServerAddress } from '@shared/model-providers/serverAddress';
 import { cn } from '@/lib/utils';
 import { DEFAULT_MODEL_BY_PROVIDER, useAgentSettingsStore } from '@/stores/agentSettingsStore';
+import { useOllamaModelList } from '@/stores/modelListStore';
 import { useSecretsStatus } from '@/stores/secretsStore';
 import type { ModelProviderId } from '@shared/types/modelProviders';
 import { isKeyedProvider, type KeyedProvider } from '@shared/types/secrets';
 import { SettingRow } from '../SettingRow';
 import { ApiKeyRow } from './ai/ApiKeyRow';
-import { readKeyState } from './ai/apiKeyWords';
 import { KeyedModelRow } from './ai/KeyedModelRow';
 import { KeyStatus } from './ai/KeyStatus';
 import { OllamaAddressRow, OllamaContextRow, OllamaModelRow } from './ai/OllamaRows';
 import { OpenAiCompatibleAddressRow, OpenAiCompatibleModelRow } from './ai/OpenAiCompatibleRows';
 import { ProviderMenu } from './ai/ProviderMenu';
-import { useOllamaModels } from './ai/useOllamaModels';
 
 /*
- * Settings › AI assistant: the switch, the provider menu, and that provider's rows under its
- * heading, all from `ai/`. A keyed provider gets the key row (`ApiKeyRow` and its messages)
- * and the model list (`KeyedModelRow`, `ModelCombobox`); Ollama gets `OllamaRows`, and an
- * OpenAI-compatible server `OpenAiCompatibleRows`.
+ * The AI assistant page in Settings. It shows the switch that turns AI on, the provider menu,
+ * and the settings of the chosen provider. The parts are in `ai/`:
+ * - A provider that needs a key uses `ApiKeyRow` and `KeyedModelRow`.
+ * - Ollama uses `OllamaRows`.
+ * - An OpenAI-compatible server uses `OpenAiCompatibleRows`.
+ * The model lists come from `modelListStore`.
  */
 
 function describeProviderChoice(
@@ -59,14 +61,14 @@ export function AiSection() {
   const modelFor = (id: ModelProviderId) =>
     (modelsByProvider[id] ?? DEFAULT_MODEL_BY_PROVIDER[id]).trim() || DEFAULT_MODEL_BY_PROVIDER[id];
   const ollamaModel = modelFor('ollama');
-  const ollamaModels = useOllamaModels(enabled && provider === 'ollama', ollamaAddress);
-  const ollamaModelDetails = ollamaModels.result?.ok
-    ? ollamaModels.result.models.find((pulled) => pulled.name === ollamaModel)
+  const ollamaModels = useOllamaModelList(enabled && provider === 'ollama', ollamaAddress);
+  const ollamaModelDetails = ollamaModels.answer?.ok
+    ? ollamaModels.answer.models.find((pulled) => pulled.name === ollamaModel)
     : undefined;
   const keyState = readKeyState(provider, status);
 
   const handleKeyChecked = (checked: KeyedProvider) => {
-    // "Use it for …" saved the key under another provider: show that one.
+    // "Use it for …" saves the key under a different provider, so the page switches to that one.
     if (checked !== provider) setProvider(checked);
   };
 

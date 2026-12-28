@@ -2,7 +2,7 @@ import { normalizeOllamaAddress } from '@shared/model-providers/serverAddress';
 import type { OllamaModel, OllamaModels } from '@shared/types/modelProviders';
 import { SERVER_MODELS_TIMEOUT_MS } from '../providerEndpoints';
 
-/** `fetch`, narrowed to what these calls send. Main passes Electron's `net.fetch`. */
+/** The part of `fetch` that these requests use. Main passes Electron's `net.fetch`. */
 export type OllamaFetch = (
   url: string,
   init: { method?: 'POST'; body?: string; signal: AbortSignal }
@@ -12,6 +12,7 @@ type PulledModel = Pick<OllamaModel, 'name' | 'sizeBytes' | 'parameterSize'>;
 
 interface ModelDetails {
   canChat: boolean;
+  canUseTools: boolean | null;
   maxContextTokens: number | null;
 }
 
@@ -41,9 +42,9 @@ function readPositiveNumber(value: unknown): number | null {
 }
 
 /**
- * What `/api/show` says about a model. Ollama lists embedding models alongside chat ones, and
- * only this says which is which. An older Ollama without capabilities, or a lookup that
- * fails, keeps the model — better offered than hidden.
+ * Reads one model's details from `/api/show`. Ollama's model list includes embedding models,
+ * and only this request says which models can chat. If the request fails, or Ollama is too old
+ * to report capabilities, the model is treated as a chat model so it still appears.
  */
 async function readModelDetails(
   fetch: OllamaFetch,
@@ -60,18 +61,23 @@ async function readModelDetails(
       capabilities?: unknown;
       model_info?: Record<string, unknown>;
     };
-    // Keyed by the model's architecture: `qwen35.context_length`.
+    // The field's name starts with the model's architecture, such as `qwen35.context_length`.
     const contextKey = Object.keys(modelInfo).find((key) => key.endsWith('.context_length'));
+    const reported = Array.isArray(capabilities) ? capabilities : null;
     return {
-      canChat: !Array.isArray(capabilities) || capabilities.includes('completion'),
+      canChat: reported?.includes('completion') ?? true,
+      canUseTools: reported?.includes('tools') ?? null,
       maxContextTokens: contextKey ? readPositiveNumber(modelInfo[contextKey]) : null,
     };
   } catch {
-    return { canChat: true, maxContextTokens: null };
+    return { canChat: true, canUseTools: null, maxContextTokens: null };
   }
 }
 
-/** The window of each model Ollama has loaded now, from `/api/ps`. Empty if it won't say. */
+/**
+ * Reads the context length, in tokens, of each model Ollama has loaded, from `/api/ps`.
+ * Returns an empty map if the request fails.
+ */
 async function readLoadedContextTokens(
   fetch: OllamaFetch,
   address: string
@@ -89,14 +95,15 @@ async function readLoadedContextTokens(
       if (typeof model.name === 'string' && tokens !== null) loaded.set(model.name, tokens);
     }
   } catch {
-    // An older Ollama: nothing to say about what is loaded.
+    // Older versions of Ollama don't report this. The model list works without it.
   }
   return loaded;
 }
 
 /**
- * The chat models pulled into the Ollama at `address`, by name. The address arrives from the
- * renderer, so it is checked again here: only an http(s) origin is ever fetched. Never throws.
+ * Returns the chat models downloaded to an Ollama server, sorted by name. The address comes from
+ * the renderer, so main checks that it is a valid http(s) address before sending a request.
+ * If a request fails, this returns the reason and does not throw.
  */
 export async function listOllamaModels(
   fetch: OllamaFetch,
@@ -132,6 +139,7 @@ export async function listOllamaModels(
       ...model,
       maxContextTokens: details[index].maxContextTokens,
       loadedContextTokens: loaded.get(model.name) ?? null,
+      canUseTools: details[index].canUseTools,
     }))
     .filter((_, index) => details[index].canChat)
     .sort((a, b) => a.name.localeCompare(b.name));

@@ -1,6 +1,6 @@
 import { Text } from '@/components/ui-kit';
+import type { KeyState } from '@/lib/model-choice/readKeyState';
 import { cn } from '@/lib/utils';
-import type { KeyState } from './apiKeyWords';
 
 const KEY_STATES: Record<KeyState, { label: string; text: string; dot: string }> = {
   local: { label: 'On this computer', text: 'text-ink-faint', dot: 'bg-ink-muted' },
@@ -15,7 +15,7 @@ const KEY_STATES: Record<KeyState, { label: string; text: string; dot: string }>
   savedForSession: { label: 'Key saved for this session', text: 'text-ink-soft', dot: 'bg-add' },
 };
 
-/** A provider's key at a glance: a dot and a few words. */
+/** Shows the state of a provider's key as a coloured dot and a short label. */
 export function KeyStatus({ state, className }: { state: KeyState; className?: string }) {
   const { label, text, dot } = KEY_STATES[state];
   return (

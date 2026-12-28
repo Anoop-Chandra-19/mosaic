@@ -1,4 +1,4 @@
-import { modelsService } from '@/lib/services/modelsService';
+import { useOpenAiCompatibleModelList } from '@/stores/modelListStore';
 import {
   DEFAULT_OPENAI_COMPATIBLE_ADDRESS,
   isLocalServerAddress,
@@ -9,9 +9,8 @@ import type { OpenAiCompatibleModels } from '@shared/types/modelProviders';
 import { SettingRow } from '../../SettingRow';
 import { ModelCombobox, ModelListResult } from './ModelCombobox';
 import { ServerAddressRow, ServerNote } from './ServerAddressRow';
-import { useAskedAnswer } from './useAskedAnswer';
 
-/** Where the server is, and where resume text will go from there. */
+/** This row sets the server's address and says where resume text will be sent. */
 export function OpenAiCompatibleAddressRow({
   address,
   onChange,
@@ -35,7 +34,7 @@ export function OpenAiCompatibleAddressRow({
   );
 }
 
-/** What's wrong with the list or the chosen model, in a sentence; null when nothing is. */
+/** Describes a problem with the model list or the chosen model. Returns null if there is none. */
 function describeListProblem(
   answer: OpenAiCompatibleModels | null,
   model: string,
@@ -58,23 +57,24 @@ function describeListed(answer: Extract<OpenAiCompatibleModels, { ok: true }>): 
   return `${count} ${count === 1 ? 'model' : 'models'} listed by the server`;
 }
 
-/** The server's model: one it lists, or any name typed in, since not every server lists all. */
+/**
+ * This row sets the server's model. The user can pick from the server's list or type any name,
+ * because some servers don't list every model.
+ */
 export function OpenAiCompatibleModelRow({
   active,
   address,
   model,
   onChange,
 }: {
-  /** AI is on, so the server may be asked for its models. */
+  /** True when AI is on. The model list is only requested then. */
   active: boolean;
   address: string;
   model: string;
   onChange: (model: string) => void;
 }) {
-  const { value, isWaiting, refresh } = useAskedAnswer(active, address, () =>
-    modelsService.openAiCompatibleModels(address)
-  );
-  const problem = active ? describeListProblem(value, model, serverHost(address)) : null;
+  const { answer, isWaiting, refresh } = useOpenAiCompatibleModelList(active, address);
+  const problem = active ? describeListProblem(answer, model, serverHost(address)) : null;
 
   return (
     <SettingRow
@@ -90,14 +90,14 @@ export function OpenAiCompatibleModelRow({
         provider="openaiCompatible"
         model={model}
         suggested={null}
-        listed={value?.ok ? value.models : []}
+        listed={answer?.ok ? answer.models : []}
         footer={
-          !value || isWaiting ? (
+          !answer || isWaiting ? (
             'Asking the server for its models…'
           ) : (
             <ModelListResult
-              words={value.ok ? describeListed(value) : 'No list from the server.'}
-              actionLabel={value.ok ? 'Refresh' : 'Try again'}
+              words={answer.ok ? describeListed(answer) : 'No list from the server.'}
+              actionLabel={answer.ok ? 'Refresh' : 'Try again'}
               onAction={refresh}
             />
           )

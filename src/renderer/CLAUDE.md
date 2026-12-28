@@ -33,6 +33,9 @@ Each store holds one kind of state; put new state with its kind, not in the near
   suggestion chosen), reported by the surface while it is open, for the view's address.
 - `secretsStore`: which API keys main holds and what is known about them. A key never
   reaches it. Screens read `useSecretsStatus` and change keys through its actions.
+- `modelListStore`: caches each provider's model list in memory. Screens read a list with the
+  store's hooks, which request it from main when the screen opens. Pass `isActive` as false
+  while AI is off, so no provider is contacted.
 - `proposalStore`: the assistant's suggestions, in memory. `suggestionLoading` fills it from
   the database, and `resumeStore` saves every change to it, together with the draft when both
   changed. An action only changes the store and never saves. A new field on `Proposal` that
