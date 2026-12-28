@@ -25,6 +25,7 @@ describe('testApiKey', () => {
     expect(await testApiKey('openai', 'sk-test', fetch)).toEqual({
       ok: true,
       models: ['gpt-6-luna'],
+      withoutTools: [],
       hiddenCount: 0,
     });
     expect(sent).toEqual(['https://api.openai.com/v1/models']);

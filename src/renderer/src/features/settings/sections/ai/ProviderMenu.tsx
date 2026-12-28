@@ -8,13 +8,13 @@ import {
   AppMenuTrigger,
   Text,
 } from '@/components/ui-kit';
+import { readKeyState } from '@/lib/model-choice/readKeyState';
 import { MODEL_PROVIDER_OPTION_BY_ID, MODEL_PROVIDER_OPTIONS } from '@/lib/modelProviderOptions';
 import type { ModelProviderId } from '@shared/types/modelProviders';
 import type { SecretsStatus } from '@shared/types/secrets';
-import { readKeyState } from './apiKeyWords';
 import { KeyStatus } from './KeyStatus';
 
-/** The provider choice, with each provider's key status so all of them show without switching. */
+/** The menu for choosing a provider. Each provider's row shows the state of its key. */
 export function ProviderMenu({
   provider,
   status,

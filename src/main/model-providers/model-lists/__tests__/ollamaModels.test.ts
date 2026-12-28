@@ -68,6 +68,7 @@ describe('listOllamaModels', () => {
           parameterSize: null,
           maxContextTokens: null,
           loadedContextTokens: null,
+          canUseTools: false,
         },
         {
           name: 'qwen3.5:9b',
@@ -75,6 +76,7 @@ describe('listOllamaModels', () => {
           parameterSize: '9.7B',
           maxContextTokens: 262_144,
           loadedContextTokens: 32_768,
+          canUseTools: true,
         },
       ],
     });
@@ -86,14 +88,17 @@ describe('listOllamaModels', () => {
     expect(result.ok && result.models.map((m) => m.loadedContextTokens)).toEqual([null, null]);
   });
 
-  it('keeps a model whose capabilities it cannot learn', async () => {
-    const olderOllama = ollama({ show: () => undefined });
-    const result = await listOllamaModels(olderOllama, OLLAMA_URL);
-    expect(result.ok && result.models.map((m) => m.name)).toEqual([
-      'gemma4:12b',
-      'nomic-embed-text:latest',
-      'qwen3.5:9b',
-    ]);
+  it('still lists a model when Ollama doesn’t report its capabilities', async () => {
+    const failedLookup = ollama({ show: () => undefined });
+    const olderOllama = ollama({ show: () => ({ model_info: {} }) });
+    for (const fetch of [failedLookup, olderOllama]) {
+      const result = await listOllamaModels(fetch, OLLAMA_URL);
+      expect(result.ok && result.models.map((m) => [m.name, m.canUseTools])).toEqual([
+        ['gemma4:12b', null],
+        ['nomic-embed-text:latest', null],
+        ['qwen3.5:9b', null],
+      ]);
+    }
   });
 
   it('says when nothing is listening, and when the answer makes no sense', async () => {

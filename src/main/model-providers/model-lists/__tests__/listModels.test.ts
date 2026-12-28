@@ -30,6 +30,7 @@ describe('listModels', () => {
     expect(await listModels('openai', KEY, fetch)).toEqual({
       ok: true,
       models: ['gpt-6-luna', 'gpt-5.6-terra', 'o5-mini'],
+      withoutTools: [],
       hiddenCount: 3,
     });
     expect(sent[0]).toEqual({
@@ -55,6 +56,7 @@ describe('listModels', () => {
     expect(await listModels('anthropic', KEY, fetch)).toEqual({
       ok: true,
       models: ['claude-sonnet-5', 'claude-opus-5'],
+      withoutTools: [],
       hiddenCount: 0,
     });
     expect(sent.map((s) => s.url)).toEqual([
@@ -84,6 +86,7 @@ describe('listModels', () => {
     expect(await listModels('google', KEY, fetch)).toEqual({
       ok: true,
       models: ['gemini-3.8-flash', 'gemini-3.8-pro'],
+      withoutTools: [],
       hiddenCount: 3,
     });
     expect(sent[1].url).toBe(
@@ -91,11 +94,19 @@ describe('listModels', () => {
     );
   });
 
-  it('keeps only OpenRouter’s models that can call tools', async () => {
+  it('returns OpenRouter’s text models that can’t call tools in a separate list', async () => {
+    const textOnly = { output_modalities: ['text'] };
     const { fetch } = provider({
       data: [
         { id: 'anthropic/claude-sonnet-5', created: 2, supported_parameters: ['tools'] },
+        { id: 'acme/older-teller', created: 1, supported_parameters: [], architecture: textOnly },
         { id: 'acme/story-teller', created: 3, supported_parameters: ['temperature'] },
+        {
+          id: 'acme/painter',
+          created: 4,
+          supported_parameters: [],
+          architecture: { output_modalities: ['image', 'text'] },
+        },
         { id: 'openai/gpt-6-luna', created: 1, supported_parameters: ['tools', 'reasoning'] },
       ],
     });
@@ -103,7 +114,8 @@ describe('listModels', () => {
     expect(await listModels('openrouter', KEY, fetch)).toEqual({
       ok: true,
       models: ['anthropic/claude-sonnet-5', 'openai/gpt-6-luna'],
-      hiddenCount: 1,
+      withoutTools: ['acme/story-teller', 'acme/older-teller'],
+      hiddenCount: 3,
     });
   });
 

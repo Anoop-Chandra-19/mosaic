@@ -1,32 +1,30 @@
+import { matchesQuery } from '@/lib/model-choice/matchModelNames';
 import type { ModelProviderId } from '@shared/types/modelProviders';
 
 export interface ModelChoice {
   model: string;
-  /** Words at the row's end, as "Mosaic’s pick". */
+  /** The label at the end of the row, such as "Mosaic’s pick". */
   tag?: string;
 }
 
 export interface ModelChoiceGroup {
-  /** Null for the group of Mosaic's pick, which needs no heading. */
+  /** Null for the group with Mosaic's pick, which has no heading. */
   heading: string | null;
-  /** How many the heading counts: OpenRouter's vendors only. */
+  /** The number of models, shown in the heading. Only OpenRouter's vendor groups have one. */
   count?: number;
   choices: ModelChoice[];
 }
 
 interface ModelChoiceSources {
   provider: ModelProviderId;
-  /** Mosaic's pick for the provider; a server the user runs has none. */
+  /** Mosaic's pick for the provider, or null for an OpenAI-compatible server. */
   suggested: string | null;
   /** Models the assistant has run with on this provider, the most recent first. */
   used: string[];
-  /** What the provider lists, newest first; empty without a list. */
+  /** The provider's models, newest first. Empty if the list hasn't loaded. */
   listed: string[];
   query: string;
 }
-
-const matchesQuery = (model: string, query: string) =>
-  model.toLowerCase().includes(query.trim().toLowerCase());
 
 /** OpenRouter's names start with their vendor: "anthropic/claude-sonnet-5". */
 function groupByVendor(models: string[]): ModelChoiceGroup[] {
@@ -43,9 +41,9 @@ function groupByVendor(models: string[]): ModelChoiceGroup[] {
 }
 
 /**
- * The model list's groups, each model once: Mosaic's pick, then Used before, then the rest of
- * what the key or server lists (by vendor on OpenRouter). A query keeps the models whose
- * names hold it.
+ * Groups the models for the model field's list: Mosaic's pick, then the models used before,
+ * then the rest of the provider's list. OpenRouter's list is grouped by vendor. Each model
+ * appears once. If there is a query, only models whose names contain it are included.
  */
 export function groupModelChoices({
   provider,
@@ -73,20 +71,4 @@ export function groupModelChoices({
     groups.push({ heading, choices: rest.map((model) => ({ model })) });
   }
   return groups;
-}
-
-/** Whether the key's list has the model. Gemini's own names start `models/`; its list leaves that off. */
-export const isModelListed = (listed: string[], model: string) =>
-  listed.includes(model.replace(/^models\//, ''));
-
-/** Where the query falls in a name, to mark it; null when it doesn't. */
-export function findQueryInName(
-  model: string,
-  query: string
-): { before: string; match: string; after: string } | null {
-  const needle = query.trim().toLowerCase();
-  const start = needle ? model.toLowerCase().indexOf(needle) : -1;
-  if (start < 0) return null;
-  const end = start + needle.length;
-  return { before: model.slice(0, start), match: model.slice(start, end), after: model.slice(end) };
 }

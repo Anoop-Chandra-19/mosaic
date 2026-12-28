@@ -20,6 +20,8 @@ export interface OllamaModel {
   maxContextTokens: number | null;
   /** Currently loaded context length in tokens; null if the model is not loaded. */
   loadedContextTokens: number | null;
+  /** Whether the model can call tools, which the assistant needs. Null if Ollama doesn't say. */
+  canUseTools: boolean | null;
 }
 
 /**

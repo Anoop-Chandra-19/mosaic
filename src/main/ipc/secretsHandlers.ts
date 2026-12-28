@@ -13,18 +13,19 @@ import type { KeyTest } from '../model-providers/model-lists/testApiKey';
 import { KeychainError, type ApiKeys } from '../secrets/apiKeys';
 
 /*
- * Main's side of `MosaicSecrets`, kept free of Electron so tests can drive it directly;
- * `./registerSecretsHandlers.ts` wires it to IPC. Refusals never quote the key they refuse.
+ * These functions handle the renderer's `window.mosaic.secrets` calls. This file does not
+ * import Electron, so tests can call the functions directly. `registerSecretsHandlers.ts`
+ * connects them to IPC. Error messages never include the key.
  */
 
-/** Every argument arrives unchecked. */
+/** The same functions as `MosaicSecrets`, with `unknown` arguments that each function checks. */
 export type SecretsHandlers = {
   [K in keyof MosaicSecrets]: MosaicSecrets[K] extends (...args: infer A) => infer R
     ? (...args: { [I in keyof A]: unknown }) => R
     : never;
 };
 
-/** A key test against the provider, given a key whose form has already been checked. */
+/** Checks a key with its provider. The key's length and characters are already checked. */
 export type TestKey = (provider: KeyedProvider, key: string) => Promise<KeyTest>;
 
 function keyedProvider(value: unknown): KeyedProvider {
@@ -59,12 +60,17 @@ export function createSecretsHandlers(
   testKey: TestKey,
   now: () => number = Date.now
 ): SecretsHandlers {
-  /** The last list each key gave, by the key's `savedAt`: a key saved since makes it stale. */
+  /**
+   * This caches each provider's last model list in memory until Mosaic closes. `savedAt` is when
+   * the key that fetched the list was saved. If the saved key has a different `savedAt`, the key
+   * was replaced and the cached list is not used.
+   */
   const lists = new Map<KeyedProvider, { savedAt: number; list: ModelList }>();
 
   const keepList = (provider: KeyedProvider, savedAt: number, models: ProviderModels) => {
     const list: ModelList = {
       models: models.models,
+      withoutTools: models.withoutTools,
       hiddenCount: models.hiddenCount,
       listedAt: now(),
     };
@@ -97,7 +103,7 @@ export function createSecretsHandlers(
         const status = await keys.save(checked, secret, { forgetOnClose, checked: false });
         return { ok: true, status };
       }
-      // A key already saved stays in place until this one passes.
+      // The new key replaces the saved one only after it passes the check.
       const test = await testKey(checked, secret);
       if (!test.ok) return test;
       const status = await keys.save(checked, secret, { forgetOnClose, checked: true });
@@ -120,7 +126,8 @@ export function createSecretsHandlers(
     listModels: async (provider, refresh): Promise<ModelListing> => {
       const checked = keyedProvider(provider);
       if (typeof refresh !== 'boolean') throw new Error('refresh must be true or false');
-      // Status first: a kept list is answered without asking the keychain for the key.
+      // The cache is checked first, because reading the key can make the keychain ask the user
+      // for permission. Reading the status does not touch the keychain.
       const savedAt = (await keys.status()).saved[checked]?.savedAt;
       const kept = lists.get(checked);
       if (!refresh && kept && kept.savedAt === savedAt) return { ok: true, list: kept.list };

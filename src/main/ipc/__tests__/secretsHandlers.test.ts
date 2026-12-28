@@ -17,7 +17,7 @@ let handlers: SecretsHandlers;
 beforeEach(() => {
   os = fakeKeyring();
   tested = [];
-  answer = { ok: true, models: [MODEL, 'claude-opus-5'], hiddenCount: 0 };
+  answer = { ok: true, models: [MODEL, 'claude-opus-5'], withoutTools: [], hiddenCount: 0 };
   clock = 1_000;
   handlers = createSecretsHandlers(
     createApiKeys(os.keyring, memoryStorage(), () => clock),
@@ -94,7 +94,7 @@ describe('secrets handlers', () => {
     expect(await handlers.check('openai')).toEqual(answer);
     expect(await handlers.status()).toMatchObject({ saved: { openai: { checkedAt: null } } });
 
-    answer = { ok: true, models: ['gpt-6-luna'], hiddenCount: 4 };
+    answer = { ok: true, models: ['gpt-6-luna'], withoutTools: [], hiddenCount: 4 };
     expect(await handlers.check('openai')).toMatchObject({
       ok: true,
       status: { saved: { openai: { checkedAt: 1_000 } } },
@@ -118,6 +118,8 @@ describe('secrets handlers', () => {
 
 describe('model lists', () => {
   it('keep the list a check made, answered without asking the keychain again', async () => {
+    const listed = { models: [MODEL], withoutTools: ['claude-story'], hiddenCount: 1 };
+    answer = { ok: true, ...listed };
     await handlers.save('anthropic', SECRET, CHECK);
     tested = [];
     os.calls.length = 0;
@@ -125,7 +127,7 @@ describe('model lists', () => {
 
     expect(await handlers.listModels('anthropic', false)).toEqual({
       ok: true,
-      list: { models: [MODEL, 'claude-opus-5'], hiddenCount: 0, listedAt: 1_000 },
+      list: { ...listed, listedAt: 1_000 },
     });
     expect(tested).toEqual([]);
     expect(os.calls).toEqual([]);
@@ -134,7 +136,7 @@ describe('model lists', () => {
   it('ask the provider again on refresh, or once a new key is saved', async () => {
     await handlers.save('anthropic', SECRET, CHECK);
     clock = 2_000;
-    answer = { ok: true, models: ['claude-haiku-5'], hiddenCount: 0 };
+    answer = { ok: true, models: ['claude-haiku-5'], withoutTools: [], hiddenCount: 0 };
     expect(await handlers.listModels('anthropic', true)).toMatchObject({
       list: { models: ['claude-haiku-5'], listedAt: 2_000 },
     });

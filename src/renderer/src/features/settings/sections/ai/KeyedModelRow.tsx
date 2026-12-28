@@ -1,15 +1,15 @@
 import type { ReactNode } from 'react';
 import { formatRelativeTime } from '@shared/time/formatTime';
 import type { KeyedProvider, ModelListing, SecretsStatus } from '@shared/types/secrets';
+import { isModelListed } from '@/lib/model-choice/matchModelNames';
+import { readKeyState, type KeyState } from '@/lib/model-choice/readKeyState';
+import { MODEL_PROVIDER_OPTION_BY_ID } from '@/lib/modelProviderOptions';
+import { useKeyedModelList, type ModelListView } from '@/stores/modelListStore';
 import { SettingRow } from '../../SettingRow';
 import { KeyMessageLine } from './ApiKeyMessage';
-import { isModelListed } from './groupModelChoices';
-import { readKeyState, type KeyState } from './apiKeyWords';
-import { MODEL_PROVIDER_OPTION_BY_ID } from '@/lib/modelProviderOptions';
 import { ModelCombobox, ModelListResult } from './ModelCombobox';
-import { useModelList, type ModelListAnswer } from './useModelList';
 
-/** What a provider's list leaves out, said after how many it hid. */
+/** The kinds of model left out of each provider's list, shown next to the number left out. */
 const HIDDEN_KINDS: Record<KeyedProvider, string> = {
   anthropic: 'embeddings, speech, images',
   openai: 'embeddings, speech, images',
@@ -39,7 +39,7 @@ function describeListing(provider: KeyedProvider, listing: ModelListing): string
   return `${count} listed by ${label} ${formatRelativeTime(listedAt)}${hidden}`;
 }
 
-/** The footer's words, before any list or while one is on its way. */
+/** Returns the footer's text when there is no list yet or a request is running. */
 function describeMissingList(
   provider: KeyedProvider,
   keyState: KeyState | null,
@@ -55,9 +55,9 @@ function describeMissingList(
 function buildListFooter(
   provider: KeyedProvider,
   keyState: KeyState | null,
-  { listing, isLoading, refresh }: ModelListAnswer
+  { answer: listing, isWaiting, refresh }: ModelListView<ModelListing>
 ): ReactNode {
-  if (!listing || isLoading) return describeMissingList(provider, keyState, isLoading);
+  if (!listing || isWaiting) return describeMissingList(provider, keyState, isWaiting);
   return (
     <ModelListResult
       words={describeListing(provider, listing)}
@@ -68,7 +68,7 @@ function buildListFooter(
 }
 
 interface KeyedModelRowProps {
-  /** AI is on, so the provider may be asked for the key's models. */
+  /** True when AI is on. The model list is only requested then. */
   active: boolean;
   provider: KeyedProvider;
   status: SecretsStatus | null;
@@ -78,8 +78,8 @@ interface KeyedModelRowProps {
 }
 
 /**
- * The model for a provider used with a key, picked from what the key's list offers. A name
- * the list doesn't have can still be used, and the row says the key can't reach it.
+ * This row sets the model for a provider that needs an API key. The user can pick from the
+ * provider's list or type any name. If the name is not in the list, the row shows a warning.
  */
 export function KeyedModelRow({
   active,
@@ -91,8 +91,8 @@ export function KeyedModelRow({
 }: KeyedModelRowProps) {
   const label = MODEL_PROVIDER_OPTION_BY_ID[provider].label;
   const keyState = readKeyState(provider, status);
-  const modelList = useModelList(active, provider, status?.saved[provider]);
-  const { listing } = modelList;
+  const modelList = useKeyedModelList(active, provider, status?.saved[provider]);
+  const listing = modelList.answer;
   const isModelUnlisted = listing?.ok === true && !isModelListed(listing.list.models, model);
   const hasCheckedKey = keyState === 'saved' || keyState === 'savedForSession';
 

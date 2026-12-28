@@ -16,10 +16,10 @@ import {
   normalizeOllamaAddress,
   serverHost,
 } from '@shared/model-providers/serverAddress';
-import type { OllamaModel } from '@shared/types/modelProviders';
+import type { ModelListView } from '@/stores/modelListStore';
+import type { OllamaModel, OllamaModels } from '@shared/types/modelProviders';
 import { SettingRow } from '../../SettingRow';
 import { ServerAddressRow, ServerCommand, ServerNote } from './ServerAddressRow';
-import type { OllamaModelsAnswer } from './useOllamaModels';
 
 function gigabytes(bytes: number): string | null {
   return bytes > 0 ? `${(bytes / 1e9).toFixed(1)} GB` : null;
@@ -58,17 +58,17 @@ export function OllamaModelRow({
   model,
   onChange,
 }: {
-  /** True when AI is on, so Ollama may be asked for its models. */
+  /** True when AI is on. The model list is only requested then. */
   active: boolean;
   address: string;
-  ollamaModels: OllamaModelsAnswer;
+  ollamaModels: ModelListView<OllamaModels>;
   model: string;
   onChange: (model: string) => void;
 }) {
-  const { result, checking, refresh } = ollamaModels;
+  const { answer: result, isWaiting, refresh } = ollamaModels;
   const pulled = result?.ok ? result.models : [];
   const isPulled = pulled.some((m) => m.name === model);
-  // Only a list from a running Ollama can say a model is missing.
+  // Without a list from Ollama, Mosaic can't tell whether the model is missing.
   const knownMissing = result?.ok === true && !isPulled;
   const host = serverHost(address);
 
@@ -139,7 +139,7 @@ export function OllamaModelRow({
         aria-label="Refresh Ollama models"
         iconMotion="turn90"
         title="Refresh"
-        disabled={!active || checking}
+        disabled={!active || isWaiting}
         onClick={refresh}
       >
         <ArrowClockwiseIcon />

@@ -13,13 +13,14 @@ import {
   Text,
   textVariantClasses,
 } from '@/components/ui-kit';
+import { findQueryInName } from '@/lib/model-choice/matchModelNames';
 import { modelsService } from '@/lib/services/modelsService';
 import { cn } from '@/lib/utils';
 import { MODEL_PROVIDER_OPTION_BY_ID } from '@/lib/modelProviderOptions';
 import type { ModelProviderId } from '@shared/types/modelProviders';
-import { findQueryInName, groupModelChoices } from './groupModelChoices';
+import { groupModelChoices } from './groupModelChoices';
 
-/** What the list's footer says of a list that came, or didn't, and the way to ask again. */
+/** The footer under the list: a line about the last request, and a button to request again. */
 export function ModelListResult({
   words,
   actionLabel,
@@ -44,7 +45,7 @@ export function ModelListResult({
   );
 }
 
-/** A model's name with the part the query matched marked. */
+/** Shows a model's name with the part that matches the search text highlighted. */
 function MatchedName({ model, query }: { model: string; query: string }) {
   const found = findQueryInName(model, query);
   if (!found) return model;
@@ -97,16 +98,17 @@ interface ModelComboboxProps {
   model: string;
   /** Mosaic's pick for the provider, if it has one. */
   suggested: string | null;
-  /** What the provider lists; empty without a list. */
+  /** The provider's models. Empty if the list hasn't loaded. */
   listed: string[];
-  /** Says where the list came from, under it. */
+  /** Shown under the list. It says when the list was loaded or why it couldn't be. */
   footer: ReactNode;
   onChange: (model: string) => void;
 }
 
 /**
- * The model field, which is also the search: Mosaic's pick and the models used before come
- * first, then what the provider lists. Any name can be used, listed or not.
+ * The field for choosing a model. Typing in it searches the list below, which shows Mosaic's
+ * pick and the models used before, then the provider's list. A name that is not in the list
+ * can still be used.
  */
 export function ModelCombobox({
   provider,
@@ -117,7 +119,7 @@ export function ModelCombobox({
   onChange,
 }: ModelComboboxProps) {
   const label = MODEL_PROVIDER_OPTION_BY_ID[provider].label;
-  // What is typed while the list is open; null shows the model in settings.
+  // The text typed while the list is open. When it is null, the field shows the saved model.
   const [query, setQuery] = useState<string | null>(null);
   const [used, setUsed] = useState<string[]>([]);
   const fieldRef = useRef<HTMLDivElement>(null);
@@ -126,7 +128,7 @@ export function ModelCombobox({
   const open = () => {
     if (isOpen) return;
     setQuery('');
-    // Read each time it opens: a run since may have used another model.
+    // This is read each time the list opens, because a run may have used another model since.
     void modelsService.usedBefore(provider).then(setUsed);
   };
   const close = () => setQuery(null);

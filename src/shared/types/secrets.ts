@@ -1,6 +1,6 @@
 import type { ModelProviderId } from './modelProviders';
 
-/** Providers that take an API key. Ollama runs on this machine and has none. */
+/** The providers that need an API key. Ollama and OpenAI-compatible servers don't use one. */
 export const KEYED_PROVIDERS = [
   'openai',
   'anthropic',
@@ -76,13 +76,21 @@ export interface EraseResult {
   unconfirmedKeys: KeyedProvider[];
 }
 
-/** The chat models a key can use, as the provider listed them. */
+/** The models a provider returned for a key. */
 export interface ModelList {
-  /** Newest first when the provider supplies model dates. */
+  /** The chat models the assistant can use, newest first if the provider gives dates. */
   models: string[];
-  /** Models listed but left out: embeddings, speech, images, or (OpenRouter) no tool calls. */
+  /**
+   * The chat models that can't call tools. The assistant needs tools, so it can't use them.
+   * Only OpenRouter reports this, so the list is empty for other providers.
+   */
+  withoutTools: string[];
+  /**
+   * How many of the provider's models are not in `models`. This counts the ones in
+   * `withoutTools` and models for embeddings, speech and images.
+   */
   hiddenCount: number;
-  /** When the provider was asked, in milliseconds since the epoch. */
+  /** When the list was requested, in milliseconds since the epoch. */
   listedAt: number;
 }
 
