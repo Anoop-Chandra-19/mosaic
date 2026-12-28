@@ -22,6 +22,7 @@ import {
 import type { PaperSize } from '@/types/paper';
 
 export type SidebarTab = 'content' | 'templates';
+const SIDEBAR_TABS: readonly SidebarTab[] = ['content', 'templates'];
 
 const THEME_CHOICES: readonly ThemeChoice[] = ['dark', 'light', 'system'];
 
@@ -410,19 +411,17 @@ export const useUiStore = create<UiState>()(
     {
       name: 'ui',
       storage: createJSONStorage(() => settingsStorage),
-      // Older versions stored keys this version no longer reads: AI Tools was a sidebar tab
-      // before the assistant moved to its own pane, widths were shares of the window, and the
-      // theme was a dark-or-not switch. The merge drops those keys.
+      // Stored settings are not trusted, so an invalid value is replaced with its default.
       merge: (persisted, current) => {
-        const stored = { ...(persisted as Record<string, unknown>) } as Partial<UiState>;
-        for (const key of ['sidebarRatio', 'agentPaneRatio', 'darkMode']) {
-          delete (stored as never)[key];
-        }
-        const tab = stored.activeSidebarTab === 'templates' ? 'templates' : 'content';
+        const stored = (persisted ?? {}) as Partial<UiState>;
         return {
           ...current,
           ...stored,
-          activeSidebarTab: tab,
+          activeSidebarTab: pickChoice(
+            stored.activeSidebarTab,
+            SIDEBAR_TABS,
+            DEFAULT_INTERFACE.activeSidebarTab
+          ),
           theme: pickChoice(stored.theme, THEME_CHOICES, DEFAULT_INTERFACE.theme),
           interfaceDensity: pickChoice(
             stored.interfaceDensity,
