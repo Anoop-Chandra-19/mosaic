@@ -7,10 +7,16 @@ vi.mock('@/lib/services/settingsStorage', () => ({
   settingsStorage: { getItem: () => stored.value, setItem: () => {}, removeItem: () => {} },
 }));
 
-const { DEFAULT_MODEL_BY_PROVIDER, useAgentSettingsStore } = await import('../agentSettingsStore');
+const { findChosenModel, useAgentSettingsStore } = await import('../agentSettingsStore');
 
 describe('stored agent settings', () => {
-  it('drop a provider this build doesn’t have, and fill in the models it lacks', async () => {
+  it('starts with no model chosen for any provider', () => {
+    const { modelsByProvider, provider } = useAgentSettingsStore.getInitialState();
+    expect(modelsByProvider).toEqual({});
+    expect(findChosenModel(modelsByProvider, provider)).toBeNull();
+  });
+
+  it('leaves out unknown providers and invalid models, and adds no models of its own', async () => {
     stored.value = JSON.stringify({
       state: {
         enabled: true,
@@ -25,9 +31,6 @@ describe('stored agent settings', () => {
     const state = useAgentSettingsStore.getState();
     expect(state.enabled).toBe(true);
     expect(state.provider).toBe('openai');
-    expect(state.modelsByProvider).toEqual({
-      ...DEFAULT_MODEL_BY_PROVIDER,
-      openai: 'gpt-5.6-luna',
-    });
+    expect(state.modelsByProvider).toEqual({ openai: 'gpt-5.6-luna' });
   });
 });

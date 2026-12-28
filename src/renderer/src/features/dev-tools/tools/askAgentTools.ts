@@ -19,6 +19,7 @@ import type { DevTool } from './devTool';
 
 const REFUSAL_WORDS: Record<AgentStartRefusal, string> = {
   assistantOff: 'The assistant is off.',
+  noModelChosen: 'No model is chosen for the provider. Choose one in Settings.',
   runInProgress: 'A run is still going.',
   noApiKey: 'No API key is saved for the chosen provider. Add one in Settings.',
   keychainRefused: 'The keychain wouldn’t give back the API key.',

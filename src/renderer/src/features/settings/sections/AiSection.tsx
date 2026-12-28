@@ -4,7 +4,7 @@ import { readKeyState } from '@/lib/model-choice/readKeyState';
 import { MODEL_PROVIDER_OPTION_BY_ID } from '@/lib/modelProviderOptions';
 import { isLocalServerAddress } from '@shared/model-providers/serverAddress';
 import { cn } from '@/lib/utils';
-import { DEFAULT_MODEL_BY_PROVIDER, useAgentSettingsStore } from '@/stores/agentSettingsStore';
+import { findChosenModel, useAgentSettingsStore } from '@/stores/agentSettingsStore';
 import { useOllamaModelList } from '@/stores/modelListStore';
 import { useSecretsStatus } from '@/stores/secretsStore';
 import type { ModelProviderId } from '@shared/types/modelProviders';
@@ -58,8 +58,7 @@ export function AiSection() {
   const { status, loadFailed } = useSecretsStatus();
 
   const active = MODEL_PROVIDER_OPTION_BY_ID[provider];
-  const modelFor = (id: ModelProviderId) =>
-    (modelsByProvider[id] ?? DEFAULT_MODEL_BY_PROVIDER[id]).trim() || DEFAULT_MODEL_BY_PROVIDER[id];
+  const modelFor = (id: ModelProviderId) => findChosenModel(modelsByProvider, id);
   const ollamaModel = modelFor('ollama');
   const ollamaModels = useOllamaModelList(enabled && provider === 'ollama', ollamaAddress);
   const ollamaModelDetails = ollamaModels.answer?.ok
@@ -127,7 +126,6 @@ export function AiSection() {
               provider={provider}
               status={status}
               model={modelFor(provider)}
-              suggested={DEFAULT_MODEL_BY_PROVIDER[provider]}
               onChange={setModel}
             />
           </>

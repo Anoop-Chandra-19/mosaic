@@ -31,6 +31,7 @@ const storeSettings = (state: Record<string, unknown>) =>
         modelsByProvider: { ollama: 'qwen3.5:9b', openai: 'gpt-5.6-terra' },
         ollamaAddress: 'http://127.0.0.1:11434',
         ollamaContextTokens: null,
+        openAiCompatibleAddress: 'http://127.0.0.1:8080',
         ...state,
       },
       version: 0,
@@ -158,10 +159,12 @@ describe('a run started from the page', () => {
     ]);
   });
 
-  it('refuses a start while the assistant is off, its provider refuses, or a run is starting or going', async () => {
+  it('refuses a start while the assistant is off, no model is chosen, its provider refuses, or a run is starting or going', async () => {
     const { ask } = setUp({ replies: [hang] });
     storeSettings({ enabled: false });
     expect(await ask()).toEqual({ ok: false, reason: 'assistantOff' });
+    storeSettings({ modelsByProvider: {} });
+    expect(await ask()).toEqual({ ok: false, reason: 'noModelChosen' });
     storeSettings({ provider: 'openai' });
     expect(await ask()).toEqual({ ok: false, reason: 'noApiKey' });
     storeSettings({});

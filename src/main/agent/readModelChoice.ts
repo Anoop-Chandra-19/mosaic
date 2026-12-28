@@ -1,7 +1,6 @@
 import type { Database } from 'better-sqlite3';
 import { isRecord } from '@shared/resume/validateResume';
 import {
-  DEFAULT_OPENAI_COMPATIBLE_ADDRESS,
   normalizeOllamaAddress,
   normalizeOpenAiCompatibleAddress,
 } from '@shared/model-providers/serverAddress';
@@ -32,34 +31,40 @@ function parseStoredState(stored: string | null): unknown {
   }
 }
 
-/** Use the default for older settings that lack this address; reject invalid saved values. */
-function readOpenAiCompatibleAddress(stored: unknown): string | null {
-  if (stored === undefined) return DEFAULT_OPENAI_COMPATIBLE_ADDRESS;
-  return typeof stored === 'string' ? normalizeOpenAiCompatibleAddress(stored) : null;
-}
+export type ModelChoiceRead =
+  | { ok: true; choice: ModelChoice }
+  | { ok: false; reason: 'assistantOff' | 'noModelChosen' };
 
-/** Returns null when the assistant is disabled or the required settings are missing or invalid. */
-export function readModelChoice(db: Database): ModelChoice | null {
+const ASSISTANT_OFF: ModelChoiceRead = { ok: false, reason: 'assistantOff' };
+
+/**
+ * Returns the provider and model to use, or the reason a run can't start. Settings that are
+ * missing or invalid count as `assistantOff`, except for the model, which the user may not have
+ * chosen yet.
+ */
+export function readModelChoice(db: Database): ModelChoiceRead {
   const state = parseStoredState(getSetting(db, AGENT_SETTINGS_KEY));
-  if (!isRecord(state) || state.enabled !== true) return null;
+  if (!isRecord(state) || state.enabled !== true) return ASSISTANT_OFF;
   const { provider, modelsByProvider, ollamaContextTokens } = state;
-  if (!isModelProviderId(provider) || !isRecord(modelsByProvider)) return null;
+  if (!isModelProviderId(provider) || !isRecord(modelsByProvider)) return ASSISTANT_OFF;
   const model = modelsByProvider[provider];
+  if (!isModelName(model)) return { ok: false, reason: 'noModelChosen' };
   const address =
     typeof state.ollamaAddress === 'string' ? normalizeOllamaAddress(state.ollamaAddress) : null;
-  const compatibleAddress = readOpenAiCompatibleAddress(state.openAiCompatibleAddress);
-  if (
-    !isModelName(model) ||
-    address === null ||
-    compatibleAddress === null ||
-    !isContextTokens(ollamaContextTokens)
-  ) {
-    return null;
+  const compatibleAddress =
+    typeof state.openAiCompatibleAddress === 'string'
+      ? normalizeOpenAiCompatibleAddress(state.openAiCompatibleAddress)
+      : null;
+  if (address === null || compatibleAddress === null || !isContextTokens(ollamaContextTokens)) {
+    return ASSISTANT_OFF;
   }
   return {
-    provider,
-    model,
-    ollama: { address, contextTokens: ollamaContextTokens },
-    openAiCompatible: { address: compatibleAddress },
+    ok: true,
+    choice: {
+      provider,
+      model,
+      ollama: { address, contextTokens: ollamaContextTokens },
+      openAiCompatible: { address: compatibleAddress },
+    },
   };
 }

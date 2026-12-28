@@ -25,11 +25,14 @@ function RetryCountdown({ retry }: { retry: RunRetry }) {
   );
 }
 
-/** A run with no message read yet has no stored model; the one Settings names is what it used. */
-function useRetryModel(runModel: RunModel | null): RunModel {
+/**
+ * Returns the model the run uses. If none of the run's messages are loaded, its model isn't
+ * known here, so this returns the one chosen in Settings, or null if none is chosen.
+ */
+function useRetryModel(runModel: RunModel | null): RunModel | null {
   const provider = useAgentSettingsStore((s) => s.provider);
   const { model } = useChosenModel();
-  return runModel ?? { provider, model };
+  return runModel ?? (model === null ? null : { provider, model });
 }
 
 interface RetryNoticeProps {

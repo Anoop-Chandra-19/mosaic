@@ -30,8 +30,16 @@ export interface AgentCarryOnRequest {
  */
 export type ModelProviderRefusal = 'noApiKey' | 'keychainRefused';
 
-/** `assistantOff`: the assistant is off in Settings. `runInProgress`: one run at a time. */
-export type AgentStartRefusal = 'assistantOff' | 'runInProgress' | ModelProviderRefusal;
+/**
+ * `assistantOff`: the assistant is off in Settings. `noModelChosen`: the user hasn't chosen a
+ * model for the provider in Settings. `runInProgress`: another run hasn't ended yet, and only
+ * one can run at a time.
+ */
+export type AgentStartRefusal =
+  | 'assistantOff'
+  | 'noModelChosen'
+  | 'runInProgress'
+  | ModelProviderRefusal;
 
 export type AgentStart =
   | { ok: true; conversationId: number; runId: number }

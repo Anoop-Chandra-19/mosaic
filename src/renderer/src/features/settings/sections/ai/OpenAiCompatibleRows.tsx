@@ -37,7 +37,7 @@ export function OpenAiCompatibleAddressRow({
 /** Describes a problem with the model list or the chosen model. Returns null if there is none. */
 function describeListProblem(
   answer: OpenAiCompatibleModels | null,
-  model: string,
+  model: string | null,
   host: string
 ): string | null {
   if (!answer) return null;
@@ -47,7 +47,7 @@ function describeListProblem(
       : `Something at ${host} answered, but with no list of models. Check the address, or type a name.`;
   }
   if (answer.models.length === 0) return 'The server lists no models. Load one, or type a name.';
-  return answer.models.includes(model)
+  return model === null || answer.models.includes(model)
     ? null
     : `The server doesn’t list “${model}”. Pick one of its models, or check the name.`;
 }
@@ -70,7 +70,8 @@ export function OpenAiCompatibleModelRow({
   /** True when AI is on. The model list is only requested then. */
   active: boolean;
   address: string;
-  model: string;
+  /** The chosen model, or null if none is chosen. */
+  model: string | null;
   onChange: (model: string) => void;
 }) {
   const { answer, isWaiting, refresh } = useOpenAiCompatibleModelList(active, address);
@@ -89,7 +90,6 @@ export function OpenAiCompatibleModelRow({
       <ModelCombobox
         provider="openaiCompatible"
         model={model}
-        suggested={null}
         listed={answer?.ok ? answer.models : []}
         footer={
           !answer || isWaiting ? (

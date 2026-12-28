@@ -193,14 +193,20 @@ export function AgentPane() {
 
           <footer className="border-t border-line px-4 py-2.5">
             <Text as="p" variant="secondary" className="text-ink-faint">
-              {providerLabel} · <Text variant="meta">{shortModelName(model)}</Text>
+              {providerLabel}
+              {' · '}
+              {model === null ? (
+                'no model chosen'
+              ) : (
+                <Text variant="meta">{shortModelName(model)}</Text>
+              )}
               {' · '}
               <AppButton
                 variant="link"
                 onClick={() => openSettings('ai')}
                 className="h-auto p-0 align-baseline text-support text-amber underline-offset-2"
               >
-                change
+                {model === null ? 'choose' : 'change'}
               </AppButton>
             </Text>
           </footer>

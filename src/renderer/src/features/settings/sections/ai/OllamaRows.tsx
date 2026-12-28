@@ -62,14 +62,15 @@ export function OllamaModelRow({
   active: boolean;
   address: string;
   ollamaModels: ModelListView<OllamaModels>;
-  model: string;
+  /** The chosen model, or null if none is chosen. */
+  model: string | null;
   onChange: (model: string) => void;
 }) {
   const { answer: result, isWaiting, refresh } = ollamaModels;
   const pulled = result?.ok ? result.models : [];
   const isPulled = pulled.some((m) => m.name === model);
   // Without a list from Ollama, Mosaic can't tell whether the model is missing.
-  const knownMissing = result?.ok === true && !isPulled;
+  const knownMissing = model !== null && result?.ok === true && !isPulled;
   const host = serverHost(address);
 
   let note: ReactNode = null;
@@ -79,12 +80,18 @@ export function OllamaModelRow({
         ? `Nothing answered at ${host}. Check Ollama is running there, then refresh.`
         : `Something at ${host} answered, but not like Ollama. Check the address.`;
   } else if (active && result?.ok && pulled.length === 0) {
-    note = (
-      <>
-        No chat models are pulled yet. Run <ServerCommand>ollama pull {model}</ServerCommand>, then
-        refresh.
-      </>
-    );
+    note =
+      model === null ? (
+        <>
+          No chat models are pulled yet. Run <ServerCommand>ollama pull</ServerCommand> with a
+          model’s name, then refresh.
+        </>
+      ) : (
+        <>
+          No chat models are pulled yet. Run <ServerCommand>ollama pull {model}</ServerCommand>,
+          then refresh.
+        </>
+      );
   } else if (knownMissing) {
     note = (
       <>
@@ -104,13 +111,13 @@ export function OllamaModelRow({
         </>
       }
     >
-      <AppSelect value={model} onValueChange={onChange}>
+      <AppSelect value={model ?? ''} onValueChange={onChange}>
         <AppSelectTrigger className="w-54" aria-label="Ollama model">
-          <AppSelectValue />
+          <AppSelectValue placeholder="Choose a model" />
         </AppSelectTrigger>
         <AppSelectContent>
-          {/* The chosen model stays listed, pulled or not, so the field never goes blank. */}
-          {!isPulled && (
+          {/* The chosen model is listed even if it isn't pulled, so the field can show it. */}
+          {model !== null && !isPulled && (
             <AppSelectItem value={model}>
               {model}
               {knownMissing && (
@@ -172,8 +179,8 @@ export function OllamaContextRow({
   contextTokens,
   onChange,
 }: {
-  model: string;
-  /** This holds what Ollama reported about `model`, when the model is pulled. */
+  model: string | null;
+  /** What Ollama reported about `model`. It is undefined if the model isn't pulled. */
   details: OllamaModel | undefined;
   contextTokens: number | null;
   onChange: (tokens: number | null) => void;

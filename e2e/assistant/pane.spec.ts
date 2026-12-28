@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test';
+import { chooseServerModel } from '../harness/chooseServerModel';
 import { runDevTool } from '../harness/devTools';
 import { test, withApp } from '../harness/launch';
 
@@ -31,7 +32,7 @@ test('the assistant pane appears on the right only while AI is on', async () => 
   await setAiEnabled(page, true);
   await expect(pane).toBeVisible();
   await expect(pane.getByText(/Ask for a change in your own words/)).toBeVisible();
-  await expect(pane.getByText('OpenAI · gpt-5.6-terra')).toBeVisible();
+  await expect(pane.getByText('OpenAI · no model chosen')).toBeVisible();
 
   // It sits right of the preview.
   const previewBox = await page.getByRole('main').boundingBox();
@@ -51,7 +52,7 @@ test('the assistant pane appears on the right only while AI is on', async () => 
   await expect(pane).toBeVisible();
 
   // The footer's link goes to the AI settings; turning AI off there takes the pane away.
-  await pane.getByRole('button', { name: 'change' }).click();
+  await pane.getByRole('button', { name: 'choose' }).click();
   const settings = page.getByRole('dialog', { name: 'Settings' });
   await settings.getByRole('switch', { name: 'Enable AI assistant' }).click();
   await settings.getByRole('button', { name: 'Close settings' }).click();
@@ -202,8 +203,7 @@ test('a conversation is deleted from its row after asking, the open one and a ru
     .getByRole('navigation')
     .getByRole('button', { name: /AI assistant/ })
     .click();
-  await settings.getByRole('button', { name: 'Provider' }).click();
-  await page.getByRole('menuitemradio', { name: /^OpenAI-compatible/ }).click();
+  await chooseServerModel(page, settings);
   await settings.getByRole('button', { name: 'Close settings' }).click();
   const pane = page.getByRole('complementary', { name: 'Assistant' });
   const box = pane.getByRole('textbox', { name: 'Message' });
@@ -288,8 +288,7 @@ test('a run going elsewhere shows under the header, turns down a send, and is on
     .getByRole('button', { name: /AI assistant/ })
     .click();
   await settings.getByRole('switch', { name: 'Enable AI assistant' }).click();
-  await settings.getByRole('button', { name: 'Provider' }).click();
-  await page.getByRole('menuitemradio', { name: /^OpenAI-compatible/ }).click();
+  await chooseServerModel(page, settings);
   await settings.getByRole('button', { name: 'Close settings' }).click();
   const pane = page.getByRole('complementary', { name: 'Assistant' });
   const box = pane.getByRole('textbox', { name: 'Message' });
@@ -395,8 +394,7 @@ test('far back in a long conversation, a run that stops still says so, and a but
     .getByRole('navigation')
     .getByRole('button', { name: /AI assistant/ })
     .click();
-  await settings.getByRole('button', { name: 'Provider' }).click();
-  await page.getByRole('menuitemradio', { name: /^OpenAI-compatible/ }).click();
+  await chooseServerModel(page, settings);
   await settings.getByRole('button', { name: 'Close settings' }).click();
 
   const pane = page.getByRole('complementary', { name: 'Assistant' });
@@ -451,8 +449,7 @@ test('a very long error leaves the prompt box and its way forward in reach, even
     .getByRole('button', { name: /AI assistant/ })
     .click();
   await settings.getByRole('switch', { name: 'Enable AI assistant' }).click();
-  await settings.getByRole('button', { name: 'Provider' }).click();
-  await page.getByRole('menuitemradio', { name: /^OpenAI-compatible/ }).click();
+  await chooseServerModel(page, settings);
   await settings.getByRole('button', { name: 'Close settings' }).click();
 
   const pane = page.getByRole('complementary', { name: 'Assistant' });

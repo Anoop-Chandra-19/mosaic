@@ -57,12 +57,22 @@ describe('what each notice says', () => {
       ...(['noApiKey', 'keychainRefused', 'assistantOff'] as const).map((refusal) =>
         describeStartRefusal(refusal, { providerLabel: 'Anthropic', model: 'claude-sonnet-5-5' })
       ),
+      describeStartRefusal('noModelChosen', { providerLabel: 'Anthropic', model: null }),
     ];
     for (const words of notices) {
       expect(words.sentence).not.toBe('');
       expect(words.actions.length).toBeGreaterThan(0);
       for (const text of allWords(words)) expect(text).not.toMatch(/—/);
     }
+  });
+
+  it('names only the provider when no model is chosen', () => {
+    expect(
+      describeStartRefusal('noModelChosen', { providerLabel: 'Anthropic', model: null })
+    ).toMatchObject({
+      who: 'Anthropic',
+      sentence: 'Choose a model for Anthropic in Settings.',
+    });
   });
 
   it('leaves the user’s own Stop to the run, not a notice', () => {
