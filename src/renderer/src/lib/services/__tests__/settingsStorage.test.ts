@@ -12,42 +12,47 @@ const { seedSettings, settingsStorage } = await import('../settingsStorage');
 
 beforeEach(() => {
   vi.clearAllMocks();
-  seedSettings({ ui: '{"darkMode":true}' });
+  seedSettings({ 'renderer.ui': '{"darkMode":true}' });
 });
 
 describe('settingsStorage', () => {
   it('reads what boot loaded, synchronously', () => {
-    expect(settingsStorage.getItem('ui')).toBe('{"darkMode":true}');
-    expect(settingsStorage.getItem('ai')).toBeNull();
+    expect(settingsStorage.getItem('renderer.ui')).toBe('{"darkMode":true}');
+    expect(settingsStorage.getItem('renderer.agent')).toBeNull();
   });
 
   it('writes through to the database and reads its own writes', () => {
-    settingsStorage.setItem('ui', '{"darkMode":false}');
+    settingsStorage.setItem('renderer.ui', '{"darkMode":false}');
 
-    expect(settingsStorage.getItem('ui')).toBe('{"darkMode":false}');
-    expect(db.settings.set).toHaveBeenCalledWith('ui', '{"darkMode":false}');
+    expect(settingsStorage.getItem('renderer.ui')).toBe('{"darkMode":false}');
+    expect(db.settings.set).toHaveBeenCalledWith('renderer.ui', '{"darkMode":false}');
   });
 
   it('skips writes that change nothing', () => {
-    settingsStorage.setItem('ui', '{"darkMode":true}');
-    settingsStorage.removeItem('ai');
+    settingsStorage.setItem('renderer.ui', '{"darkMode":true}');
+    settingsStorage.removeItem('renderer.agent');
 
     expect(db.settings.set).not.toHaveBeenCalled();
     expect(db.settings.remove).not.toHaveBeenCalled();
   });
 
   it('removes a setting', () => {
-    settingsStorage.removeItem('ui');
+    settingsStorage.removeItem('renderer.ui');
 
-    expect(settingsStorage.getItem('ui')).toBeNull();
-    expect(db.settings.remove).toHaveBeenCalledWith('ui');
+    expect(settingsStorage.getItem('renderer.ui')).toBeNull();
+    expect(db.settings.remove).toHaveBeenCalledWith('renderer.ui');
+  });
+
+  it('refuses a setting that is not listed as the renderer’s', () => {
+    expect(() => settingsStorage.setItem('newSetting', '{}')).toThrow('received "newSetting"');
+    expect(db.settings.set).not.toHaveBeenCalled();
   });
 
   it('logs a failed write instead of throwing', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     db.settings.set.mockRejectedValueOnce(new Error('disk full'));
 
-    settingsStorage.setItem('ui', '{}');
+    settingsStorage.setItem('renderer.ui', '{}');
     await vi.waitFor(() => expect(error).toHaveBeenCalled());
     error.mockRestore();
   });

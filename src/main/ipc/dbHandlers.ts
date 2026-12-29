@@ -10,6 +10,7 @@ import {
   type SnapshotOccasion,
 } from '@shared/types/db';
 import { type DbResult, type MosaicDb } from '@shared/types/dbBridge';
+import { isRendererSettingKey, type RendererSettingKey } from '@shared/types/settingKeys';
 import type { ResumeData } from '@shared/types/resume';
 import type { SuggestionChanges } from '@shared/types/suggestionStorage';
 import type { DbMethod } from '@shared/ipc/dbMethods';
@@ -17,7 +18,7 @@ import { readBootState } from '../db/readBootState';
 import { exportBundle, importBundle } from '../db/resumes/bundle';
 import { readDraft, saveDraft } from '../db/resumes/drafts';
 import { putBackVersion, removeVersion, renameVersion } from '../db/resumes/versionEdits';
-import { MAIN_SETTINGS_PREFIX, removeSetting, setSetting } from '../db/settings';
+import { removeRendererSetting, setRendererSetting } from '../db/settings';
 import { StorageError } from '../db/storageError';
 import {
   createTemplate,
@@ -88,11 +89,11 @@ function revision(value: unknown): number {
   return value as number;
 }
 
-/** A setting the renderer may write: not one of main's own. */
-function rendererSettingKey(value: unknown): string {
+/** Refuses every setting that is not the renderer's, including main's own. */
+function rendererSettingKey(value: unknown): RendererSettingKey {
   const key = text(value, 'key');
-  if (key.startsWith(MAIN_SETTINGS_PREFIX)) {
-    throw new InvalidArgumentError(`"${key}" is kept by the app itself`);
+  if (!isRendererSettingKey(key)) {
+    throw new InvalidArgumentError(`"${key}" is not a setting the renderer may write`);
   }
   return key;
 }
@@ -307,8 +308,8 @@ export function createDbHandlers(db: Database): Handlers<MosaicDb> {
       markStopDecided: (id) => markStopDecided(db, runId(id)),
     },
     settings: {
-      set: (key, value) => setSetting(db, rendererSettingKey(key), settingValue(value)),
-      remove: (key) => removeSetting(db, rendererSettingKey(key)),
+      set: (key, value) => setRendererSetting(db, rendererSettingKey(key), settingValue(value)),
+      remove: (key) => removeRendererSetting(db, rendererSettingKey(key)),
     },
     bundle: {
       export: (templateIds) => exportBundle(db, optionalIds(templateIds, 'templateIds')),

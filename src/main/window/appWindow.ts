@@ -6,11 +6,12 @@ import {
   WINDOW_FRAME_ARGUMENT,
   type WindowTheme,
 } from '@shared/ipc/appChannels';
+import { UI_SETTINGS_KEY } from '@shared/types/settingKeys';
 import { formatWindowButtonLayout } from '@shared/window/windowButtonLayout';
 import { chooseWindowFrame, type WindowFrame } from '@shared/window/windowFrame';
 import appIconFile from '@assets/icon.png?asset';
 import { getAppDatabase } from '../db/appDatabase';
-import { getSetting } from '../db/settings';
+import { getRendererSetting } from '../db/settings';
 import { loadAppPage, PRELOAD_FILE } from './appPage';
 import { flushBeforeClose } from './flushBeforeClose';
 import { readDesktopButtonLayout } from './button-layout/readDesktopButtonLayout';
@@ -25,8 +26,9 @@ function openExternally(url: string): void {
 }
 
 /**
- * The renderer's stored `ui` setting (Zustand's `{ state }` wrapper), or an empty object when
- * there is none or it doesn't parse. Main reads it to open the window as the user left it.
+ * Returns the renderer's stored interface settings, read from Zustand's `{ state }` wrapper. It
+ * returns an empty object if none are stored or they can't be parsed. Main uses them to open
+ * the window as the user left it.
  */
 function readStoredUiState(storedUiSetting: string | null): Record<string, unknown> {
   try {
@@ -51,7 +53,7 @@ function chooseWindowTheme(storedTheme: unknown): WindowTheme {
  */
 export async function openAppWindow(): Promise<BrowserWindow> {
   const db = getAppDatabase();
-  const uiState = readStoredUiState(db ? getSetting(db, 'ui') : null);
+  const uiState = readStoredUiState(db ? getRendererSetting(db, UI_SETTINGS_KEY) : null);
   const frame = chooseWindowFrame(process.platform, uiState.shouldUseSystemTitleBar === true);
   const pageArguments = [`${WINDOW_FRAME_ARGUMENT}${frame}`];
   const shouldAlwaysShowButtons = uiState.shouldAlwaysShowWindowButtons === true;

@@ -5,17 +5,16 @@ import type { BackupFrequency, BackupRecord, BackupStatus } from '@shared/types/
 import { BACKUP_FREQUENCIES } from '@shared/types/backup';
 import { DAY, formatDateDashed, startOfDay } from '@shared/time/calendar';
 import { MAX_TEXT_BYTES } from '@shared/types/files';
+import {
+  BACKUP_FAILURE_KEY,
+  BACKUP_SCHEDULE_KEY,
+  LAST_BACKUP_KEY,
+  type MainSettingKey,
+} from '@shared/types/settingKeys';
 import { formatBundle } from '@shared/vault/formatBundle';
 import { writeNewFileSafely } from '../replaceFileSafely';
 import { exportBundle } from '../db/resumes/bundle';
-import { getSetting, removeSetting, setSetting } from '../db/settings';
-
-/** The schedule, and when it last wrote a backup: main's alone, like every `app.` setting. */
-const SCHEDULE_KEY = 'app.backupSchedule';
-/** The most recent backup of either kind, for Settings to report. */
-const LAST_BACKUP_KEY = 'app.lastBackup';
-/** The last scheduled backup that failed, until one succeeds. */
-const FAILURE_KEY = 'app.backupFailure';
+import { getMainSetting, removeMainSetting, setMainSetting } from '../db/settings';
 
 interface BackupSchedule {
   frequency: BackupFrequency;
@@ -25,9 +24,9 @@ interface BackupSchedule {
 
 const OFF: BackupSchedule = { frequency: 'off', folder: null, lastRunAt: null };
 
-function readJsonSetting(db: Database, key: string): Record<string, unknown> | null {
+function readJsonSetting(db: Database, key: MainSettingKey): Record<string, unknown> | null {
   try {
-    const value: unknown = JSON.parse(getSetting(db, key) ?? 'null');
+    const value: unknown = JSON.parse(getMainSetting(db, key) ?? 'null');
     return typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : null;
   } catch {
     return null;
@@ -38,7 +37,7 @@ const finiteOrNull = (value: unknown) =>
   typeof value === 'number' && Number.isFinite(value) ? value : null;
 
 function readSchedule(db: Database): BackupSchedule {
-  const stored = readJsonSetting(db, SCHEDULE_KEY);
+  const stored = readJsonSetting(db, BACKUP_SCHEDULE_KEY);
   if (!stored) return OFF;
   const frequency = BACKUP_FREQUENCIES.find((f) => f === stored.frequency) ?? 'off';
   const folder = typeof stored.folder === 'string' ? stored.folder : null;
@@ -46,7 +45,7 @@ function readSchedule(db: Database): BackupSchedule {
 }
 
 function writeSchedule(db: Database, schedule: BackupSchedule): void {
-  setSetting(db, SCHEDULE_KEY, JSON.stringify(schedule));
+  setMainSetting(db, BACKUP_SCHEDULE_KEY, JSON.stringify(schedule));
 }
 
 function readLastBackup(db: Database): BackupRecord | null {
@@ -63,7 +62,7 @@ function readLastBackup(db: Database): BackupRecord | null {
 }
 
 function readFailure(db: Database): BackupStatus['failure'] {
-  const stored = readJsonSetting(db, FAILURE_KEY);
+  const stored = readJsonSetting(db, BACKUP_FAILURE_KEY);
   const at = finiteOrNull(stored?.at);
   return at !== null && typeof stored?.message === 'string'
     ? { at, message: stored.message }
@@ -105,7 +104,7 @@ export function hasBackupFolder(db: Database): boolean {
 /** A new folder starts its own run, so the next check writes into it straight away. */
 export function setBackupFolder(db: Database, folder: string): void {
   writeSchedule(db, { ...readSchedule(db), folder, lastRunAt: null });
-  removeSetting(db, FAILURE_KEY);
+  removeMainSetting(db, BACKUP_FAILURE_KEY);
 }
 
 /** A full backup's file name: "mosaic-backup-2026-09-22.json". */
@@ -148,7 +147,7 @@ export function prepareBackup(
 }
 
 export function recordBackup(db: Database, record: BackupRecord): void {
-  setSetting(db, LAST_BACKUP_KEY, JSON.stringify(record));
+  setMainSetting(db, LAST_BACKUP_KEY, JSON.stringify(record));
 }
 
 const INTERVAL_DAYS: Record<Exclude<BackupFrequency, 'off'>, number> = { daily: 1, weekly: 7 };
@@ -221,10 +220,14 @@ export async function runScheduledBackup(db: Database, now: number = Date.now())
   try {
     await writeNewFile(schedule.folder, buildBackupFileName(new Date(now)), pieces);
   } catch (error) {
-    setSetting(db, FAILURE_KEY, JSON.stringify({ at: now, message: describeFailure(error) }));
+    setMainSetting(
+      db,
+      BACKUP_FAILURE_KEY,
+      JSON.stringify({ at: now, message: describeFailure(error) })
+    );
     return;
   }
   writeSchedule(db, { ...schedule, lastRunAt: now });
   recordBackup(db, record);
-  removeSetting(db, FAILURE_KEY);
+  removeMainSetting(db, BACKUP_FAILURE_KEY);
 }

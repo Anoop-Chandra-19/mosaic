@@ -79,9 +79,12 @@ No ORM: `db/` is the layer every other module goes through, and Oxlint enforces 
   work writing it: an editing session gets revisions until 45 minutes pass or a stop or
   "before" row closes it; the user's naming and the assistant's apply add only when asked.
   A revision's parent is the revision before it.
-- `app.*` settings belong to main (`app.activeTemplateId`, `app.apiKeys`), and
-  `db.settings` refuses them from the renderer. Boot sends every setting to the renderer,
-  so none may hold a secret.
+- Every setting's name is listed in `@shared/types/settingKeys`, under its one owner, main or
+  the renderer; a new setting is added there first. Main's start with `app.`, go through
+  `getMainSetting` and `setMainSetting`, and never reach the renderer. The renderer's are
+  `renderer.ui` and `renderer.agent`: boot sends it those, `db.settings` refuses any other name, and main
+  reads them with `getRendererSetting`. The database is not encrypted, so none may hold a
+  secret.
 - Erase (`eraseAll.ts`) forgets the API keys, then deletes the database file and
   reopens it empty, so tables added later are wiped without anyone listing them. If a key
   on record won't go, the erase stops before the resumes do; one with no record that won't

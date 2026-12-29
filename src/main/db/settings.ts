@@ -1,40 +1,61 @@
 import type { Database } from 'better-sqlite3';
+import {
+  isRendererSettingKey,
+  type MainSettingKey,
+  type RendererSettingKey,
+  type RendererSettings,
+} from '@shared/types/settingKeys';
 
-/**
- * Settings under `app.` belong to main; the renderer may not write them (see `dbHandlers`).
- * Boot still sends them, so none may hold a secret.
+/*
+ * Reads and writes the settings table, which stores a name and a value per row. Every name is
+ * listed in `@shared/types/settingKeys.ts`, under main or the renderer, and each side has its
+ * own functions here.
  */
-export const MAIN_SETTINGS_PREFIX = 'app.';
 
-/** The template the editor last had open. */
-export const ACTIVE_TEMPLATE_KEY = 'app.activeTemplateId';
-
-/** Where API keys are kept, and which ones the keychain holds — provider names, never keys. */
-export const API_KEYS_KEY = 'app.apiKeys';
-
-interface SettingRow {
-  key: string;
-  value: string;
-}
-
-export function getSetting(db: Database, key: string): string | null {
+function readValue(db: Database, key: string): string | null {
   const row = db
-    .prepare<[string], SettingRow>('select key, value from settings where key = ?')
+    .prepare<[string], { value: string }>('select value from settings where key = ?')
     .get(key);
   return row?.value ?? null;
 }
 
-export function setSetting(db: Database, key: string, value: string): void {
+function writeValue(db: Database, key: string, value: string): void {
   db.prepare(
     'insert into settings (key, value) values (?, ?) on conflict (key) do update set value = excluded.value'
   ).run(key, value);
 }
 
-export function removeSetting(db: Database, key: string): void {
+function deleteValue(db: Database, key: string): void {
   db.prepare('delete from settings where key = ?').run(key);
 }
 
-export function allSettings(db: Database): Record<string, string> {
-  const rows = db.prepare<[], SettingRow>('select key, value from settings').all();
-  return Object.fromEntries(rows.map((row) => [row.key, row.value]));
+export const getMainSetting = (db: Database, key: MainSettingKey): string | null =>
+  readValue(db, key);
+
+export const setMainSetting = (db: Database, key: MainSettingKey, value: string): void =>
+  writeValue(db, key, value);
+
+export const removeMainSetting = (db: Database, key: MainSettingKey): void => deleteValue(db, key);
+
+export const getRendererSetting = (db: Database, key: RendererSettingKey): string | null =>
+  readValue(db, key);
+
+/** Saves a setting for the renderer. Main's own code only reads the renderer's settings. */
+export const setRendererSetting = (db: Database, key: RendererSettingKey, value: string): void =>
+  writeValue(db, key, value);
+
+/** Removes a setting for the renderer. Main's own code only reads the renderer's settings. */
+export const removeRendererSetting = (db: Database, key: RendererSettingKey): void =>
+  deleteValue(db, key);
+
+/** Returns the renderer's saved settings, and none of main's. */
+export function listRendererSettings(db: Database): RendererSettings {
+  const rows = db
+    .prepare<[], { key: string; value: string }>('select key, value from settings')
+    .all();
+  const settings: RendererSettings = {};
+  for (const { key, value } of rows) {
+    if (isRendererSettingKey(key)) settings[key] = value;
+  }
+  return settings;
 }

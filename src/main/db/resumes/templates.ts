@@ -2,9 +2,10 @@ import { randomUUID } from 'node:crypto';
 import type { Database } from 'better-sqlite3';
 import type { Draft, TemplateSummary, VersionSource } from '@shared/types/db';
 import type { ResumeData } from '@shared/types/resume';
+import { ACTIVE_TEMPLATE_KEY } from '@shared/types/settingKeys';
 import { deleteUnusedDocs } from './docs';
 import { readDraft } from './drafts';
-import { ACTIVE_TEMPLATE_KEY, getSetting, removeSetting, setSetting } from '../settings';
+import { getMainSetting, removeMainSetting, setMainSetting } from '../settings';
 import { StorageError } from '../storageError';
 import { encodeStoredResume } from './storedResume';
 import { countVersions, getVersion, headVersion, insertVersion } from './versions';
@@ -156,7 +157,7 @@ export function removeTemplate(db: Database, id: string): void {
     const { changes } = db.prepare('delete from templates where id = ?').run(id);
     if (changes === 0) throw new StorageError('not-found', `No template with id ${id}`);
     deleteUnusedDocs(db);
-    if (getSetting(db, ACTIVE_TEMPLATE_KEY) === id) removeSetting(db, ACTIVE_TEMPLATE_KEY);
+    if (getMainSetting(db, ACTIVE_TEMPLATE_KEY) === id) removeMainSetting(db, ACTIVE_TEMPLATE_KEY);
   })();
 }
 
@@ -164,7 +165,7 @@ export function removeTemplate(db: Database, id: string): void {
 export function openTemplate(db: Database, id: string): Draft {
   return db.transaction(() => {
     const draft = readDraft(db, id);
-    setSetting(db, ACTIVE_TEMPLATE_KEY, id);
+    setMainSetting(db, ACTIVE_TEMPLATE_KEY, id);
     return draft;
   })();
 }

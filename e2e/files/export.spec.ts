@@ -61,7 +61,7 @@ test('export appearance starts from document settings and cancelling leaves them
   await again.getByRole('button', { name: 'Close export' }).click();
   const boot = await page.evaluate(() => window.mosaic.db.boot());
   if (!boot.ok) throw new Error(boot.message);
-  expect(JSON.parse(boot.value.settings.ui).state.paperSize).toBe('letter');
+  expect(JSON.parse(boot.value.settings['renderer.ui']!).state.paperSize).toBe('letter');
   expect(errors).toEqual([]);
 });
 

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { AGENT_SETTINGS_KEY } from '@shared/types/modelProviders';
+import { AGENT_SETTINGS_KEY } from '@shared/types/settingKeys';
 import { openDatabase, type Database } from '../../db/connection';
-import { setSetting } from '../../db/settings';
+import { setRendererSetting } from '../../db/settings';
 import { readModelChoice } from '../readModelChoice';
 
 let db: Database;
@@ -24,7 +24,7 @@ const SETTINGS = {
 const ASSISTANT_OFF = { ok: false, reason: 'assistantOff' };
 
 const store = (state: unknown) =>
-  setSetting(db, AGENT_SETTINGS_KEY, JSON.stringify({ state, version: 0 }));
+  setRendererSetting(db, AGENT_SETTINGS_KEY, JSON.stringify({ state, version: 0 }));
 
 describe('readModelChoice', () => {
   it('reads what Settings chose, with the Ollama address written out', () => {
@@ -69,7 +69,7 @@ describe('readModelChoice', () => {
 
   it('returns assistantOff with nothing stored, or settings that aren’t JSON', () => {
     expect(readModelChoice(db)).toEqual(ASSISTANT_OFF);
-    setSetting(db, AGENT_SETTINGS_KEY, '{');
+    setRendererSetting(db, AGENT_SETTINGS_KEY, '{');
     expect(readModelChoice(db)).toEqual(ASSISTANT_OFF);
   });
 

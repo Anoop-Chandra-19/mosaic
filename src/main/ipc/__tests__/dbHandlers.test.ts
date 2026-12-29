@@ -145,8 +145,9 @@ describe('db handlers', () => {
         },
       ],
       ['drafts.save', 'id', doc, 1, { saved: 'none', removedIds: [] }],
-      ['settings.set', 'ui', { darkMode: true }],
-      // `app.` settings are main's own: where keys live, the template to reopen.
+      ['settings.set', 'renderer.ui', { darkMode: true }],
+      // The renderer may only write its own settings, which are listed by name.
+      ['settings.set', 'renderer.unlisted', '{}'],
       ['settings.set', 'app.apiKeys', '{"location":"session","keychain":[]}'],
       ['settings.remove', 'app.activeTemplateId'],
       ['bundle.export', 'id'],
