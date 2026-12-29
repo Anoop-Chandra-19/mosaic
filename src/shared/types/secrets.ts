@@ -95,8 +95,19 @@ export interface ModelList {
 }
 
 export type ModelListing =
-  | { ok: true; list: ModelList }
-  | { ok: false; reason: Extract<KeyCheck, { ok: false }>['reason']; httpStatus?: number };
+  | {
+      ok: true;
+      list: ModelList;
+      /** True if the saved list is old enough that the screen should request a new one. */
+      isOutdated: boolean;
+    }
+  | {
+      ok: false;
+      reason: Extract<KeyCheck, { ok: false }>['reason'];
+      httpStatus?: number;
+      /** The last list saved for this key, which can still be shown, or null if there is none. */
+      savedList: ModelList | null;
+    };
 
 /**
  * `window.mosaic.secrets`: API keys managed by main. The renderer can submit keys but
@@ -114,8 +125,9 @@ export interface MosaicSecrets {
   /** Checks a saved key, including one saved without checking. */
   check(provider: KeyedProvider): Promise<KeyCheck>;
   /**
-   * Lists chat models available to the saved key. Checks also fetch this list. Main caches
-   * the last list for each key until Mosaic closes; `refresh` queries the provider again.
+   * Lists the chat models the saved key can use. Main saves each key's last list in the
+   * database and returns that one, however old it is. Main contacts the provider only if no
+   * list is saved or `refresh` is true. Checking a key also saves its list.
    */
   listModels(provider: KeyedProvider, refresh: boolean): Promise<ModelListing>;
   remove(provider: KeyedProvider): Promise<SecretsStatus>;

@@ -1,3 +1,5 @@
+import type { KeyedProvider } from './secrets';
+
 /*
  * The name of every setting in the database's `settings` table. Each setting has one owner,
  * main or the renderer, and only the owner decides its value. A new setting is added here
@@ -26,7 +28,14 @@ export const LAST_BACKUP_KEY = 'app.lastBackup';
 /** The last scheduled backup that failed. It is removed when a backup succeeds. */
 export const BACKUP_FAILURE_KEY = 'app.backupFailure';
 
+type ModelListKey = `app.modelLists.${KeyedProvider}`;
+
+/** The last model list a provider returned for its API key. Each provider has its own setting. */
+export const buildModelListKey = (provider: KeyedProvider): ModelListKey =>
+  `app.modelLists.${provider}`;
+
 export type MainSettingKey =
+  | ModelListKey
   | typeof ACTIVE_TEMPLATE_KEY
   | typeof API_KEYS_KEY
   | typeof BACKUP_SCHEDULE_KEY
@@ -45,7 +54,7 @@ export const UI_SETTINGS_KEY = 'renderer.ui';
 export const AGENT_SETTINGS_KEY = 'renderer.agent';
 
 /** Every setting the renderer may write. Main refuses any other name. */
-const RENDERER_SETTING_KEYS = [UI_SETTINGS_KEY, AGENT_SETTINGS_KEY] as const;
+export const RENDERER_SETTING_KEYS = [UI_SETTINGS_KEY, AGENT_SETTINGS_KEY] as const;
 
 export type RendererSettingKey = (typeof RENDERER_SETTING_KEYS)[number];
 

@@ -11,7 +11,8 @@ import type { KeyedProvider, ModelListing, SavedKey } from '@shared/types/secret
 
 /*
  * This store caches each provider's model list in memory, so every screen shows the same
- * list. The cache is empty when Mosaic starts and is never written to the database.
+ * list. The cache is empty when Mosaic starts. Main saves the lists of providers that need an
+ * API key in the database, so those are usually available without contacting the provider.
  *
  * A screen reads a list with one of the hooks below. The hook requests the list from main
  * when the screen opens. While a request is running, the screen shows the cached list.
@@ -58,25 +59,44 @@ const setAskedList = <P extends ModelProviderId>(
 /**
  * Requests a provider's list and caches the result. It does nothing if a request for the same
  * list is already running, unless `isRefresh` is true. If several requests overlap, only the
- * newest one's result is cached.
+ * newest one's result is cached. Returns the result if it was cached, and null otherwise.
  */
 export async function askForModelList<P extends ModelProviderId>(
   { provider, source, ask }: ListRequest<P>,
   isRefresh = false
-): Promise<void> {
+): Promise<ModelListAnswers[P] | null> {
   const readAsked = (): AskedList<ModelListAnswers[P]> | undefined =>
     useModelListStore.getState()[provider];
   const before = readAsked();
   const isSameSource = before?.source === source;
-  if (isSameSource && before.waitingFor !== null && !isRefresh) return;
+  if (isSameSource && before.waitingFor !== null && !isRefresh) return null;
 
   const request = ++lastRequest;
   const lastAnswer = isSameSource ? before.answer : null;
   setAskedList(provider, { source, answer: lastAnswer, waitingFor: request });
   const answer = await ask();
-  if (readAsked()?.waitingFor === request) {
-    setAskedList(provider, { source, answer, waitingFor: null });
-  }
+  if (readAsked()?.waitingFor !== request) return null;
+  setAskedList(provider, { source, answer, waitingFor: null });
+  return answer;
+}
+
+/**
+ * Requests the model list of the key saved at `savedAt`. Main usually returns the list saved
+ * in the database. If that list is outdated, this requests a new one from the provider, and
+ * the outdated list stays on screen until the new one arrives.
+ */
+export async function askForKeyedModelList(
+  provider: KeyedProvider,
+  savedAt: string,
+  isRefresh = false
+): Promise<void> {
+  const askMain = (refresh: boolean) =>
+    askForModelList<KeyedProvider>(
+      { provider, source: savedAt, ask: () => secretsService.listModels(provider, refresh) },
+      refresh
+    );
+  const listing = await askMain(isRefresh);
+  if (listing?.ok && listing.isOutdated) await askMain(true);
 }
 
 export interface ModelListView<T> {
@@ -91,12 +111,10 @@ function useAskedList<P extends ModelProviderId>(
   isActive: boolean,
   provider: P,
   source: string,
-  ask: (isRefresh: boolean) => Promise<ModelListAnswers[P]>
+  request: (isRefresh: boolean) => Promise<unknown>
 ): ModelListView<ModelListAnswers[P]> {
   const asked: AskedList<ModelListAnswers[P]> | undefined = useModelListStore((s) => s[provider]);
-  const request = (isRefresh: boolean) =>
-    void askForModelList({ provider, source, ask: () => ask(isRefresh) }, isRefresh);
-  const askNow = useEffectEvent(() => request(false));
+  const askNow = useEffectEvent(() => void request(false));
 
   useEffect(() => {
     if (isActive) askNow();
@@ -106,14 +124,14 @@ function useAskedList<P extends ModelProviderId>(
   return {
     answer: current?.answer ?? null,
     isWaiting: isActive && (current === null || current.waitingFor !== null),
-    refresh: () => request(true),
+    refresh: () => void request(true),
   };
 }
 
 /**
- * Returns the chat models a saved key can use. Main has its own cache of these lists, so it
- * contacts the provider only when that cache has no list for this key, or on `refresh`.
- * Nothing is requested for a key that has not passed a check.
+ * Returns the chat models a saved key can use. The provider is contacted only if main has no
+ * list saved for this key, if the saved list is outdated, or on `refresh`. Nothing is
+ * requested for a key that has not passed a check.
  */
 export function useKeyedModelList(
   isActive: boolean,
@@ -121,20 +139,33 @@ export function useKeyedModelList(
   saved: SavedKey | undefined
 ): ModelListView<ModelListing> {
   const isAsking = isActive && saved !== undefined && saved.checkedAt !== null;
-  const list = useAskedList(isAsking, provider, String(saved?.savedAt), (isRefresh) =>
-    secretsService.listModels(provider, isRefresh)
+  const savedAt = String(saved?.savedAt);
+  const list = useAskedList(isAsking, provider, savedAt, (isRefresh) =>
+    askForKeyedModelList(provider, savedAt, isRefresh)
   );
   return isAsking ? list : { ...list, answer: null };
 }
 
 /** Returns the chat models downloaded to the Ollama server at `address`. */
 export function useOllamaModelList(isActive: boolean, address: string) {
-  return useAskedList(isActive, 'ollama', address, () => modelsService.ollamaModels(address));
+  return useAskedList(isActive, 'ollama', address, (isRefresh) =>
+    askForModelList(
+      { provider: 'ollama', source: address, ask: () => modelsService.ollamaModels(address) },
+      isRefresh
+    )
+  );
 }
 
 /** Returns the models listed by the OpenAI-compatible server at `address`. */
 export function useOpenAiCompatibleModelList(isActive: boolean, address: string) {
-  return useAskedList(isActive, 'openaiCompatible', address, () =>
-    modelsService.openAiCompatibleModels(address)
+  return useAskedList(isActive, 'openaiCompatible', address, (isRefresh) =>
+    askForModelList(
+      {
+        provider: 'openaiCompatible',
+        source: address,
+        ask: () => modelsService.openAiCompatibleModels(address),
+      },
+      isRefresh
+    )
   );
 }
