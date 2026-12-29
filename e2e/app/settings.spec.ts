@@ -46,8 +46,8 @@ test('settings are grouped as the design has them, and take effect', async () =>
     const boot = await window.mosaic.db.boot();
     if (!boot.ok) throw new Error(boot.message);
     return {
-      ui: JSON.parse(boot.value.settings.ui),
-      agentSettings: JSON.parse(boot.value.settings.agentSettings),
+      ui: JSON.parse(boot.value.settings['renderer.ui']!),
+      agentSettings: JSON.parse(boot.value.settings['renderer.agent']!),
     };
   });
   expect(stored.ui.state).toMatchObject({ paperSize: 'letter', theme: 'light' });
@@ -101,7 +101,7 @@ test('Ollama’s model is picked from the chat models pulled on this machine', a
   const stored = await page.evaluate(async () => {
     const boot = await window.mosaic.db.boot();
     if (!boot.ok) throw new Error(boot.message);
-    return JSON.parse(boot.value.settings.agentSettings);
+    return JSON.parse(boot.value.settings['renderer.agent']!);
   });
   expect(stored.state.modelsByProvider.ollama).toBe('gemma4:12b');
 
@@ -121,7 +121,7 @@ test('Ollama’s model is picked from the chat models pulled on this machine', a
     page.evaluate(async () => {
       const boot = await window.mosaic.db.boot();
       if (!boot.ok) throw new Error(boot.message);
-      return JSON.parse(boot.value.settings.agentSettings).state.ollamaContextTokens;
+      return JSON.parse(boot.value.settings['renderer.agent']!).state.ollamaContextTokens;
     });
   expect(await storedWindow()).toBe(200_000);
   await settings.getByRole('button', { name: 'Use Ollama’s setting' }).click();
@@ -234,7 +234,7 @@ test('Ollama can live elsewhere on the network, and Settings says where text goe
   const stored = await page.evaluate(async () => {
     const boot = await window.mosaic.db.boot();
     if (!boot.ok) throw new Error(boot.message);
-    return JSON.parse(boot.value.settings.agentSettings);
+    return JSON.parse(boot.value.settings['renderer.agent']!);
   });
   expect(stored.state.ollamaAddress).toBe('http://127.0.0.1:11434');
 });
@@ -280,7 +280,7 @@ test('erasing local data starts Mosaic over, settings included', async () => {
     return result.value;
   });
   expect(boot.templates).toEqual([]);
-  expect(boot.settings.ui).toBeUndefined();
+  expect(boot.settings['renderer.ui']).toBeUndefined();
 });
 
 test('settings survive quitting and relaunching', async ({ launchApp }) => {
@@ -298,7 +298,7 @@ test('settings survive quitting and relaunching', async ({ launchApp }) => {
       if (!boot.ok) throw new Error(boot.message);
       return boot.value;
     });
-    expect(JSON.parse(settings.ui)).toMatchObject({ state: { theme: 'light' } });
+    expect(JSON.parse(settings['renderer.ui']!)).toMatchObject({ state: { theme: 'light' } });
     await first.app.close();
 
     const second = await launchApp(userDataDir);

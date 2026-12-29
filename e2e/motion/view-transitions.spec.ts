@@ -228,7 +228,7 @@ test('hiding and showing the sidebar and the assistant each run one transition',
   // The assistant pane slides the same way, from the right.
   await page.evaluate(() =>
     window.mosaic.db.settings.set(
-      'agentSettings',
+      'renderer.agent',
       JSON.stringify({ state: { enabled: true }, version: 0 })
     )
   );

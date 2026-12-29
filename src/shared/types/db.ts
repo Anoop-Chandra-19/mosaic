@@ -1,4 +1,5 @@
 import type { ResumeData } from './resume';
+import type { RendererSettings } from './settingKeys';
 
 /*
  * Records returned by the main-process database repositories and received by the
@@ -92,7 +93,7 @@ export interface Draft {
 }
 
 export interface BootState {
-  settings: Record<string, string>;
+  settings: RendererSettings;
   templates: TemplateSummary[];
   /**
    * The draft to open: the last active template, or the most recently edited one.

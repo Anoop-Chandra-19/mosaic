@@ -10,6 +10,7 @@ import {
   type ShortcutId,
 } from '@/lib/shortcutCatalog';
 import { settingsStorage } from '@/lib/services/settingsStorage';
+import { UI_SETTINGS_KEY } from '@shared/types/settingKeys';
 import {
   HISTORY_TIP_IDS,
   type HistoryComparison,
@@ -409,7 +410,7 @@ export const useUiStore = create<UiState>()(
         }),
     })),
     {
-      name: 'ui',
+      name: UI_SETTINGS_KEY,
       storage: createJSONStorage(() => settingsStorage),
       // Stored settings are not trusted, so an invalid value is replaced with its default.
       merge: (persisted, current) => {

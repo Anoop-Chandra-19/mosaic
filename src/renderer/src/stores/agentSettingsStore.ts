@@ -6,7 +6,8 @@ import {
 } from '@shared/model-providers/serverAddress';
 import { MODEL_PROVIDER_OPTION_BY_ID } from '@/lib/modelProviderOptions';
 import { settingsStorage } from '@/lib/services/settingsStorage';
-import { AGENT_SETTINGS_KEY, type ModelProviderId } from '@shared/types/modelProviders';
+import type { ModelProviderId } from '@shared/types/modelProviders';
+import { AGENT_SETTINGS_KEY } from '@shared/types/settingKeys';
 
 /**
  * The model the user chose for each provider. A provider is missing until the user chooses one.

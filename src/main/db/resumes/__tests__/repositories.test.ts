@@ -1,9 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createDefaultResume } from '@shared/resume/defaultResume';
 import type { ResumeData } from '@shared/types/resume';
+import { ACTIVE_TEMPLATE_KEY } from '@shared/types/settingKeys';
 import { openDatabase, type Database } from '../../connection';
 import { readBootState } from '../../readBootState';
-import { ACTIVE_TEMPLATE_KEY, getSetting, removeSetting, setSetting } from '../../settings';
+import {
+  getMainSetting,
+  getRendererSetting,
+  removeMainSetting,
+  removeRendererSetting,
+  setMainSetting,
+  setRendererSetting,
+} from '../../settings';
 import { readDraft, saveDraft } from '../drafts';
 import {
   createTemplate,
@@ -70,7 +78,14 @@ describe('readBootState', () => {
     const state = readBootState(db);
     expect(state.templates.map((t) => t.name)).toEqual(['First', 'Other']);
     expect(state.draft).toEqual({ templateId: other.id, doc: resumeFor('Other'), rev: 0 });
-    expect(state.settings[ACTIVE_TEMPLATE_KEY]).toBe(other.id);
+  });
+
+  it('sends the renderer its own settings and none of main’s', () => {
+    setRendererSetting(db, 'renderer.ui', '{"a":1}');
+    openTemplate(db, createTemplate(db, 'Only', resumeFor('Only')).id);
+
+    expect(getMainSetting(db, ACTIVE_TEMPLATE_KEY)).not.toBeNull();
+    expect(readBootState(db).settings).toEqual({ 'renderer.ui': '{"a":1}' });
   });
 
   it('opens empty again once every template is deleted', () => {
@@ -81,7 +96,7 @@ describe('readBootState', () => {
     const state = readBootState(db);
     expect(state.templates).toEqual([]);
     expect(state.draft).toBeNull();
-    expect(state.settings[ACTIVE_TEMPLATE_KEY]).toBeUndefined();
+    expect(getMainSetting(db, ACTIVE_TEMPLATE_KEY)).toBeNull();
   });
 
   it('falls back to the most recently edited template when the active one is gone', () => {
@@ -91,21 +106,21 @@ describe('readBootState', () => {
     createTemplate(db, 'Second', resumeFor('Second'));
     vi.setSystemTime(3_000);
     saveDraft(db, first.id, resumeFor('First, edited'), 1);
-    setSetting(db, ACTIVE_TEMPLATE_KEY, 'deleted-template');
+    setMainSetting(db, ACTIVE_TEMPLATE_KEY, 'deleted-template');
 
     expect(readBootState(db).draft?.templateId).toBe(first.id);
-    expect(getSetting(db, ACTIVE_TEMPLATE_KEY)).toBe(first.id);
+    expect(getMainSetting(db, ACTIVE_TEMPLATE_KEY)).toBe(first.id);
   });
 });
 
 describe('settings', () => {
   it('sets, overwrites, and removes a key', () => {
-    expect(getSetting(db, 'mosaic-ui')).toBeNull();
-    setSetting(db, 'mosaic-ui', '{"a":1}');
-    setSetting(db, 'mosaic-ui', '{"a":2}');
-    expect(getSetting(db, 'mosaic-ui')).toBe('{"a":2}');
-    removeSetting(db, 'mosaic-ui');
-    expect(getSetting(db, 'mosaic-ui')).toBeNull();
+    expect(getRendererSetting(db, 'renderer.ui')).toBeNull();
+    setRendererSetting(db, 'renderer.ui', '{"a":1}');
+    setRendererSetting(db, 'renderer.ui', '{"a":2}');
+    expect(getRendererSetting(db, 'renderer.ui')).toBe('{"a":2}');
+    removeRendererSetting(db, 'renderer.ui');
+    expect(getRendererSetting(db, 'renderer.ui')).toBeNull();
   });
 });
 
@@ -681,7 +696,7 @@ describe('templates', () => {
     expect(countRows('drafts', doomed.id)).toBe(0);
     expect(countRows('versions', doomed.id)).toBe(0);
     expect(countRows('versions', keep.id)).toBe(1);
-    expect(getSetting(db, ACTIVE_TEMPLATE_KEY)).toBeNull();
+    expect(getMainSetting(db, ACTIVE_TEMPLATE_KEY)).toBeNull();
   });
 
   it('can delete the last template', () => {
@@ -693,9 +708,9 @@ describe('templates', () => {
 
   it('opening a template remembers it as active', () => {
     const { id } = createTemplate(db, 'CV', resumeFor('A'));
-    removeSetting(db, ACTIVE_TEMPLATE_KEY);
+    removeMainSetting(db, ACTIVE_TEMPLATE_KEY);
     expect(openTemplate(db, id).doc).toEqual(resumeFor('A'));
-    expect(getSetting(db, ACTIVE_TEMPLATE_KEY)).toBe(id);
+    expect(getMainSetting(db, ACTIVE_TEMPLATE_KEY)).toBe(id);
   });
 });
 

@@ -4,8 +4,8 @@ import {
   normalizeOllamaAddress,
   normalizeOpenAiCompatibleAddress,
 } from '@shared/model-providers/serverAddress';
-import { AGENT_SETTINGS_KEY } from '@shared/types/modelProviders';
-import { getSetting } from '../db/settings';
+import { AGENT_SETTINGS_KEY } from '@shared/types/settingKeys';
+import { getRendererSetting } from '../db/settings';
 import { isModelProviderId, type ModelChoice } from '../model-providers/createModelProvider';
 
 /*
@@ -43,7 +43,7 @@ const ASSISTANT_OFF: ModelChoiceRead = { ok: false, reason: 'assistantOff' };
  * chosen yet.
  */
 export function readModelChoice(db: Database): ModelChoiceRead {
-  const state = parseStoredState(getSetting(db, AGENT_SETTINGS_KEY));
+  const state = parseStoredState(getRendererSetting(db, AGENT_SETTINGS_KEY));
   if (!isRecord(state) || state.enabled !== true) return ASSISTANT_OFF;
   const { provider, modelsByProvider, ollamaContextTokens } = state;
   if (!isModelProviderId(provider) || !isRecord(modelsByProvider)) return ASSISTANT_OFF;

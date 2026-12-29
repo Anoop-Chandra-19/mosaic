@@ -164,7 +164,7 @@ async function seedLearning(page: Page, seed: { hasSeenTour: boolean; areTipsOn:
   await page.evaluate(
     ({ hasSeenTour, areTipsOn }) =>
       window.mosaic.db.settings.set(
-        'ui',
+        'renderer.ui',
         JSON.stringify({
           state: { hasSeenTour, historyTips: { isOn: areTipsOn, seen: {} } },
           version: 0,

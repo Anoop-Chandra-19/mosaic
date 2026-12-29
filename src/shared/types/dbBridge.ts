@@ -10,6 +10,7 @@ import type {
   VersionMeta,
 } from './db';
 import type { ResumeData } from './resume';
+import type { RendererSettingKey } from './settingKeys';
 import type {
   RunSuggestionRecords,
   SuggestionChanges,
@@ -120,9 +121,10 @@ export interface MosaicDb {
     /** Remembers that the user chose to keep or discard what a stopped run suggested. */
     markStopDecided(runId: number): Promise<void>;
   };
+  /** The renderer's own settings. Main refuses any other name. */
   settings: {
-    set(key: string, value: string): Promise<void>;
-    remove(key: string): Promise<void>;
+    set(key: RendererSettingKey, value: string): Promise<void>;
+    remove(key: RendererSettingKey): Promise<void>;
   };
   /** Backup files: templates with their drafts and full history, as readable JSON. */
   bundle: {

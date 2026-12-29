@@ -6,9 +6,6 @@ export type ModelProviderId =
   | 'openrouter'
   | 'openaiCompatible';
 
-/** Storage key for the renderer's assistant settings; main reads them when starting a run. */
-export const AGENT_SETTINGS_KEY = 'agentSettings';
-
 /** A chat model downloaded to the local Ollama server. */
 export interface OllamaModel {
   /** Ollama model name, including its tag, such as `qwen3.5:9b`. */

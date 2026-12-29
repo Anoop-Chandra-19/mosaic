@@ -2,12 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RUN_LIMITS } from '@shared/agent/runLimitSettings';
 import { createDefaultResume } from '@shared/resume/defaultResume';
 import type { AgentRunEnvelope, AgentToolAnswer, AgentToolCall } from '@shared/types/agentBridge';
-import { AGENT_SETTINGS_KEY } from '@shared/types/modelProviders';
+import { AGENT_SETTINGS_KEY } from '@shared/types/settingKeys';
 import { openDatabase, type Database } from '../../db/connection';
 import { createConversation } from '../../db/conversations/conversations';
 import { readConversationLog, readMessagePage } from '../../db/conversations/messages';
 import { createTemplate } from '../../db/resumes/templates';
-import { setSetting } from '../../db/settings';
+import { setRendererSetting } from '../../db/settings';
 import {
   createAgentRuns,
   type AgentRuns,
@@ -21,7 +21,7 @@ let db: Database;
 let templateId: string;
 
 const storeSettings = (state: Record<string, unknown>) =>
-  setSetting(
+  setRendererSetting(
     db,
     AGENT_SETTINGS_KEY,
     JSON.stringify({
