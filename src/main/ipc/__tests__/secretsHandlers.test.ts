@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { openDatabase, type Database } from '../../db/connection';
 import type { KeyTest } from '../../model-providers/model-lists/testApiKey';
 import { createApiKeys } from '../../secrets/apiKeys';
 import { fakeKeyring, memoryStorage } from '../../secrets/__tests__/fakeKeyring';
@@ -7,27 +8,53 @@ import { createSecretsHandlers, type SecretsHandlers } from '../secretsHandlers'
 const SECRET = 'sk-ant-secret-value';
 const MODEL = 'claude-sonnet-5';
 const CHECK = { check: true, forgetOnClose: false };
+const DAY = 24 * 60 * 60 * 1000;
 
 let os: ReturnType<typeof fakeKeyring>;
 let tested: { provider: string; key: string }[];
 let answer: KeyTest;
+/** Runs while the provider is being asked, before it answers. */
+let duringRequest: () => Promise<unknown>;
 let clock: number;
+let db: Database;
+let keyIndex: ReturnType<typeof memoryStorage>;
 let handlers: SecretsHandlers;
+
+/** Creates the handlers as a launch does. The keychain and the database carry over. */
+const launch = () =>
+  createSecretsHandlers(
+    createApiKeys(os.keyring, keyIndex, () => clock),
+    async (provider, key) => {
+      tested.push({ provider, key });
+      await duringRequest();
+      return answer;
+    },
+    () => db,
+    () => clock
+  );
 
 beforeEach(() => {
   os = fakeKeyring();
   tested = [];
   answer = { ok: true, models: [MODEL, 'claude-opus-5'], withoutTools: [], hiddenCount: 0 };
+  duringRequest = async () => {};
   clock = 1_000;
-  handlers = createSecretsHandlers(
-    createApiKeys(os.keyring, memoryStorage(), () => clock),
-    async (provider, key) => {
-      tested.push({ provider, key });
-      return answer;
-    },
-    () => clock
-  );
+  db = openDatabase(':memory:');
+  keyIndex = memoryStorage();
+  handlers = launch();
 });
+
+afterEach(() => db.close());
+
+/** The providers that have a model list stored. */
+const listStoredProviders = () =>
+  db
+    .prepare<[], string>(
+      `select replace(key, 'app.modelLists.', '') from settings
+       where key like 'app.modelLists.%' order by key`
+    )
+    .pluck()
+    .all();
 
 describe('secrets handlers', () => {
   it('check every argument, and never quote a refused key', async () => {
@@ -117,20 +144,76 @@ describe('secrets handlers', () => {
 });
 
 describe('model lists', () => {
-  it('keep the list a check made, answered without asking the keychain again', async () => {
+  it('are read from the database after a restart, without the keychain or the provider', async () => {
     const listed = { models: [MODEL], withoutTools: ['claude-story'], hiddenCount: 1 };
     answer = { ok: true, ...listed };
     await handlers.save('anthropic', SECRET, CHECK);
     tested = [];
     os.calls.length = 0;
     clock = 9_000;
+    handlers = launch();
 
     expect(await handlers.listModels('anthropic', false)).toEqual({
       ok: true,
       list: { ...listed, listedAt: 1_000 },
+      isOutdated: false,
     });
     expect(tested).toEqual([]);
     expect(os.calls).toEqual([]);
+  });
+
+  it('are outdated after a day, or if the clock was set back', async () => {
+    await handlers.save('anthropic', SECRET, CHECK);
+    const isOutdatedAt = async (time: number) => {
+      clock = time;
+      const listing = await handlers.listModels('anthropic', false);
+      return listing.ok && listing.isOutdated;
+    };
+
+    expect(await isOutdatedAt(1_000 + DAY - 1)).toBe(false);
+    expect(await isOutdatedAt(1_000 + DAY)).toBe(true);
+    expect(await isOutdatedAt(999)).toBe(true);
+  });
+
+  it('stay saved when a refresh fails', async () => {
+    await handlers.save('anthropic', SECRET, CHECK);
+    answer = { ok: false, reason: 'unreachable' };
+    const savedList = {
+      models: [MODEL, 'claude-opus-5'],
+      withoutTools: [],
+      hiddenCount: 0,
+      listedAt: 1_000,
+    };
+
+    expect(await handlers.listModels('anthropic', true)).toEqual({ ...answer, savedList });
+    expect(await handlers.listModels('anthropic', false)).toMatchObject({
+      ok: true,
+      list: savedList,
+    });
+  });
+
+  it('are deleted when their key is removed, replaced or forgotten', async () => {
+    await handlers.save('anthropic', SECRET, CHECK);
+    await handlers.save('openai', 'sk-openai', CHECK);
+    await handlers.save('google', 'sk-google', CHECK);
+
+    await handlers.remove('anthropic');
+    expect(listStoredProviders()).toEqual(['google', 'openai']);
+
+    clock = 2_000;
+    await handlers.save('openai', 'sk-newer', { ...CHECK, check: false });
+    expect(listStoredProviders()).toEqual(['google']);
+
+    await handlers.forgetAll();
+    expect(listStoredProviders()).toEqual([]);
+  });
+
+  it('are not saved if their key is removed during the request', async () => {
+    await handlers.save('anthropic', SECRET, CHECK);
+    duringRequest = () => handlers.remove('anthropic');
+
+    expect(await handlers.listModels('anthropic', true)).toMatchObject({ ok: true });
+    expect(listStoredProviders()).toEqual([]);
   });
 
   it('ask the provider again on refresh, or once a new key is saved', async () => {
@@ -150,17 +233,15 @@ describe('model lists', () => {
   });
 
   it('say why there is no list', async () => {
-    expect(await handlers.listModels('openai', false)).toEqual({ ok: false, reason: 'no-key' });
+    const noKey = { ok: false, reason: 'no-key', savedList: null };
+    expect(await handlers.listModels('openai', false)).toEqual(noKey);
 
     await handlers.save('anthropic', SECRET, CHECK);
     await handlers.remove('anthropic');
-    expect(await handlers.listModels('anthropic', false)).toEqual({
-      ok: false,
-      reason: 'no-key',
-    });
+    expect(await handlers.listModels('anthropic', false)).toEqual(noKey);
 
     await handlers.save('openai', 'sk-saved', { ...CHECK, check: false });
     answer = { ok: false, reason: 'failed', httpStatus: 503 };
-    expect(await handlers.listModels('openai', false)).toEqual(answer);
+    expect(await handlers.listModels('openai', false)).toEqual({ ...answer, savedList: null });
   });
 });

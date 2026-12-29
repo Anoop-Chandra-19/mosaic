@@ -17,21 +17,30 @@ const HIDDEN_KINDS: Record<KeyedProvider, string> = {
   openrouter: 'no tool use',
 };
 
+type FailedListing = Extract<ModelListing, { ok: false }>;
+
 const LIST_FAILURES: Record<
-  Extract<ModelListing, { ok: false }>['reason'],
+  FailedListing['reason'],
   (label: string, httpStatus?: number) => string
 > = {
-  refused: (label) => `${label} turned the key down, so there is no list.`,
+  refused: (label) => `${label} turned the key down.`,
   unreachable: (label) => `Couldn’t reach ${label} for the list.`,
   failed: (label, httpStatus) =>
-    `${label} answered with an error${httpStatus ? ` (${httpStatus})` : ''}, so there is no list.`,
-  keychain: () => 'The keychain didn’t hand over the key, so there is no list.',
+    `${label} answered with an error${httpStatus ? ` (${httpStatus})` : ''}.`,
+  keychain: () => 'The keychain didn’t hand over the key.',
   'no-key': () => 'Save a key to see every model it can reach.',
 };
 
+/** Says why the request failed and, if an earlier list is still shown, how old that list is. */
+function describeFailure(label: string, { reason, httpStatus, savedList }: FailedListing): string {
+  const failure = LIST_FAILURES[reason](label, httpStatus);
+  if (!savedList) return failure;
+  return `${failure} This list was last updated ${formatRelativeTime(savedList.listedAt)}.`;
+}
+
 function describeListing(provider: KeyedProvider, listing: ModelListing): string {
   const label = MODEL_PROVIDER_OPTION_BY_ID[provider].label;
-  if (!listing.ok) return LIST_FAILURES[listing.reason](label, listing.httpStatus);
+  if (!listing.ok) return describeFailure(label, listing);
   const { models, hiddenCount, listedAt } = listing.list;
   const count = `${models.length} chat ${models.length === 1 ? 'model' : 'models'}`;
   const others = hiddenCount === 1 ? '1 other' : `${hiddenCount} others`;
@@ -86,6 +95,8 @@ export function KeyedModelRow({ active, provider, status, model, onChange }: Key
   const keyState = readKeyState(provider, status);
   const modelList = useKeyedModelList(active, provider, status?.saved[provider]);
   const listing = modelList.answer;
+  // If a refresh failed, the row still offers the models from the last saved list.
+  const list = listing?.ok ? listing.list : listing?.savedList;
   const isModelUnlisted =
     model !== null && listing?.ok === true && !isModelListed(listing.list.models, model);
   const hasCheckedKey = keyState === 'saved' || keyState === 'savedForSession';
@@ -114,7 +125,7 @@ export function KeyedModelRow({ active, provider, status, model, onChange }: Key
       <ModelCombobox
         provider={provider}
         model={model}
-        listed={listing?.ok ? listing.list.models : []}
+        listed={list?.models ?? []}
         footer={buildListFooter(provider, keyState, modelList)}
         onChange={onChange}
       />

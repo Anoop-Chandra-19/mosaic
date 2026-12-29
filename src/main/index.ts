@@ -46,7 +46,7 @@ if (!app.requestSingleInstanceLock()) {
     registerFileHandlers(isAppFrame);
     registerBackupHandlers(getAppDatabase, isAppFrame);
     registerModelProviderHandlers(getAppDatabase, isAppFrame);
-    registerSecretsHandlers(apiKeys, isAppFrame);
+    registerSecretsHandlers(apiKeys, getAppDatabase, isAppFrame);
     const readDevSwitches = app.isPackaged ? null : registerDevHandlers(isAppFrame);
     const agentRuns = registerAgentHandlers(getAppDatabase, apiKeys, isAppFrame, readDevSwitches);
     registerEraseHandler(apiKeys, agentRuns, isAppFrame);

@@ -1,6 +1,8 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { secretsService } from '@/lib/services/secretsService';
 import type { OpenAiCompatibleModels } from '@shared/types/modelProviders';
-import { askForModelList, useModelListStore } from '../modelListStore';
+import type { ModelListing } from '@shared/types/secrets';
+import { askForKeyedModelList, askForModelList, useModelListStore } from '../modelListStore';
 
 const HOME = 'http://localhost:8080';
 const OFFICE = 'http://192.168.1.50:8080';
@@ -76,5 +78,51 @@ describe('modelListStore', () => {
     answers[0](UNREACHABLE);
     await first;
     expect(readAnswer()).toEqual(listing('qwen'));
+  });
+});
+
+describe('askForKeyedModelList', () => {
+  const keyedListing = (model: string, isOutdated: boolean): ModelListing => ({
+    ok: true,
+    list: { models: [model], withoutTools: [], hiddenCount: 0, listedAt: 1_000 },
+    isOutdated,
+  });
+
+  /** Makes main return these results in order, and records whether each call was a refresh. */
+  function answerFromMain(...results: ModelListing[]) {
+    return vi
+      .spyOn(secretsService, 'listModels')
+      .mockImplementation(
+        async () => results.shift() ?? { ok: false, reason: 'failed', savedList: null }
+      );
+  }
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it('requests a new list from the provider when the saved one is outdated', async () => {
+    const listModels = answerFromMain(keyedListing('gpt-5', true), keyedListing('gpt-6', false));
+    const shown: (ModelListing | null | undefined)[] = [];
+    const unsubscribe = useModelListStore.subscribe((s) => shown.push(s.openai?.answer));
+
+    await askForKeyedModelList('openai', '1000');
+    unsubscribe();
+
+    expect(listModels.mock.calls).toEqual([
+      ['openai', false],
+      ['openai', true],
+    ]);
+    // The outdated list is shown until the new one replaces it.
+    expect(shown).toEqual([
+      null,
+      keyedListing('gpt-5', true),
+      keyedListing('gpt-5', true),
+      keyedListing('gpt-6', false),
+    ]);
+  });
+
+  it('makes one call when the saved list is recent', async () => {
+    const listModels = answerFromMain(keyedListing('gpt-6', false));
+    await askForKeyedModelList('openai', '1000');
+    expect(listModels).toHaveBeenCalledTimes(1);
   });
 });

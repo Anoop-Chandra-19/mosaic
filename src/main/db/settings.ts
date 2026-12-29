@@ -1,6 +1,6 @@
 import type { Database } from 'better-sqlite3';
 import {
-  isRendererSettingKey,
+  RENDERER_SETTING_KEYS,
   type MainSettingKey,
   type RendererSettingKey,
   type RendererSettings,
@@ -50,12 +50,10 @@ export const removeRendererSetting = (db: Database, key: RendererSettingKey): vo
 
 /** Returns the renderer's saved settings, and none of main's. */
 export function listRendererSettings(db: Database): RendererSettings {
-  const rows = db
-    .prepare<[], { key: string; value: string }>('select key, value from settings')
-    .all();
   const settings: RendererSettings = {};
-  for (const { key, value } of rows) {
-    if (isRendererSettingKey(key)) settings[key] = value;
+  for (const key of RENDERER_SETTING_KEYS) {
+    const value = readValue(db, key);
+    if (value !== null) settings[key] = value;
   }
   return settings;
 }

@@ -1,3 +1,4 @@
+import type { Database } from 'better-sqlite3';
 import {
   KEYED_PROVIDERS,
   MAX_KEY_LENGTH,
@@ -7,7 +8,9 @@ import {
   type ModelListing,
   type MosaicSecrets,
   type SaveKeyOptions,
+  type SecretsStatus,
 } from '@shared/types/secrets';
+import { deleteUnusedModelLists, readModelList, saveModelList } from '../db/modelLists';
 import type { ProviderModels } from '../model-providers/model-lists/listModels';
 import type { KeyTest } from '../model-providers/model-lists/testApiKey';
 import { KeychainError, type ApiKeys } from '../secrets/apiKeys';
@@ -55,28 +58,68 @@ type SavedKeyRead =
   | { ok: true; key: string; savedAt: number }
   | { ok: false; reason: 'no-key' | 'keychain' };
 
+/**
+ * Deletes the model lists of keys that are no longer saved. An error is only logged, because
+ * the change to the key has already succeeded and a list without its key is never used.
+ */
+export function deleteListsWithoutKey(db: Database | undefined, { saved }: SecretsStatus): void {
+  if (!db) return;
+  try {
+    deleteUnusedModelLists(db, saved);
+  } catch (error) {
+    console.warn(`Could not delete the model lists of removed keys. ${String(error)}`);
+  }
+}
+
+/** A saved model list older than this is still shown, while the screen requests a new one. */
+const MODEL_LIST_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
 export function createSecretsHandlers(
   keys: ApiKeys,
   testKey: TestKey,
+  getDatabase: () => Database | undefined,
   now: () => number = Date.now
 ): SecretsHandlers {
-  /**
-   * This caches each provider's last model list in memory until Mosaic closes. `savedAt` is when
-   * the key that fetched the list was saved. If the saved key has a different `savedAt`, the key
-   * was replaced and the cached list is not used.
-   */
-  const lists = new Map<KeyedProvider, { savedAt: number; list: ModelList }>();
+  const buildList = ({ models, withoutTools, hiddenCount }: ProviderModels): ModelList => ({
+    models,
+    withoutTools,
+    hiddenCount,
+    listedAt: now(),
+  });
 
-  const keepList = (provider: KeyedProvider, savedAt: number, models: ProviderModels) => {
-    const list: ModelList = {
-      models: models.models,
-      withoutTools: models.withoutTools,
-      hiddenCount: models.hiddenCount,
-      listedAt: now(),
-    };
-    lists.set(provider, { savedAt, list });
-    return list;
+  const readSavedList = (provider: KeyedProvider, { saved }: SecretsStatus): ModelList | null => {
+    const db = getDatabase();
+    const key = saved[provider];
+    return db && key ? readModelList(db, provider, key.savedAt) : null;
   };
+
+  /** A list dated in the future is outdated too, in case the computer's clock was set back. */
+  const isOutdated = ({ listedAt }: ModelList): boolean => {
+    const age = now() - listedAt;
+    return age < 0 || age >= MODEL_LIST_MAX_AGE_MS;
+  };
+
+  /**
+   * Saves the list the key saved at `keySavedAt` returned. It saves nothing if that key was
+   * removed or replaced during the request. The key and the list still work if the database
+   * refuses the write, so that is only logged.
+   */
+  const saveList = (
+    provider: KeyedProvider,
+    keySavedAt: number,
+    list: ModelList,
+    { saved }: SecretsStatus
+  ): void => {
+    const db = getDatabase();
+    if (!db || saved[provider]?.savedAt !== keySavedAt) return;
+    try {
+      saveModelList(db, provider, keySavedAt, list);
+    } catch (error) {
+      console.warn(`Could not save the ${provider} model list. ${String(error)}`);
+    }
+  };
+
+  const deleteUnusedLists = (status: SecretsStatus) => deleteListsWithoutKey(getDatabase(), status);
 
   const readSavedKey = async (provider: KeyedProvider): Promise<SavedKeyRead> => {
     const saved = (await keys.status()).saved[provider];
@@ -101,6 +144,7 @@ export function createSecretsHandlers(
       const { check, forgetOnClose } = saveKeyOptions(options);
       if (!check) {
         const status = await keys.save(checked, secret, { forgetOnClose, checked: false });
+        deleteUnusedLists(status);
         return { ok: true, status };
       }
       // The new key replaces the saved one only after it passes the check.
@@ -108,7 +152,7 @@ export function createSecretsHandlers(
       if (!test.ok) return test;
       const status = await keys.save(checked, secret, { forgetOnClose, checked: true });
       const savedAt = status.saved[checked]?.savedAt;
-      if (savedAt !== undefined) keepList(checked, savedAt, test);
+      if (savedAt !== undefined) saveList(checked, savedAt, buildList(test), status);
       return { ok: true, status };
     },
 
@@ -118,27 +162,40 @@ export function createSecretsHandlers(
       if (!saved.ok) return saved;
       const test = await testKey(checked, saved.key);
       if (!test.ok) return test;
-      keepList(checked, saved.savedAt, test);
+      const list = buildList(test);
       const status = await keys.markChecked(checked, saved.savedAt);
+      saveList(checked, saved.savedAt, list, status);
       return { ok: true, status };
     },
 
     listModels: async (provider, refresh): Promise<ModelListing> => {
       const checked = keyedProvider(provider);
       if (typeof refresh !== 'boolean') throw new Error('refresh must be true or false');
-      // The cache is checked first, because reading the key can make the keychain ask the user
+      // The database is read first, because reading the key can make the keychain ask the user
       // for permission. Reading the status does not touch the keychain.
-      const savedAt = (await keys.status()).saved[checked]?.savedAt;
-      const kept = lists.get(checked);
-      if (!refresh && kept && kept.savedAt === savedAt) return { ok: true, list: kept.list };
+      const savedList = readSavedList(checked, await keys.status());
+      if (savedList && !refresh) {
+        return { ok: true, list: savedList, isOutdated: isOutdated(savedList) };
+      }
       const saved = await readSavedKey(checked);
-      if (!saved.ok) return saved;
+      if (!saved.ok) return { ...saved, savedList };
       const test = await testKey(checked, saved.key);
-      if (!test.ok) return test;
-      return { ok: true, list: keepList(checked, saved.savedAt, test) };
+      if (!test.ok) return { ...test, savedList };
+      const list = buildList(test);
+      saveList(checked, saved.savedAt, list, await keys.status());
+      return { ok: true, list, isOutdated: false };
     },
 
-    remove: (provider) => keys.remove(keyedProvider(provider)),
-    forgetAll: () => keys.forgetAll(),
+    remove: async (provider) => {
+      const status = await keys.remove(keyedProvider(provider));
+      deleteUnusedLists(status);
+      return status;
+    },
+
+    forgetAll: async () => {
+      const result = await keys.forgetAll();
+      deleteUnusedLists(result.status);
+      return result;
+    },
   };
 }

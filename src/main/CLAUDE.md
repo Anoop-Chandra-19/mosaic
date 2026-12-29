@@ -134,9 +134,15 @@ No ORM: `db/` is the layer every other module goes through, and Oxlint enforces 
   identity, or users are asked again after each update.
 - A check (`model-providers/model-lists/testApiKey.ts`) lists the models the key can use
   (`listModels.ts`, chat models only), which costs no tokens. OpenRouter's chat models that
-  can't call tools are returned separately, in `withoutTools`. Settings warns from that list when it lacks the model in settings. Main keeps each key's
-  last list in memory until Mosaic closes. The key travels only in a
+  can't call tools are returned separately, in `withoutTools`. Settings warns from that list when it lacks the model in settings. The key travels only in a
   header, never in a URL, and no result or error repeats it.
+- Main saves each key's last list in the database (`db/modelLists.ts`, the
+  `app.modelLists.*` settings), with when the key was saved, which is how a list is matched to its key. Main contacts the
+  provider only when no list is saved or the renderer asks for a refresh. A list over a day old
+  is returned as `isOutdated`, and the renderer shows it while it asks for a refresh; nothing
+  runs on a timer. If a refresh fails, the saved list stays. A list is deleted when its key is
+  removed or replaced, and at the next launch if the key was forgotten on close. Lists from
+  Ollama and OpenAI-compatible servers are not saved.
 
 ## Model providers (`model-providers/`)
 

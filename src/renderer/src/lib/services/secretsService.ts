@@ -2,9 +2,9 @@ import type { KeyedProvider, ModelListing, SaveKeyOptions } from '@shared/types/
 import { readOr } from './readOr';
 
 /*
- * API keys, kept by main: a key goes in and never comes back out. `stores/secretsStore.ts`
- * keeps what these answer about the saved keys, so every screen shows the same; a read that
- * belongs to one screen, like a key's model list, may come straight here.
+ * These functions save, check and remove API keys. Main stores the keys, and no function here
+ * returns one. Screens read the saved keys' status from `stores/secretsStore.ts` and their
+ * model lists from `stores/modelListStore.ts`, so every screen shows the same thing.
  */
 export const secretsService = {
   status: () => window.mosaic.secrets.status(),
@@ -17,7 +17,7 @@ export const secretsService = {
   listModels: (provider: KeyedProvider, refresh: boolean) =>
     readOr<ModelListing>(
       () => window.mosaic.secrets.listModels(provider, refresh),
-      { ok: false, reason: 'failed' },
+      { ok: false, reason: 'failed', savedList: null },
       'Could not list the models'
     ),
 };
