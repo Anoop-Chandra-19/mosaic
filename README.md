@@ -199,3 +199,6 @@ extra extension. Other editors should use Oxfmt as well to avoid formatting chur
 ## License
 
 [MIT](LICENSE)
+
+The build writes the licenses of the packages bundled into the interface to
+`out/renderer/THIRD_PARTY_LICENSES.md`, which ships with the app.
