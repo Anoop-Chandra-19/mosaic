@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'electron-vite';
 import type { Plugin } from 'vite';
+import { createLicensePlugins } from './scripts/third-party-licenses.ts';
 
 const root = import.meta.dirname;
 const rendererRoot = resolve(root, 'src/renderer');
@@ -65,6 +66,14 @@ function contentSecurityPolicy(): Plugin {
   };
 }
 
+const licenses = createLicensePlugins({
+  fileName: 'THIRD_PARTY_LICENSES.md',
+  // These are the packages that `src/renderer/src/index.css` imports.
+  cssPackageFolders: ['tailwindcss', 'tw-animate-css', 'shadcn'].map((name) =>
+    resolve(root, 'node_modules', name)
+  ),
+});
+
 export default defineConfig({
   main: {
     // `@assets` is the root `assets/` folder, which holds the window icon. electron-vite copies
@@ -99,7 +108,10 @@ export default defineConfig({
       // Without it, the compiler skips that function and the build still succeeds.
       react({ compiler: { panicThreshold: 'all_errors' } }),
       contentSecurityPolicy(),
+      licenses.recordPackages(),
+      licenses.writeLicenses(),
     ],
+    worker: { plugins: () => [licenses.recordPackages()] },
     build: {
       outDir: resolve(root, 'out/renderer'),
       rolldownOptions: {

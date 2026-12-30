@@ -29,7 +29,7 @@ Mosaic has **two typography systems**, and neither reaches into the other:
 - `--font-sans` and `--font-mono` in `@theme` name them, with system fallbacks.
 - The body defaults to the body role: Source Sans 3 at 460, 13px on 20px, antialiased.
 - The serif families in `public/fonts/` (Source Serif 4, EB Garamond, Lora) are registered
-  but not used.
+  but not used. They are also SIL OFL 1.1, each with its `OFL.txt`.
 
 ## 2. The ten roles
 
