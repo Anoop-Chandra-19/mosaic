@@ -5,6 +5,7 @@ import { useActiveTemplate } from '@/stores/useActiveTemplate';
 import { useConversationStore } from '@/stores/conversationStore';
 import { useRunStore } from '@/stores/runStore';
 import type { RunView } from '@/types/agentRunView';
+import { NextModelInTranscript } from '../model-picker/ModelChangeLines';
 import { describeStop } from '../notices/stopWords';
 import { useServerAddresses } from '../notices/useServerAddresses';
 import { addLiveRun, buildRunView } from '../run-view/buildRunView';
@@ -19,7 +20,8 @@ import { useStickToNewest } from './useStickToNewest';
 /*
  * Renders the open conversation by run: resume switches, user requests, assistant activity
  * (`RunActivity`), and stop records (`RunRecord`, with wording from `notices/stopWords.ts`).
- * The notice above the prompt provides additional stop details. The live reply subscribes
+ * The notice above the prompt provides additional stop details. A line at the end says when
+ * the next message will use another model (`model-picker/`). The live reply subscribes
  * to `runStore` so streaming updates rerender only that reply. Completed runs read from
  * the stored transcript.
  */
@@ -244,6 +246,9 @@ export function AgentTranscript() {
               />
             ))
           )}
+          {/* This belongs after the newest message, which isn't loaded while `hasNewer` is true.
+              The key stops one conversation's line from folding away inside another. */}
+          {turns.length > 0 && !hasNewer && <NextModelInTranscript key={conversationId} />}
         </div>
       </section>
       <NewestButton scrollRef={scrollRef} contentRef={contentRef} />

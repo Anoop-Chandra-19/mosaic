@@ -16,6 +16,12 @@ import { AGENT_SETTINGS_KEY } from '@shared/types/settingKeys';
  */
 export type ModelsByProvider = Partial<Record<ModelProviderId, string>>;
 
+/** The chosen provider, and the model chosen for each provider. */
+export interface ModelChoice {
+  provider: ModelProviderId;
+  modelsByProvider: ModelsByProvider;
+}
+
 const DEFAULT_AGENT_SETTINGS = {
   enabled: false,
   provider: 'openai' as ModelProviderId,
@@ -67,6 +73,8 @@ interface AgentSettingsState {
    * the new provider with its previous model.
    */
   chooseModel: (provider: ModelProviderId, model: string) => void;
+  /** Puts back an earlier choice, including the model each provider had then. */
+  restoreModelChoice: (choice: ModelChoice) => void;
 }
 
 export const useAgentSettingsStore = create<AgentSettingsState>()(
@@ -99,6 +107,7 @@ export const useAgentSettingsStore = create<AgentSettingsState>()(
           provider,
           modelsByProvider: { ...state.modelsByProvider, [provider]: model },
         })),
+      restoreModelChoice: ({ provider, modelsByProvider }) => set({ provider, modelsByProvider }),
     }),
     {
       name: AGENT_SETTINGS_KEY,

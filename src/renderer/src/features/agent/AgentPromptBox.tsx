@@ -15,6 +15,7 @@ import { useOverlayStore } from '@/stores/overlayStore';
 import { useTargetRequest } from '@/stores/targetStore';
 import { explainFailure, showToast } from '@/stores/toastStore';
 import { useChosenModel } from '@/stores/useChosenModel';
+import { NextModelInBox } from './model-picker/ModelChangeLines';
 import { ModelChip } from './model-picker/ModelChip';
 import { ModelMenu } from './model-picker/ModelMenu';
 import { AgentNoticeSlot, type NoticeHandledAction } from './notices/AgentNotice';
@@ -109,6 +110,7 @@ export function AgentPromptBox() {
         <AppPopover open={isModelMenuOpen} onOpenChange={setIsModelMenuOpen}>
           <AppPopoverAnchor asChild>
             <div className="@container/box rounded-[0.5625rem] border border-line-strong bg-pane-sunken transition-colors duration-150 focus-within:border-line-heavy">
+              <NextModelInBox />
               <AppTextarea
                 ref={boxRef}
                 variant="bare"
