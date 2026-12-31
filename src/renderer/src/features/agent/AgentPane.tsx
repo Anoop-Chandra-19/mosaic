@@ -40,8 +40,8 @@ function Spark() {
  * `tools/`, even when this pane is closed.
  *
  * Imports follow this order, with no imports back to an earlier layer:
- * this pane → `conversations/` and `trace/` → `transcript/` → `notices/` and `reply/`
- * → `run-view/`. The pane also uses `tools/` and `model-picker/`.
+ * this pane → `conversations/` and `trace/` → `transcript/` → `notices/`, `reply/` and
+ * `model-picker/` → `run-view/`. The pane also uses `tools/`.
  */
 export function AgentPane() {
   const widthPx = useUiStore((s) => s.agentPaneWidthPx);

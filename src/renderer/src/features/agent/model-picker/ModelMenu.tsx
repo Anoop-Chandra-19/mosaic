@@ -1,20 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
-import { GearSixIcon, PlusIcon } from '@phosphor-icons/react';
+import { GearSixIcon, InfoIcon, PlusIcon } from '@phosphor-icons/react';
 import {
   AppCommand,
   AppCommandList,
   AppCommandSearch,
   AppPopoverContent,
+  Text,
 } from '@/components/ui-kit';
 import { easeHeightChanges } from '@/lib/motion/easeHeightChanges';
 import { modelsService } from '@/lib/services/modelsService';
 import { findChosenModel, useAgentSettingsStore } from '@/stores/agentSettingsStore';
+import { useLatestRun } from '@/stores/latestRun';
+import { pickModel } from '@/stores/agentPaneStore';
 import { useOverlayStore } from '@/stores/overlayStore';
 import type { ModelProviderId, UsedModel } from '@shared/types/modelProviders';
 import { buildRowValue, canUseTypedName, listMenuModels } from './listMenuModels';
 import { MenuRow } from './MenuModelRow';
 import { describeListChange } from './menuWords';
-import { formatProviderName } from './modelLabel';
+import { formatModelLabel, formatProviderName } from './modelLabel';
 import { ListButton, ModelMenuGroup } from './ModelMenuGroup';
 import { useMenuProviders, type RefreshableProvider } from './useMenuProviders';
 
@@ -26,8 +29,14 @@ import { useMenuProviders, type RefreshableProvider } from './useMenuProviders';
  * `useMenuProviders` requests each provider's model list, and `menuProvider` converts the
  * results. `listMenuModels` groups the models by provider and applies the search.
  * `ModelMenuGroup` and `MenuModelRow` render the groups, with text from `menuWords`.
- * `ModelChip` uses `useModelProblem` to show a warning. The prompt box imports only `ModelChip`
- * and `ModelMenu`.
+ * `ModelChip` uses `useModelProblem` to show a warning.
+ *
+ * `ModelChangeLines` tells the user when the next message will use a different model from the
+ * newest run. `useModelChange` works that out from the settings and the run. It uses
+ * `agentPaneStore`, which remembers the pick for Undo.
+ *
+ * The prompt box imports `ModelChip`, `ModelMenu` and `NextModelInBox`. The transcript imports
+ * `NextModelInTranscript`.
  */
 
 /** Joins names as in "Google, OpenRouter or Ollama". British English has no comma before "or". */
@@ -63,6 +72,26 @@ function useListAnnouncement(providers: RefreshableProvider[]): string {
     setAnnounced({ providers, words: changes.join(' ') });
   }
   return announced.words;
+}
+
+/** Shown while a run is going, because picking a model doesn't change the run's model. */
+function RunModelLine() {
+  const latestRun = useLatestRun();
+  if (!latestRun?.isRunning || !latestRun.model) return null;
+  return (
+    <Text
+      as="p"
+      variant="secondary"
+      className="flex items-start gap-1.75 px-3 pt-0.5 pb-2 text-ink-muted"
+    >
+      <InfoIcon aria-hidden className="mt-0.75 size-3 shrink-0" />
+      <span className="min-w-0 text-pretty">
+        This reply uses{' '}
+        <b className="font-control text-foreground">{formatModelLabel(latestRun.model.model)}</b>.
+        Your next message will use the model you choose here.
+      </span>
+    </Text>
+  );
 }
 
 interface MenuBodyProps {
@@ -115,6 +144,7 @@ function MenuBody({ usedModels, query, onQueryChange, onPick, onOpenSettings }: 
           autoComplete="off"
         />
       </div>
+      <RunModelLine />
       <AppCommandList
         ref={listRef}
         className="scroll-pt-8 overscroll-contain border-t border-line px-1 pt-0 pb-1.25"
@@ -170,7 +200,6 @@ interface ModelMenuProps {
 /** The menu's panel. It goes inside the `AppPopover` whose anchor is the prompt box. */
 export function ModelMenu({ isOpen, onClose, onFocusBox }: ModelMenuProps) {
   const usedModels = useUsedModels(isOpen);
-  const chooseModel = useAgentSettingsStore((s) => s.chooseModel);
   const openSettings = useOverlayStore((s) => s.openSettings);
   const [query, setQuery] = useState('');
   const [heldHeightPx, setHeldHeightPx] = useState<number | null>(null);
@@ -234,7 +263,7 @@ export function ModelMenu({ isOpen, onClose, onFocusBox }: ModelMenuProps) {
         query={query}
         onQueryChange={handleQueryChange}
         onPick={(provider, model) => {
-          chooseModel(provider, model);
+          pickModel(provider, model);
           onClose();
         }}
         onOpenSettings={() => {

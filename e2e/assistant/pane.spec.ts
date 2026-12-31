@@ -433,14 +433,15 @@ test('far back in a long conversation, a run that stops still says so, and a but
   await app.evaluate(() =>
     (globalThis as unknown as { refuseRequest: () => void }).refuseRequest()
   );
-  await expect(pane.getByRole('status')).toContainText('The server refused the request.');
+  const notice = pane.getByRole('status', { name: /^Run stopped/ });
+  await expect(notice).toContainText('The server refused the request.');
   await expect(conversation.getByText('Tighten my summary.')).toHaveCount(0);
 
   const newest = pane.getByRole('button', { name: 'Go to the newest. New' });
   await newest.click();
   await expect(conversation.getByText('Tighten my summary.')).toBeInViewport();
   await expect(newest).toHaveCount(0);
-  await expect(pane.getByRole('status')).toContainText('The server refused the request.');
+  await expect(notice).toContainText('The server refused the request.');
   expect(errors).toEqual([]);
 });
 
@@ -470,7 +471,7 @@ test('a very long error leaves the prompt box and its way forward in reach, even
   const box = pane.getByRole('textbox', { name: 'Message' });
   await box.fill('Tighten my summary.');
   await box.press('Enter');
-  const notice = pane.getByRole('status');
+  const notice = pane.getByRole('status', { name: /^Run stopped/ });
   await expect(notice).toContainText('The server refused the request.');
 
   const paneBottom = async () => {
