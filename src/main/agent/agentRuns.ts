@@ -8,6 +8,7 @@ import type {
   AgentStartRequest,
   AgentToolAnswer,
   AgentToolCall,
+  RequestedModel,
 } from '@shared/types/agentBridge';
 import type { AgentRunEvent } from '@shared/types/agentRunEvents';
 import { deleteConversation } from '../db/conversations/conversations';
@@ -16,13 +17,14 @@ import type { ModelChoice, ModelProviderOpening } from '../model-providers/creat
 import type { ModelProvider } from '../model-providers/modelProvider';
 import type { Wait } from './abortableWaits';
 import { createIpcToolBridge, type IpcToolBridge } from './ipcToolBridge';
-import { readModelChoice } from './readModelChoice';
+import { readServerSettings } from './readServerSettings';
 import { startAgentRun, type AgentAsk, type AgentRunEnd } from './startAgentRun';
 
 /*
- * Manages one assistant run at a time. Reads the selected model (`readModelChoice.ts`),
- * starts the run (`startAgentRun.ts`), and routes numbered events and tool calls to the
- * renderer (`ipcToolBridge.ts`). Stops the run when the renderer reloads or closes.
+ * Manages one assistant run at a time. Reads the assistant's settings
+ * (`readServerSettings.ts`), starts the run with the model the renderer asked for
+ * (`startAgentRun.ts`), and routes numbered events and tool calls to the renderer
+ * (`ipcToolBridge.ts`). Stops the run when the renderer reloads or closes.
  * IPC handlers and data erasure use this file; IPC also uses `readOutdatedReads.ts` for
  * Trace read status. The remaining files implement the run's internal steps.
  */
@@ -107,13 +109,14 @@ export function createAgentRuns(needs: AgentRunsNeeds): AgentRuns {
   async function begin(
     page: RunPage,
     ask: AgentAsk,
-    templateId: string | null
+    { templateId, model }: { templateId: string | null; model: RequestedModel | null }
   ): Promise<AgentStart> {
     if (active || pending) return refused('runInProgress');
     const db = needs.currentDb();
-    const read = readModelChoice(db);
-    if (!read.ok) return refused(read.reason);
-    const { choice } = read;
+    const servers = readServerSettings(db);
+    if (!servers) return refused('assistantOff');
+    if (!model) return refused('noModelChosen');
+    const choice: ModelChoice = { ...model, ...servers };
     const start: PendingStart = { isCancelled: false, opened: needs.createProvider(choice) };
     pending = start;
     const opened = await start.opened.finally(() => (pending = null));
@@ -168,10 +171,10 @@ export function createAgentRuns(needs: AgentRunsNeeds): AgentRuns {
   const activeRun = (runId: number) => (active?.runId === runId ? active : null);
 
   return {
-    start: (page, { conversationId, text, templateId }) =>
-      begin(page, { type: 'user', conversationId, text }, templateId),
-    carryOn: (page, { conversationId, templateId }) =>
-      begin(page, { type: 'carryOn', conversationId }, templateId),
+    start: (page, { conversationId, text, ...setup }) =>
+      begin(page, { type: 'user', conversationId, text }, setup),
+    carryOn: (page, { conversationId, ...setup }) =>
+      begin(page, { type: 'carryOn', conversationId }, setup),
     stop: (runId) => activeRun(runId)?.stop.abort(),
     answerTool: (runId, callId, answer) => activeRun(runId)?.bridge.answer(callId, answer),
     stopAll: async () => {

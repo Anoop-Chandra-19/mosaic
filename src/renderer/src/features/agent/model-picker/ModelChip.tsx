@@ -2,18 +2,21 @@ import { useState, type ComponentProps } from 'react';
 import { CaretDownIcon, PlusIcon, WarningIcon } from '@phosphor-icons/react';
 import { AppButton } from '@/components/ui-kit';
 import { cn } from '@/lib/utils';
-import { findChosenModel, useAgentSettingsStore } from '@/stores/agentSettingsStore';
+import { useAgentSettingsStore } from '@/stores/agentSettingsStore';
+import { useConversationStore } from '@/stores/conversationStore';
+import { useIsNextModelLoading, useNextModel } from '@/stores/nextModel';
 import { serverHost } from '@shared/model-providers/serverAddress';
+import type { ModelProviderId } from '@shared/types/modelProviders';
 import { MODEL_PROBLEM_WORDS } from './findModelProblem';
 import { describeServerPlace } from './menuWords';
 import { formatModelLabel, formatProviderName } from './modelLabel';
 import { useModelProblem } from './useModelProblem';
 
-/** Returns the address of the user's own server, or null if the provider in use needs a key. */
-function useServerAddressInUse(): string | null {
+/** Returns the address of the user's own server, or null if the provider needs a key. */
+function useServerAddress(provider: ModelProviderId): string | null {
   return useAgentSettingsStore((s) => {
-    if (s.provider === 'ollama') return s.ollamaAddress;
-    return s.provider === 'openaiCompatible' ? s.openAiCompatibleAddress : null;
+    if (provider === 'ollama') return s.ollamaAddress;
+    return provider === 'openaiCompatible' ? s.openAiCompatibleAddress : null;
   });
 }
 
@@ -24,15 +27,24 @@ function useServerAddressInUse(): string | null {
  * the model can't run.
  */
 export function ModelChip({ className, ...props }: ComponentProps<typeof AppButton>) {
-  const provider = useAgentSettingsStore((s) => s.provider);
-  const model = useAgentSettingsStore((s) => findChosenModel(s.modelsByProvider, s.provider));
+  const { provider, model } = useNextModel();
+  const isLoading = useIsNextModelLoading();
+  const conversationId = useConversationStore((s) => s.conversationId);
   const problem = useModelProblem();
-  const address = useServerAddressInUse();
+  const address = useServerAddress(provider);
 
-  // The name is animated only when the user changes the model, not when the pane opens.
+  // The name is animated only when the user changes the model, not when the pane or another
+  // conversation opens.
   const choiceKey = `${provider} ${model}`;
-  const [shown, setShown] = useState({ choiceKey, hasChanged: false });
-  if (shown.choiceKey !== choiceKey) setShown({ choiceKey, hasChanged: true });
+  const [shown, setShown] = useState({ choiceKey, conversationId, isLoading, hasChanged: false });
+  if (
+    shown.choiceKey !== choiceKey ||
+    shown.conversationId !== conversationId ||
+    shown.isLoading !== isLoading
+  ) {
+    const isSameConversation = shown.conversationId === conversationId && !shown.isLoading;
+    setShown({ choiceKey, conversationId, isLoading, hasChanged: isSameConversation });
+  }
 
   const providerName = formatProviderName(provider);
   const details = [
@@ -52,6 +64,8 @@ export function ModelChip({ className, ...props }: ComponentProps<typeof AppButt
       className={cn(
         'group/chip h-[1.4375rem] max-w-full min-w-0 shrink px-1.5',
         model === null && 'bg-line text-foreground hover:bg-line-strong',
+        // The conversation's model isn't known yet, so showing a name here could be wrong.
+        isLoading && 'invisible',
         className
       )}
       {...props}

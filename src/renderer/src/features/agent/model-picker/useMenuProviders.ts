@@ -7,6 +7,7 @@ import {
   useOllamaModelList,
   useOpenAiCompatibleModelList,
 } from '@/stores/modelListStore';
+import { useNextModel } from '@/stores/nextModel';
 import { useSecretsStatus } from '@/stores/secretsStore';
 import type { ModelProviderId, UsedModel } from '@shared/types/modelProviders';
 import type { KeyedProvider, SecretsStatus } from '@shared/types/secrets';
@@ -33,7 +34,7 @@ function useKeyedProvider(
 
 /**
  * Returns the providers to show in the model menu. These are the providers the user has set up,
- * plus the currently selected provider even if it isn't set up. This hook requests their model
+ * plus the next message's provider even if it isn't set up. This hook requests their model
  * lists, so only use it while the menu is open.
  */
 export function useMenuProviders(usedModels: UsedModel[]): {
@@ -47,7 +48,7 @@ export function useMenuProviders(usedModels: UsedModel[]): {
   const openAiCompatibleAddress = useAgentSettingsStore((s) => s.openAiCompatibleAddress);
   const { status } = useSecretsStatus();
   const shown = new Set([
-    provider,
+    useNextModel().provider,
     ...listSetUpProviders({
       provider,
       model,

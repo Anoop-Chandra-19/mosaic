@@ -52,8 +52,9 @@ describe('agent handlers', () => {
 
   it('pass checked arguments on', () => {
     const { runs, handlers } = setUp();
-    handlers.start(page, { conversationId: null, text: 'Tighten it.', templateId: 't1' });
-    handlers.carryOn(page, { conversationId: 4, templateId: null });
+    const model = { provider: 'openai', model: 'gpt-6' };
+    handlers.start(page, { conversationId: null, text: 'Tighten it.', templateId: 't1', model });
+    handlers.carryOn(page, { conversationId: 4, templateId: null, model: null });
     handlers.stop(2);
     handlers.answerTool(2, 'c1', answer({ content: '', isError: false, draft: null }));
     handlers.answerTool(2, 'c2', { ok: false, message: 'Error: no view' });
@@ -62,8 +63,13 @@ describe('agent handlers', () => {
       conversationId: null,
       text: 'Tighten it.',
       templateId: 't1',
+      model,
     });
-    expect(runs.carryOn).toHaveBeenCalledWith(page, { conversationId: 4, templateId: null });
+    expect(runs.carryOn).toHaveBeenCalledWith(page, {
+      conversationId: 4,
+      templateId: null,
+      model: null,
+    });
     expect(runs.stop).toHaveBeenCalledWith(2);
     expect(vi.mocked(runs.answerTool).mock.calls).toEqual([
       [2, 'c1', { ok: true, result: { content: '', isError: false, draft: null } }],
@@ -95,6 +101,14 @@ describe('agent handlers', () => {
       'carrying on with no conversation',
       (h) => h.carryOn(page, { conversationId: null, templateId: null }),
     ],
+    ...[
+      undefined,
+      { provider: 'toString', model: 'gpt-6' },
+      { provider: 'openai', model: ' ' },
+    ].map((model): [string, (h: ReturnType<typeof setUp>['handlers']) => unknown] => [
+      `the model ${JSON.stringify(model)}`,
+      (h) => h.carryOn(page, { conversationId: 1, templateId: null, model }),
+    ]),
     ['a run id as text', (h) => h.stop('2')],
     ['a page of 0 messages', (h) => h.readMessages(1, { limit: 0 })],
     ['a tool result’s message id as text', (h) => h.readToolResult('1', 'c1')],

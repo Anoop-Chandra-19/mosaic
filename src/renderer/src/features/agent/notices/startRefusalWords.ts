@@ -1,5 +1,6 @@
+import { MODEL_PROVIDER_OPTION_BY_ID } from '@/lib/modelProviderOptions';
 import type { NoticeRefusalReason } from '@/stores/agentNoticeStore';
-import type { ChosenModel } from '@/stores/useChosenModel';
+import type { NextModel } from '@/stores/nextModel';
 import type { NoticeAction, NoticeWords } from './noticeWords';
 
 /*
@@ -41,16 +42,17 @@ const WORDS: Record<NoticeRefusalReason, (provider: string) => RefusalWords> = {
   }),
 };
 
-/** `chosen` is the provider and model in Settings, which the message would have used. */
+/** `nextModel` is the provider and model the message would have used. */
 export function describeStartRefusal(
   refusal: NoticeRefusalReason,
-  chosen: ChosenModel
+  nextModel: NextModel
 ): NoticeWords {
+  const providerLabel = MODEL_PROVIDER_OPTION_BY_ID[nextModel.provider].label;
   return {
-    ...WORDS[refusal](chosen.providerLabel),
+    ...WORDS[refusal](providerLabel),
     kind: refusal,
     level: 'cantRun',
-    who: [chosen.providerLabel, chosen.model].filter(Boolean).join(' · '),
+    who: [providerLabel, nextModel.model].filter(Boolean).join(' · '),
     quoted: null,
     isKeptShown: false,
   };

@@ -15,10 +15,8 @@ import { createOpenRouterModelProvider } from './adapters/openRouterModelProvide
 import type { OllamaFetch } from './model-lists/ollamaModels';
 import type { ModelProvider } from './modelProvider';
 
-/** The provider and model a run uses, as the user chose them in Settings. */
-export interface ModelChoice {
-  provider: ModelProviderId;
-  model: string;
+/** The settings for the user's own servers. */
+export interface ModelServers {
   ollama: {
     /** Already checked with `normalizeOllamaAddress`. */
     address: string;
@@ -29,6 +27,12 @@ export interface ModelChoice {
     /** Already checked with `normalizeOpenAiCompatibleAddress`. */
     address: string;
   };
+}
+
+/** The provider and model a run uses, with the server settings that go with them. */
+export interface ModelChoice extends ModelServers {
+  provider: ModelProviderId;
+  model: string;
 }
 
 export interface ModelProviderNeeds {

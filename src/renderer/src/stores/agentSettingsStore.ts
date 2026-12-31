@@ -16,7 +16,10 @@ import { AGENT_SETTINGS_KEY } from '@shared/types/settingKeys';
  */
 export type ModelsByProvider = Partial<Record<ModelProviderId, string>>;
 
-/** The chosen provider, and the model chosen for each provider. */
+/**
+ * The provider and model that a new conversation starts with, and the model chosen for each
+ * other provider. A conversation with a run uses its own model instead (`nextModel`).
+ */
 export interface ModelChoice {
   provider: ModelProviderId;
   modelsByProvider: ModelsByProvider;
@@ -33,7 +36,7 @@ const DEFAULT_AGENT_SETTINGS = {
   openAiCompatibleAddress: DEFAULT_OPENAI_COMPATIBLE_ADDRESS,
 };
 
-const isKnownProvider = (value: unknown): value is ModelProviderId =>
+export const isKnownProvider = (value: unknown): value is ModelProviderId =>
   typeof value === 'string' && Object.hasOwn(MODEL_PROVIDER_OPTION_BY_ID, value);
 
 /** Returns the model chosen for the provider, or null if the user hasn't chosen one. */

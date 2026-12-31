@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 import { readKeyState } from '@/lib/model-choice/readKeyState';
-import { findChosenModel, useAgentSettingsStore } from '@/stores/agentSettingsStore';
+import { useAgentSettingsStore } from '@/stores/agentSettingsStore';
 import { loadSavedModelList, useCachedModelList } from '@/stores/modelListStore';
+import { useNextModel } from '@/stores/nextModel';
 import { useSecretsStore } from '@/stores/secretsStore';
 import type { ModelProviderId } from '@shared/types/modelProviders';
 import { isKeyedProvider, type SecretsStatus } from '@shared/types/secrets';
@@ -35,10 +36,9 @@ function useKnownProvider(
   return { keyState, address: null, list: readKeyedList(keyState, keyed, false) };
 }
 
-/** Returns the reason the chosen model can't run, or null if no problem is known. */
+/** Returns the reason the next message's model can't run, or null if no problem is known. */
 export function useModelProblem(): ModelProblem | null {
-  const provider = useAgentSettingsStore((s) => s.provider);
-  const model = useAgentSettingsStore((s) => findChosenModel(s.modelsByProvider, s.provider));
+  const { provider, model } = useNextModel();
   const status = useSecretsStore((s) => s.status);
   const known = useKnownProvider(provider, status);
   return model === null ? null : findModelProblem(known, model);

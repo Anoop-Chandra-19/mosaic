@@ -15,28 +15,25 @@ const RUN: LatestRun = {
 };
 
 describe('findModelChange', () => {
-  it('names the next model and the run’s model when they differ', () => {
-    const chosen = { provider: 'openrouter', model: 'openai/gpt-6' } as const;
-    expect(findModelChange(chosen, RUN, true)).toEqual({
+  it('names the picked model and the run’s model when they differ', () => {
+    expect(findModelChange({ provider: 'openrouter', model: 'openai/gpt-6' }, RUN)).toEqual({
       next: 'OpenRouter · gpt-6',
       runModel: 'claude sonnet-5',
       isRunning: false,
-      canUndo: true,
     });
   });
 
   it('counts the same model from another provider as a change', () => {
     const run = { ...RUN, model: { provider: 'openrouter', model: 'claude-sonnet-5' } };
-    const chosen = { provider: 'anthropic', model: 'claude-sonnet-5' } as const;
-    expect(findModelChange(chosen, run, false)?.next).toBe('Anthropic · claude sonnet-5');
+    const picked = { provider: 'anthropic', model: 'claude-sonnet-5' } as const;
+    expect(findModelChange(picked, run)?.next).toBe('Anthropic · claude sonnet-5');
   });
 
-  it('finds no change for the same model, or when either model is unknown', () => {
-    const chosen = { provider: 'openai', model: 'gpt-6' } as const;
-    const same = { provider: 'anthropic', model: 'claude-sonnet-5' } as const;
-    expect(findModelChange(same, RUN, false)).toBeNull();
-    expect(findModelChange(chosen, null, false)).toBeNull();
-    expect(findModelChange(chosen, { ...RUN, model: null }, false)).toBeNull();
-    expect(findModelChange({ provider: 'openai', model: null }, RUN, false)).toBeNull();
+  it('finds no change without a pick, for the same model, or before the run’s model is known', () => {
+    const picked = { provider: 'openai', model: 'gpt-6' } as const;
+    expect(findModelChange(null, RUN)).toBeNull();
+    expect(findModelChange({ provider: 'anthropic', model: 'claude-sonnet-5' }, RUN)).toBeNull();
+    expect(findModelChange(picked, null)).toBeNull();
+    expect(findModelChange(picked, { ...RUN, model: null })).toBeNull();
   });
 });

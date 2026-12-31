@@ -16,7 +16,7 @@ type ConversationState = ReturnType<typeof useConversationStore.getState>;
  * Returns the conversation's newest message. When the user has scrolled far back, `messages`
  * doesn't include the newest ones, but `lastRun` does.
  */
-const findNewestMessage = (state: ConversationState): TranscriptMessage | null =>
+export const findNewestMessage = (state: ConversationState): TranscriptMessage | null =>
   (state.hasNewer ? state.lastRun : state.messages).at(-1) ?? null;
 
 const findLiveRun = (live: LiveRun | null, conversationId: number | null): LiveRun | null =>

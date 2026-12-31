@@ -9,6 +9,7 @@ import {
   type ConversationSummary,
   type MessagePage,
   type OutdatedRead,
+  type RequestedModel,
 } from '@shared/types/agentBridge';
 import type { ToolResult, TranscriptMessage } from '@shared/types/agentConversation';
 import type { AgentRuns, RunPage } from '../agent/agentRuns';
@@ -20,6 +21,7 @@ import {
 } from '../db/conversations/conversations';
 import { readMessagePage, readToolResult } from '../db/conversations/messages';
 import { isToolTarget } from '../db/conversations/validateMessageBody';
+import { isModelProviderId } from '../model-providers/createModelProvider';
 
 /*
  * Main's side of `MosaicAgent`, kept free of Electron so tests can drive it directly;
@@ -27,8 +29,9 @@ import { isToolTarget } from '../db/conversations/validateMessageBody';
  */
 
 const MAX_ID_LENGTH = 200;
+const MAX_MODEL_NAME_LENGTH = 200;
 const MAX_PAGE_LIMIT = 200;
-/** A tool's answer is what the model reads: a whole resume at most. */
+/** A tool's answer is the text the model reads. The longest one is a whole resume. */
 const MAX_TOOL_ANSWER_LENGTH = 1_000_000;
 
 /** Every argument arrives unchecked. */
@@ -78,6 +81,15 @@ function messageText(value: unknown): string {
     throw new Error(`text must be 1–${MAX_AGENT_MESSAGE_LENGTH} characters, not only spaces`);
   }
   return value;
+}
+
+function requestedModel(value: unknown): RequestedModel {
+  const { provider, model } = request(value);
+  if (!isModelProviderId(provider)) throw new Error('the model’s provider must be one Mosaic has');
+  if (!isText(model, MAX_MODEL_NAME_LENGTH) || model.trim() === '') {
+    throw new Error(`the model’s name must be 1–${MAX_MODEL_NAME_LENGTH} characters`);
+  }
+  return { provider, model };
 }
 
 function messagePage(value: unknown): MessagePage {
@@ -135,18 +147,20 @@ function toolAnswer(value: unknown): AgentToolAnswer {
 export function createAgentHandlers(runs: AgentRuns, currentDb: () => Database): AgentHandlers {
   return {
     start: (page, value) => {
-      const { conversationId, text, templateId } = request(value);
+      const { conversationId, text, templateId, model } = request(value);
       return runs.start(page, {
         conversationId: nullable(conversationId, (given) => rowId(given, 'conversationId')),
         text: messageText(text),
         templateId: nullable(templateId, (given) => id(given, 'templateId')),
+        model: nullable(model, requestedModel),
       });
     },
     carryOn: (page, value) => {
-      const { conversationId, templateId } = request(value);
+      const { conversationId, templateId, model } = request(value);
       return runs.carryOn(page, {
         conversationId: rowId(conversationId, 'conversationId'),
         templateId: nullable(templateId, (given) => id(given, 'templateId')),
+        model: nullable(model, requestedModel),
       });
     },
     stop: (runId) => runs.stop(rowId(runId, 'runId')),

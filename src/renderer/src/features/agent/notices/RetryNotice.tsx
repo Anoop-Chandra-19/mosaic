@@ -4,10 +4,9 @@ import { useNow } from '@/lib/hooks/useNow';
 import { foldAway } from '@/lib/motion/presenceMotions';
 import { usePresenceMotion } from '@/lib/motion/usePresenceMotion';
 import { cn } from '@/lib/utils';
-import { useAgentSettingsStore } from '@/stores/agentSettingsStore';
 import { useConversationStore } from '@/stores/conversationStore';
+import { useLatestRun } from '@/stores/latestRun';
 import { useRunStore, type RunRetry } from '@/stores/runStore';
-import { useChosenModel } from '@/stores/useChosenModel';
 import type { RunModel } from '@shared/types/agentConversation';
 import { QuotedBlock } from './AgentNotice';
 import { describeRetry, formatRetryCountdown, readSecondsLeft } from './retryWords';
@@ -25,14 +24,10 @@ function RetryCountdown({ retry }: { retry: RunRetry }) {
   );
 }
 
-/**
- * Returns the model the run uses. If none of the run's messages are loaded, its model isn't
- * known here, so this returns the one chosen in Settings, or null if none is chosen.
- */
+/** Returns the model the run uses. Only the newest run can be waiting for a retry. */
 function useRetryModel(runModel: RunModel | null): RunModel | null {
-  const provider = useAgentSettingsStore((s) => s.provider);
-  const { model } = useChosenModel();
-  return runModel ?? (model === null ? null : { provider, model });
+  const latestRun = useLatestRun();
+  return runModel ?? latestRun?.model ?? null;
 }
 
 interface RetryNoticeProps {

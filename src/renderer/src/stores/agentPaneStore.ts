@@ -1,6 +1,8 @@
 import { create } from 'zustand';
+import type { RequestedModel } from '@shared/types/agentBridge';
 import type { ModelProviderId } from '@shared/types/modelProviders';
-import { findChosenModel, useAgentSettingsStore, type ModelChoice } from './agentSettingsStore';
+import { useAgentSettingsStore, type ModelChoice } from './agentSettingsStore';
+import { useConversationStore } from './conversationStore';
 import { readLatestRun } from './latestRun';
 
 /*
@@ -10,8 +12,9 @@ import { readLatestRun } from './latestRun';
  *   the Trace is removed from the page while its tab is closed, and because a step in the
  *   conversation can open its record in the Trace. The conversation also marks the step whose
  *   record is open, and scrolls back to it when the user returns from the Trace.
- * - The last model picked in the model menu, so the pick can be undone. The chosen model itself
- *   is in `agentSettingsStore`.
+ * - The model picked in each conversation. `nextModel` uses it for that conversation's next
+ *   message. A pick also becomes the saved choice in `agentSettingsStore`, which new
+ *   conversations start with.
  */
 
 export type PaneTab = 'conversation' | 'trace';
@@ -27,17 +30,15 @@ export interface TraceTarget {
   callId: string | null;
 }
 
-/**
- * A pick can be undone only in the conversation it was made in, until that conversation's next
- * run starts or the model is changed again somewhere else.
- */
+/** A model picked in a conversation that already has a run. */
 export interface ModelPick {
-  /** The conversation's newest run when the model was picked. */
-  runId: number;
-  /** The choice that Undo restores. */
-  before: ModelChoice;
-  /** The choice after the pick. If the settings no longer match it, something else changed them. */
-  after: ModelChoice;
+  picked: RequestedModel;
+  /** The conversation's newest run when the model was picked, or null if it wasn't known. */
+  runId: number | null;
+  /** The saved choice from before the pick, which Undo restores. */
+  savedBefore: ModelChoice;
+  /** The saved choice after the pick. If it has changed since, Undo doesn't restore the old one. */
+  savedAfter: ModelChoice;
 }
 
 interface AgentPaneState {
@@ -48,8 +49,8 @@ interface AgentPaneState {
   openCall: TraceCall | null;
   /** Null once the Trace has scrolled to it. */
   traceTarget: TraceTarget | null;
-  /** Null when there is no pick to undo. */
-  modelPick: ModelPick | null;
+  /** By conversation ID. */
+  modelPicks: Record<number, ModelPick>;
 }
 
 export const useAgentPaneStore = create<AgentPaneState>()(() => ({
@@ -58,7 +59,7 @@ export const useAgentPaneStore = create<AgentPaneState>()(() => ({
   openedRuns: {},
   openCall: null,
   traceTarget: null,
-  modelPick: null,
+  modelPicks: {},
 }));
 
 /** Opens a tab. The Trace scrolls to its open record, if there is one. */
@@ -112,48 +113,56 @@ export function clearTraceTarget(): void {
   useAgentPaneStore.setState({ traceTarget: null });
 }
 
-const readModelChoice = (): ModelChoice => {
+const readSavedChoice = (): ModelChoice => {
   const { provider, modelsByProvider } = useAgentSettingsStore.getState();
   return { provider, modelsByProvider };
 };
 
-const isSameModel = (a: ModelChoice, b: ModelChoice) =>
-  a.provider === b.provider &&
-  findChosenModel(a.modelsByProvider, a.provider) ===
-    findChosenModel(b.modelsByProvider, b.provider);
+/** Returns true if the saved choice hasn't changed since the pick. */
+const isStillSaved = ({ savedAfter }: ModelPick, saved: ModelChoice): boolean =>
+  savedAfter.provider === saved.provider && savedAfter.modelsByProvider === saved.modelsByProvider;
 
-/** Returns true if Undo can still restore the choice from before the pick. */
-export const canUndoModelPick = (
-  pick: ModelPick | null,
-  runId: number,
-  current: ModelChoice
-): pick is ModelPick =>
-  pick !== null &&
-  pick.runId === runId &&
-  pick.after.provider === current.provider &&
-  pick.after.modelsByProvider === current.modelsByProvider;
-
-/**
- * Chooses the model for the next message. If the user picks several models before sending,
- * Undo goes back to the choice from before the first one.
- */
-export function pickModel(provider: ModelProviderId, model: string): void {
-  const before = readModelChoice();
-  useAgentSettingsStore.getState().chooseModel(provider, model);
-  const after = readModelChoice();
-  const runId = readLatestRun()?.runId;
-  if (runId === undefined) return useAgentPaneStore.setState({ modelPick: null });
-
-  const { modelPick } = useAgentPaneStore.getState();
-  const first = canUndoModelPick(modelPick, runId, before) ? modelPick.before : before;
-  useAgentPaneStore.setState({
-    modelPick: isSameModel(first, after) ? null : { runId, before: first, after },
+function setModelPick(conversationId: number, pick: ModelPick | null): void {
+  useAgentPaneStore.setState((state) => {
+    const { [conversationId]: _replaced, ...others } = state.modelPicks;
+    return { modelPicks: pick ? { ...others, [conversationId]: pick } : others };
   });
 }
 
-/** Restores the choice from before the pick. */
+/**
+ * Chooses the model for the next message, and for new conversations. If the user picks several
+ * models before sending, Undo goes back to the choice from before the first one.
+ */
+export function pickModel(provider: ModelProviderId, model: string): void {
+  const before = readSavedChoice();
+  useAgentSettingsStore.getState().chooseModel(provider, model);
+  const { conversationId } = useConversationStore.getState();
+  if (conversationId === null) return;
+
+  const latestRun = readLatestRun();
+  const runModel = latestRun?.model;
+  if (runModel?.provider === provider && runModel.model === model) {
+    return setModelPick(conversationId, null);
+  }
+  const runId = latestRun?.runId ?? null;
+  const earlier = useAgentPaneStore.getState().modelPicks[conversationId];
+  const isRepick = earlier?.runId === runId && isStillSaved(earlier, before);
+  setModelPick(conversationId, {
+    picked: { provider, model },
+    runId,
+    savedBefore: isRepick ? earlier.savedBefore : before,
+    savedAfter: readSavedChoice(),
+  });
+}
+
+/** Goes back to the model the open conversation last used, and restores the saved choice. */
 export function undoModelPick(): void {
-  const { modelPick } = useAgentPaneStore.getState();
-  if (modelPick) useAgentSettingsStore.getState().restoreModelChoice(modelPick.before);
-  useAgentPaneStore.setState({ modelPick: null });
+  const { conversationId } = useConversationStore.getState();
+  if (conversationId === null) return;
+  const pick = useAgentPaneStore.getState().modelPicks[conversationId];
+  if (!pick) return;
+  if (isStillSaved(pick, readSavedChoice())) {
+    useAgentSettingsStore.getState().restoreModelChoice(pick.savedBefore);
+  }
+  setModelPick(conversationId, null);
 }
