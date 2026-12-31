@@ -47,7 +47,7 @@ export function NextModelInBox() {
               <b className="font-control text-foreground">{shown.next}</b>. This reply still uses{' '}
               {shown.runModel}.
             </span>
-            {shown.canUndo && <UndoButton />}
+            <UndoButton />
           </Text>
         )}
       </Fold>
@@ -82,7 +82,7 @@ export function NextModelInTranscript() {
             <span className="text-center text-balance">
               Next message uses <b className="font-control text-ink-soft">{shown.next}</b>
             </span>
-            {shown.canUndo && <UndoButton />}
+            <UndoButton />
             <span aria-hidden className={RULE_CLASSES} />
           </Text>
         )}

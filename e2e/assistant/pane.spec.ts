@@ -395,7 +395,7 @@ test('far back in a long conversation, a run that stops still says so, and a but
     const held = globalThis as unknown as { refuseRequest?: () => void };
     net.fetch = async (input) => {
       const url = String(input instanceof Request ? input.url : input);
-      if (url.endsWith('/v1/models')) return Response.json({ data: [] });
+      if (url.endsWith('/v1/models')) return Response.json({ data: [{ id: 'listed-model' }] });
       await new Promise<void>((resolve) => (held.refuseRequest = resolve));
       return Response.json({ error: { message: 'Not today.' } }, { status: 400 });
     };
@@ -415,6 +415,13 @@ test('far back in a long conversation, a run that stops still says so, and a but
   const conversation = pane.getByRole('region', { name: 'Conversation' });
   await expect(conversation.getByText('What stands out in part 200?')).toHaveCount(1);
   await expect(pane.getByRole('button', { name: /^Go to the newest/ })).toHaveCount(0);
+
+  // The conversation keeps the model it last used until another one is picked in it.
+  const model = pane.getByRole('button', { name: /^Model:/ });
+  await expect(model).toContainText('Anthropic');
+  await model.click();
+  await page.getByRole('option', { name: /listed-model/ }).click();
+  await expect(model).toContainText('listed-model');
 
   const box = pane.getByRole('textbox', { name: 'Message' });
   await box.fill('Tighten my summary.');

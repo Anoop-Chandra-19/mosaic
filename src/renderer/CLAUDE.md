@@ -38,8 +38,11 @@ Each store holds one kind of state; put new state with its kind, not in the near
   while AI is off, so no provider is contacted. `useCachedModelList` only reads the cache, for
   parts that are always on screen, such as the model's name in the prompt box.
 - `agentPaneStore`: what the assistant's pane remembers until Mosaic closes: its tab, what is
-  open in the Trace, and the last model picked in its menu, so the pick can be undone. The
-  chosen model itself is in `agentSettingsStore`.
+  open in the Trace, and the model picked in each conversation.
+- `nextModel` (not a store) works out the model for the next message: the one picked in the
+  conversation, then the one it last used, then the saved choice in `agentSettingsStore`, which
+  new conversations start with. Use it wherever the assistant's model is shown or sent; only
+  Settings reads the saved choice directly.
 - `proposalStore`: the assistant's suggestions, in memory. `suggestionLoading` fills it from
   the database, and `resumeStore` saves every change to it, together with the draft when both
   changed. An action only changes the store and never saves. A new field on `Proposal` that

@@ -9,9 +9,9 @@ import {
 } from '@/components/ui-kit';
 import { easeHeightChanges } from '@/lib/motion/easeHeightChanges';
 import { modelsService } from '@/lib/services/modelsService';
-import { findChosenModel, useAgentSettingsStore } from '@/stores/agentSettingsStore';
-import { useLatestRun } from '@/stores/latestRun';
 import { pickModel } from '@/stores/agentPaneStore';
+import { useLatestRun } from '@/stores/latestRun';
+import { useNextModel } from '@/stores/nextModel';
 import { useOverlayStore } from '@/stores/overlayStore';
 import type { ModelProviderId, UsedModel } from '@shared/types/modelProviders';
 import { buildRowValue, canUseTypedName, listMenuModels } from './listMenuModels';
@@ -24,7 +24,9 @@ import { useMenuProviders, type RefreshableProvider } from './useMenuProviders';
 /*
  * This is the menu for choosing the assistant's model. It opens above the prompt box when the
  * user clicks the model's name (`ModelChip`), enters `/model`, or presses "Choose a model" on a
- * notice. It changes the same setting as Settings › AI, starting with the next message.
+ * notice. A pick changes the model for the open conversation's next message, and the model that
+ * new conversations start with, which is also in Settings › AI. Every part of this folder gets
+ * the next message's model from `nextModel`.
  *
  * `useMenuProviders` requests each provider's model list, and `menuProvider` converts the
  * results. `listMenuModels` groups the models by provider and applies the search.
@@ -32,8 +34,7 @@ import { useMenuProviders, type RefreshableProvider } from './useMenuProviders';
  * `ModelChip` uses `useModelProblem` to show a warning.
  *
  * `ModelChangeLines` tells the user when the next message will use a different model from the
- * newest run. `useModelChange` works that out from the settings and the run. It uses
- * `agentPaneStore`, which remembers the pick for Undo.
+ * newest run. `useModelChange` works that out from the run and the pick in `agentPaneStore`.
  *
  * The prompt box imports `ModelChip`, `ModelMenu` and `NextModelInBox`. The transcript imports
  * `NextModelInTranscript`.
@@ -103,8 +104,7 @@ interface MenuBodyProps {
 }
 
 function MenuBody({ usedModels, query, onQueryChange, onPick, onOpenSettings }: MenuBodyProps) {
-  const provider = useAgentSettingsStore((s) => s.provider);
-  const model = useAgentSettingsStore((s) => findChosenModel(s.modelsByProvider, s.provider));
+  const { provider, model } = useNextModel();
   const { providers, notSetUp } = useMenuProviders(usedModels);
   const announcement = useListAnnouncement(providers);
   const [opened, setOpened] = useState<ModelProviderId[]>([]);

@@ -1,7 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RUN_LIMITS } from '@shared/agent/runLimitSettings';
 import { createDefaultResume } from '@shared/resume/defaultResume';
-import type { AgentRunEnvelope, AgentToolAnswer, AgentToolCall } from '@shared/types/agentBridge';
+import type {
+  AgentRunEnvelope,
+  AgentToolAnswer,
+  AgentToolCall,
+  RequestedModel,
+} from '@shared/types/agentBridge';
 import { AGENT_SETTINGS_KEY } from '@shared/types/settingKeys';
 import { openDatabase, type Database } from '../../db/connection';
 import { createConversation } from '../../db/conversations/conversations';
@@ -17,6 +22,8 @@ import {
 } from '../agentRuns';
 import { callTool, DONE, hang, say, scriptedModel, type ScriptedReply } from './scriptedRun';
 
+const OLLAMA_MODEL: RequestedModel = { provider: 'ollama', model: 'qwen3.5:9b' };
+
 let db: Database;
 let templateId: string;
 
@@ -27,8 +34,6 @@ const storeSettings = (state: Record<string, unknown>) =>
     JSON.stringify({
       state: {
         enabled: true,
-        provider: 'ollama',
-        modelsByProvider: { ollama: 'qwen3.5:9b', openai: 'gpt-5.6-terra' },
         ollamaAddress: 'http://127.0.0.1:11434',
         ollamaContextTokens: null,
         openAiCompatibleAddress: 'http://127.0.0.1:8080',
@@ -96,8 +101,13 @@ function setUp({
       return () => goneWatchers.delete(onGone);
     },
   };
-  const ask = () =>
-    runs.start(page, { conversationId: null, text: 'Tighten my summary.', templateId });
+  const ask = (requested: RequestedModel | null = OLLAMA_MODEL) =>
+    runs.start(page, {
+      conversationId: null,
+      text: 'Tighten my summary.',
+      templateId,
+      model: requested,
+    });
   const reloadPage = () => goneWatchers.forEach((onGone) => onGone());
   return { runs, ask, ended, envelopes, reloadPage, goneWatchers, model };
 }
@@ -163,11 +173,12 @@ describe('a run started from the page', () => {
     const { ask } = setUp({ replies: [hang] });
     storeSettings({ enabled: false });
     expect(await ask()).toEqual({ ok: false, reason: 'assistantOff' });
-    storeSettings({ modelsByProvider: {} });
-    expect(await ask()).toEqual({ ok: false, reason: 'noModelChosen' });
-    storeSettings({ provider: 'openai' });
-    expect(await ask()).toEqual({ ok: false, reason: 'noApiKey' });
     storeSettings({});
+    expect(await ask(null)).toEqual({ ok: false, reason: 'noModelChosen' });
+    expect(await ask({ provider: 'openai', model: 'gpt-5.6-terra' })).toEqual({
+      ok: false,
+      reason: 'noApiKey',
+    });
     const first = ask();
     expect(await ask()).toEqual({ ok: false, reason: 'runInProgress' });
     expect(await first).toMatchObject({ ok: true });

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useAgentSettingsStore } from '@/stores/agentSettingsStore';
 import { useProposalStore } from '@/stores/proposalStore';
 import { useResumeStore } from '@/stores/resumeStore';
 import { useRunStore } from '@/stores/runStore';
@@ -12,6 +13,11 @@ let runTool: (call: AgentToolCall) => Promise<AgentToolResult>;
 let follow: (envelope: AgentRunEnvelope) => void;
 let finishStart: (start: AgentStart) => void;
 let stopAnswering: () => void;
+
+// The settings store saves through the window, which has no settings in these tests.
+vi.mock('@/lib/services/settingsStorage', () => ({
+  settingsStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+}));
 
 const saveSuggestions = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/services/mosaicDb', async (importOriginal) => ({
@@ -37,6 +43,7 @@ beforeEach(() => {
       },
     },
   });
+  useAgentSettingsStore.setState({ provider: 'openai', modelsByProvider: { openai: 'gpt-6' } });
   useProposalStore.setState({ byTemplate: {} });
   useResumeStore.getState().loadDraft({ templateId: 't1', doc: makeResume(), rev: 3 });
   stopAnswering = answerAgentToolCalls();
@@ -61,6 +68,7 @@ describe('the page’s side of a run', () => {
       conversationId: null,
       text: 'Tighten my bullets.',
       templateId: 't1',
+      model: { provider: 'openai', model: 'gpt-6' },
     });
     const early = runTool(readCall(4));
     finishStart({ ok: true, conversationId: 1, runId: 4 });
@@ -158,6 +166,7 @@ describe('the page’s side of a run', () => {
     expect(window.mosaic.agent.carryOn).toHaveBeenCalledWith({
       conversationId: 2,
       templateId: 't1',
+      model: { provider: 'openai', model: 'gpt-6' },
     });
     finishStart({ ok: true, conversationId: 2, runId: 9 });
     await carried;

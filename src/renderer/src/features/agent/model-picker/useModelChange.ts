@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { findChosenModel, useAgentSettingsStore } from '@/stores/agentSettingsStore';
+import { useAgentPaneStore } from '@/stores/agentPaneStore';
+import { useConversationStore } from '@/stores/conversationStore';
 import { useLatestRun, type LatestRun } from '@/stores/latestRun';
-import { canUndoModelPick, useAgentPaneStore } from '@/stores/agentPaneStore';
-import type { ModelProviderId } from '@shared/types/modelProviders';
+import type { RequestedModel } from '@shared/types/agentBridge';
 import { formatModelLabel, formatProviderName } from './modelLabel';
 
-/** The next message will use a different model from the conversation's newest run. */
+/** The user picked a different model from the one the conversation's newest run uses. */
 export interface ModelChange {
   /** The provider and model for the next message, such as "OpenAI · gpt-6". */
   next: string;
@@ -13,43 +13,33 @@ export interface ModelChange {
   runModel: string;
   /** True while that run is still going. */
   isRunning: boolean;
-  /** True if the user picked the model in this conversation and can still undo it. */
-  canUndo: boolean;
 }
 
 /**
- * Returns the change of model to tell the user about, or null if there is none. There is none
- * in a conversation without runs, or while the newest run's model is unknown.
+ * Returns the change of model to tell the user about, or null if there is none. Without a pick
+ * there is none, because the conversation then keeps the model it last used.
  */
 export function findModelChange(
-  chosen: { provider: ModelProviderId; model: string | null },
-  latestRun: LatestRun | null,
-  canUndo: boolean
+  picked: RequestedModel | null,
+  latestRun: LatestRun | null
 ): ModelChange | null {
-  if (chosen.model === null || !latestRun?.model) return null;
+  if (!picked || !latestRun?.model) return null;
   const { provider, model } = latestRun.model;
-  if (provider === chosen.provider && model === chosen.model) return null;
+  if (provider === picked.provider && model === picked.model) return null;
   return {
-    next: `${formatProviderName(chosen.provider)} · ${formatModelLabel(chosen.model)}`,
+    next: `${formatProviderName(picked.provider)} · ${formatModelLabel(picked.model)}`,
     runModel: formatModelLabel(model),
     isRunning: latestRun.isRunning,
-    canUndo,
   };
 }
 
 export function useModelChange(): ModelChange | null {
-  const provider = useAgentSettingsStore((s) => s.provider);
-  const modelsByProvider = useAgentSettingsStore((s) => s.modelsByProvider);
-  const latestRun = useLatestRun();
-  const pick = useAgentPaneStore((s) => s.modelPick);
-  const canUndo =
-    latestRun !== null && canUndoModelPick(pick, latestRun.runId, { provider, modelsByProvider });
-  const chosen = { provider, model: findChosenModel(modelsByProvider, provider) };
-  return findModelChange(chosen, latestRun, canUndo);
+  const conversationId = useConversationStore((s) => s.conversationId);
+  const picked = useAgentPaneStore((s) =>
+    conversationId === null ? null : (s.modelPicks[conversationId]?.picked ?? null)
+  );
+  return findModelChange(picked, useLatestRun());
 }
-
-const isSameChange = (a: ModelChange, b: ModelChange) =>
-  a.next === b.next && a.runModel === b.runModel && a.canUndo === b.canUndo;
 
 /**
  * Returns the change, or the previous one after it becomes null. A line that is folding away
@@ -57,6 +47,8 @@ const isSameChange = (a: ModelChange, b: ModelChange) =>
  */
 export function useLastModelChange(change: ModelChange | null): ModelChange | null {
   const [last, setLast] = useState(change);
-  if (change && (!last || !isSameChange(change, last))) setLast(change);
+  if (change && (change.next !== last?.next || change.runModel !== last.runModel)) {
+    setLast(change);
+  }
   return change ?? last;
 }

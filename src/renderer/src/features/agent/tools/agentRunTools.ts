@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { discardEmptySections } from '@/features/suggestions/proposals/proposalActions';
 import { agentService } from '@/lib/services/agentService';
+import { readModelToSend } from '@/stores/nextModel';
 import { saveRunSuggestions, useResumeStore } from '@/stores/resumeStore';
 import { useRunStore } from '@/stores/runStore';
 import type { AgentToolResult } from '@shared/agent-tools/agentTools';
@@ -49,17 +50,21 @@ function startToolRun(
   return started;
 }
 
-/** Starts a run on the resume open now, in the conversation given or a new one. */
+/**
+ * Starts a run on the open resume, with the model shown in the prompt box. The run is added to
+ * the given conversation, or to a new one.
+ */
 export function askAgent(text: string, conversationId: number | null = null): Promise<AgentStart> {
   const { templateId } = useResumeStore.getState();
-  return startToolRun(agentService.start({ conversationId, text, templateId }), () => text);
+  const model = readModelToSend();
+  return startToolRun(agentService.start({ conversationId, text, templateId, model }), () => text);
 }
 
 /** Continue the conversation from its log without adding a message. */
 export function carryOnAgent(conversationId: number): Promise<AgentStart> {
   const { templateId } = useResumeStore.getState();
   return startToolRun(
-    agentService.carryOn({ conversationId, templateId }),
+    agentService.carryOn({ conversationId, templateId, model: readModelToSend() }),
     (lastRun) => lastRun?.requestText ?? ''
   );
 }

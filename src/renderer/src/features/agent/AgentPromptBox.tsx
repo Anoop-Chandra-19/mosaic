@@ -11,10 +11,10 @@ import {
 import { runTaskWithCleanup } from '@/lib/runTaskWithCleanup';
 import { dismissNotice, type NoticeSource } from '@/stores/agentNoticeStore';
 import { startNewConversation, useConversationStore } from '@/stores/conversationStore';
+import { useIsNextModelLoading, useNextModel } from '@/stores/nextModel';
 import { useOverlayStore } from '@/stores/overlayStore';
 import { useTargetRequest } from '@/stores/targetStore';
 import { explainFailure, showToast } from '@/stores/toastStore';
-import { useChosenModel } from '@/stores/useChosenModel';
 import { NextModelInBox } from './model-picker/ModelChangeLines';
 import { ModelChip } from './model-picker/ModelChip';
 import { ModelMenu } from './model-picker/ModelMenu';
@@ -45,10 +45,12 @@ export function AgentPromptBox() {
   const openSettings = useOverlayStore((s) => s.openSettings);
   const shown = choice.notice;
   useTargetRequest('assistantPrompt', () => boxRef.current?.focus());
-  const { model } = useChosenModel();
+  const { model } = useNextModel();
+  const isModelLoading = useIsNextModelLoading();
   const [isModelMenuOpen, setIsModelMenuOpen] = useState(false);
   const isModelCommand = draft.trim() === MODEL_COMMAND;
-  const canSend = !isSending && model !== null && canSendMessage(draft, running !== null);
+  const hasModel = model !== null && !isModelLoading;
+  const canSend = !isSending && hasModel && canSendMessage(draft, running !== null);
 
   const attemptSend = async (send: () => Promise<boolean>, clearsBox: boolean) => {
     setIsSending(true);

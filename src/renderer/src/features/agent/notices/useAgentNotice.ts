@@ -1,8 +1,8 @@
 import { useAgentNoticeStore, type NoticeRefusalReason } from '@/stores/agentNoticeStore';
 import { useConversationStore } from '@/stores/conversationStore';
+import { useNextModel } from '@/stores/nextModel';
 import { useRunStore } from '@/stores/runStore';
 import { useSecretsStatus } from '@/stores/secretsStore';
-import { useChosenModel } from '@/stores/useChosenModel';
 import type { RunView } from '@/types/agentRunView';
 import { buildRunView } from '../run-view/buildRunView';
 import { pickNotice, type LiveRunFacts, type NoticeChoice } from './pickNotice';
@@ -33,7 +33,7 @@ export function useAgentNotice(): NoticeChoice {
   const { refusal, resend, dismissedRunIds } = useAgentNoticeStore();
   const serverAddresses = useServerAddresses();
   const savedKeys = useSecretsStatus().status?.saved ?? {};
-  const chosen = useChosenModel();
+  const nextModel = useNextModel();
 
   return pickNotice({
     conversationId,
@@ -46,6 +46,6 @@ export function useAgentNotice(): NoticeChoice {
     describeRun: (run: RunView) =>
       run.stop &&
       describeStop(run.stop, run.model, serverAddresses, findKeySavedSince(run, savedKeys)),
-    describeRefusal: (reason: NoticeRefusalReason) => describeStartRefusal(reason, chosen),
+    describeRefusal: (reason: NoticeRefusalReason) => describeStartRefusal(reason, nextModel),
   });
 }

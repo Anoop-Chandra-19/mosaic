@@ -55,9 +55,9 @@ describe('what each notice says', () => {
         [ANTHROPIC, OLLAMA, COMPATIBLE].map((model) => describeStop(stop, model, ADDRESSES)!)
       ),
       ...(['noApiKey', 'keychainRefused', 'assistantOff'] as const).map((refusal) =>
-        describeStartRefusal(refusal, { providerLabel: 'Anthropic', model: 'claude-sonnet-5-5' })
+        describeStartRefusal(refusal, { provider: 'anthropic', model: 'claude-sonnet-5-5' })
       ),
-      describeStartRefusal('noModelChosen', { providerLabel: 'Anthropic', model: null }),
+      describeStartRefusal('noModelChosen', { provider: 'anthropic', model: null }),
     ];
     for (const words of notices) {
       expect(words.sentence).not.toBe('');
@@ -68,7 +68,7 @@ describe('what each notice says', () => {
 
   it('names only the provider when no model is chosen', () => {
     expect(
-      describeStartRefusal('noModelChosen', { providerLabel: 'Anthropic', model: null })
+      describeStartRefusal('noModelChosen', { provider: 'anthropic', model: null })
     ).toMatchObject({
       who: 'Anthropic',
       sentence: 'Choose a model for Anthropic first.',

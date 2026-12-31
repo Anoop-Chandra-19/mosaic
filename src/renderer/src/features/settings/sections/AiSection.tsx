@@ -96,7 +96,7 @@ export function AiSection() {
         <div>
           <SettingRow
             label="Provider"
-            description={describeProviderChoice(provider, ollamaAddress, openAiCompatibleAddress)}
+            description={`${describeProviderChoice(provider, ollamaAddress, openAiCompatibleAddress)} New conversations start with this provider and its model.`}
           >
             <ProviderMenu provider={provider} status={status} onChange={setProvider} />
           </SettingRow>

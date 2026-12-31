@@ -6,9 +6,16 @@ import type {
   TranscriptMessage,
 } from './agentConversation';
 import type { AgentRunEvent } from './agentRunEvents';
+import type { ModelProviderId } from './modelProviders';
 
 /** High limit intended only to guard against oversized pastes. */
 export const MAX_AGENT_MESSAGE_LENGTH = 100_000;
+
+/** The provider and model the page asks a run to use. */
+export interface RequestedModel {
+  provider: ModelProviderId;
+  model: string;
+}
 
 /** A user message and its conversation; a null conversation ID starts a new conversation. */
 export interface AgentStartRequest {
@@ -16,23 +23,26 @@ export interface AgentStartRequest {
   text: string;
   /** The template open when the message was sent; null if none was open. */
   templateId: string | null;
+  /** Null if the user hasn't chosen a model. */
+  model: RequestedModel | null;
 }
 
 /** Continues from the conversation's log without a new message, for "Send again". */
 export interface AgentCarryOnRequest {
   conversationId: number;
   templateId: string | null;
+  model: RequestedModel | null;
 }
 
 /**
- * `noApiKey`: no key is saved for the provider selected in Settings. `keychainRefused`:
- * the keychain holds the key but denied access (locked, or its prompt was declined).
+ * `noApiKey`: no key is saved for the requested provider. `keychainRefused`: the keychain
+ * holds the key but denied access (locked, or its prompt was declined).
  */
 export type ModelProviderRefusal = 'noApiKey' | 'keychainRefused';
 
 /**
- * `assistantOff`: the assistant is off in Settings. `noModelChosen`: the user hasn't chosen a
- * model for the provider in Settings. `runInProgress`: another run hasn't ended yet, and only
+ * `assistantOff`: the assistant is off in Settings. `noModelChosen`: the request had no model,
+ * because the user hasn't chosen one. `runInProgress`: another run hasn't ended yet, and only
  * one can run at a time.
  */
 export type AgentStartRefusal =

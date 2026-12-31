@@ -51,6 +51,7 @@ describe('sending from the prompt box', () => {
       conversationId: null,
       text: 'Tighten my bullets.',
       templateId: 't1',
+      model: null,
     });
     expect(useConversationStore.getState()).toMatchObject({
       conversationId: 7,
