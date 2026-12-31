@@ -4,6 +4,7 @@ import {
   MAX_KEY_LENGTH,
   type KeyCheck,
   type KeyedProvider,
+  type ListedModels,
   type ModelList,
   type ModelListing,
   type MosaicSecrets,
@@ -87,16 +88,18 @@ export function createSecretsHandlers(
     listedAt: now(),
   });
 
-  const readSavedList = (provider: KeyedProvider, { saved }: SecretsStatus): ModelList | null => {
-    const db = getDatabase();
-    const key = saved[provider];
-    return db && key ? readModelList(db, provider, key.savedAt) : null;
-  };
-
   /** A list dated in the future is outdated too, in case the computer's clock was set back. */
   const isOutdated = ({ listedAt }: ModelList): boolean => {
     const age = now() - listedAt;
     return age < 0 || age >= MODEL_LIST_MAX_AGE_MS;
+  };
+
+  /** Reads the list from the database. Reading the keys' status does not touch the keychain. */
+  const readSavedListing = async (provider: KeyedProvider): Promise<ListedModels | null> => {
+    const key = (await keys.status()).saved[provider];
+    const db = getDatabase();
+    const list = db && key ? readModelList(db, provider, key.savedAt) : null;
+    return list && { ok: true, list, isOutdated: isOutdated(list) };
   };
 
   /**
@@ -172,11 +175,10 @@ export function createSecretsHandlers(
       const checked = keyedProvider(provider);
       if (typeof refresh !== 'boolean') throw new Error('refresh must be true or false');
       // The database is read first, because reading the key can make the keychain ask the user
-      // for permission. Reading the status does not touch the keychain.
-      const savedList = readSavedList(checked, await keys.status());
-      if (savedList && !refresh) {
-        return { ok: true, list: savedList, isOutdated: isOutdated(savedList) };
-      }
+      // for permission.
+      const savedListing = await readSavedListing(checked);
+      if (savedListing && !refresh) return savedListing;
+      const savedList = savedListing?.list ?? null;
       const saved = await readSavedKey(checked);
       if (!saved.ok) return { ...saved, savedList };
       const test = await testKey(checked, saved.key);
@@ -185,6 +187,8 @@ export function createSecretsHandlers(
       saveList(checked, saved.savedAt, list, await keys.status());
       return { ok: true, list, isOutdated: false };
     },
+
+    readSavedModels: async (provider) => readSavedListing(keyedProvider(provider)),
 
     remove: async (provider) => {
       const status = await keys.remove(keyedProvider(provider));

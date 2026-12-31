@@ -71,8 +71,22 @@ describe('what each notice says', () => {
       describeStartRefusal('noModelChosen', { providerLabel: 'Anthropic', model: null })
     ).toMatchObject({
       who: 'Anthropic',
-      sentence: 'Choose a model for Anthropic in Settings.',
+      sentence: 'Choose a model for Anthropic first.',
+      actions: [{ kind: 'model' }],
     });
+  });
+
+  it('opens the model menu, not Settings, when another model is the fix', () => {
+    const listActions = (stop: Omit<RunStoppedMessageBody, 'type'>) =>
+      describeStop({ type: 'runStopped', ...stop }, COMPATIBLE, ADDRESSES)?.actions;
+    const menu = expect.objectContaining({ kind: 'model' });
+
+    for (const reason of ['toolsUnsupported', 'model-not-found'] as const) {
+      const providerError = PROVIDER_ERRORS[reason];
+      expect(listActions({ reason: 'providerError', providerError })).toContainEqual(menu);
+    }
+    expect(listActions({ reason: 'repeatedCall' })).toContainEqual(menu);
+    expect(listActions({ reason: 'refusalsInARow' })).toContainEqual(menu);
   });
 
   it('leaves the user’s own Stop to the run, not a notice', () => {

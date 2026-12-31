@@ -11,10 +11,10 @@ import { FIELD_CLASSES, LIST_ROW_CLASSES } from './controlStyles';
 import { cn } from '@/lib/utils';
 
 /*
- * Mosaic's command list: a search field over a list moved through with the arrow keys and
- * chosen with Enter, the shadcn command (cmdk) drawn as the design's palette (`.dt-field`,
- * `.dt-gh`, `.dt-row`). What matches is the caller's to decide (`shouldFilter` is off), so
- * the list shows exactly the rows it is given, in their order.
+ * Mosaic's command list is a search field over a list. The arrow keys move through the list and
+ * Enter chooses a row. It is the shadcn command (cmdk), styled as the design's palette
+ * (`.dt-field`, `.dt-gh`, `.dt-row`). `shouldFilter` is off, so the caller decides what matches,
+ * and the list shows exactly the rows it is given, in their order.
  */
 
 export function AppCommand({ className, ...props }: ComponentProps<typeof Command>) {
@@ -29,8 +29,8 @@ export function AppCommand({ className, ...props }: ComponentProps<typeof Comman
 }
 
 /**
- * The field across the top: its search icon first, or `leading` in its place (the choices
- * made so far), and `trailing` at its end.
+ * The search field across the top of a palette. It starts with a search icon, or with `leading`
+ * if given, such as the choices made so far. `trailing` goes at its end.
  */
 export function AppCommandInput({
   className,
@@ -60,8 +60,8 @@ export function AppCommandInput({
 }
 
 /**
- * The search drawn as a form field, for a list that drops down under it (a combobox):
- * `trailing` sits inside its end, as a field's icon button does.
+ * The search as a form field, for a list that opens under it (a combobox). `trailing` goes
+ * inside its end, like a field's icon button.
  */
 export function AppCommandField({
   className,
@@ -78,6 +78,21 @@ export function AppCommandField({
   );
 }
 
+/** The search as a small field with its icon, at the top of a menu. */
+export function AppCommandSearch({ className, ...props }: ComponentProps<typeof CommandInput>) {
+  return (
+    <div className="*:data-[slot=command-input-wrapper]:h-7 *:data-[slot=command-input-wrapper]:gap-1.75 *:data-[slot=command-input-wrapper]:rounded-sm *:data-[slot=command-input-wrapper]:border *:data-[slot=command-input-wrapper]:border-line-strong *:data-[slot=command-input-wrapper]:bg-pane *:data-[slot=command-input-wrapper]:px-2.25 *:data-[slot=command-input-wrapper]:focus-within:border-line-heavy [&>[data-slot=command-input-wrapper]>svg]:size-[0.8125rem] [&>[data-slot=command-input-wrapper]>svg]:text-ink-faint [&>[data-slot=command-input-wrapper]>svg]:opacity-100">
+      <CommandInput
+        className={cn(
+          'h-full py-0 text-support font-regular text-foreground placeholder:text-ink-faint',
+          className
+        )}
+        {...props}
+      />
+    </div>
+  );
+}
+
 export function AppCommandList({ className, ...props }: ComponentProps<typeof CommandList>) {
   return (
     <CommandList
@@ -87,7 +102,7 @@ export function AppCommandList({ className, ...props }: ComponentProps<typeof Co
   );
 }
 
-/** A group under its eyebrow heading; a `heading` with more than words lays them out in a row. */
+/** A group of rows with a small heading. The parts of `heading` are laid out in a row. */
 export function AppCommandGroup({ className, ...props }: ComponentProps<typeof CommandGroup>) {
   return (
     <CommandGroup
@@ -100,7 +115,7 @@ export function AppCommandGroup({ className, ...props }: ComponentProps<typeof C
   );
 }
 
-/** A row. The chosen one is drawn as the menu's hovered row; the pointer chooses too. */
+/** A row. The arrow keys and the pointer both highlight it, with the same look. */
 export function AppCommandItem({ className, ...props }: ComponentProps<typeof CommandItem>) {
   return (
     <CommandItem
@@ -114,7 +129,7 @@ export function AppCommandItem({ className, ...props }: ComponentProps<typeof Co
   );
 }
 
-/** What the list says when nothing is in it. */
+/** The words shown when the list is empty. */
 export function AppCommandEmpty({ className, ...props }: ComponentProps<typeof CommandEmpty>) {
   return (
     <CommandEmpty

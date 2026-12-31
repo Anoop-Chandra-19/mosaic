@@ -62,6 +62,11 @@ interface AgentSettingsState {
   setProvider: (provider: ModelProviderId) => void;
   setModelForProvider: (provider: ModelProviderId, model: string) => void;
   setModelForActiveProvider: (model: string) => void;
+  /**
+   * Switches to the provider and its model in one change, so a run that starts now can't read
+   * the new provider with its previous model.
+   */
+  chooseModel: (provider: ModelProviderId, model: string) => void;
 }
 
 export const useAgentSettingsStore = create<AgentSettingsState>()(
@@ -89,6 +94,11 @@ export const useAgentSettingsStore = create<AgentSettingsState>()(
           },
         }));
       },
+      chooseModel: (provider, model) =>
+        set((state) => ({
+          provider,
+          modelsByProvider: { ...state.modelsByProvider, [provider]: model },
+        })),
     }),
     {
       name: AGENT_SETTINGS_KEY,

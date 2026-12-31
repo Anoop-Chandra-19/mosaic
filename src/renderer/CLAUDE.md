@@ -35,7 +35,8 @@ Each store holds one kind of state; put new state with its kind, not in the near
   reaches it. Screens read `useSecretsStatus` and change keys through its actions.
 - `modelListStore`: caches each provider's model list in memory. Screens read a list with the
   store's hooks, which request it from main when the screen opens. Pass `isActive` as false
-  while AI is off, so no provider is contacted.
+  while AI is off, so no provider is contacted. `useCachedModelList` only reads the cache, for
+  parts that are always on screen, such as the model's name in the prompt box.
 - `proposalStore`: the assistant's suggestions, in memory. `suggestionLoading` fills it from
   the database, and `resumeStore` saves every change to it, together with the draft when both
   changed. An action only changes the store and never saves. A new field on `Proposal` that
@@ -88,7 +89,8 @@ when called, never at import. State several screens share goes through a store
   never back through `ui-kit.ts`. Their unit tests live in `components/kit/__tests__/`;
   `components/__tests__/ui-kit.test.ts` stays with the public entry point.
 - Higher-level components `ConfirmDeleteDialog`, `Fold` (a box that eases its height open
-  and closed), `FoldChevron` (the turning chevron on anything that opens and closes), `HeaderLinkControls`, `ReadBoundary`,
+  and closed), `FoldChevron` (the turning chevron on anything that opens and closes), `HeaderLinkControls`,
+  `MatchedName` (a model's name with the parts that match a search highlighted), `ReadBoundary`,
   `MosaicMark`, `ShortcutKeys`, `TitleBar`, `TracingDots`, `WindowButtons`, and the hook `useNoSelectionBehindLayers` stay at the `components/` root,
   use direct imports, and are not exported by `ui-kit.ts`. Raw shadcn parts remain in
   `components/ui/`, separate from the app's implementations in `components/kit/`.

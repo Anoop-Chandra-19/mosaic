@@ -1,4 +1,9 @@
-import type { KeyedProvider, ModelListing, SaveKeyOptions } from '@shared/types/secrets';
+import type {
+  KeyedProvider,
+  ListedModels,
+  ModelListing,
+  SaveKeyOptions,
+} from '@shared/types/secrets';
 import { readOr } from './readOr';
 
 /*
@@ -19,5 +24,12 @@ export const secretsService = {
       () => window.mosaic.secrets.listModels(provider, refresh),
       { ok: false, reason: 'failed', savedList: null },
       'Could not list the models'
+    ),
+  /** The list main has saved for the provider's key, or null. Never contacts the provider. */
+  readSavedModels: (provider: KeyedProvider) =>
+    readOr<ListedModels | null>(
+      () => window.mosaic.secrets.readSavedModels(provider),
+      null,
+      'Could not read the saved models'
     ),
 };

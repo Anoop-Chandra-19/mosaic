@@ -32,7 +32,8 @@ test('the assistant pane appears on the right only while AI is on', async () => 
   await setAiEnabled(page, true);
   await expect(pane).toBeVisible();
   await expect(pane.getByText(/Ask for a change in your own words/)).toBeVisible();
-  await expect(pane.getByText('OpenAI · no model chosen')).toBeVisible();
+  const model = pane.getByRole('button', { name: /^Model:/ });
+  await expect(model).toHaveText('OpenAI·Choose a model');
 
   // It sits right of the preview.
   const previewBox = await page.getByRole('main').boundingBox();
@@ -51,8 +52,21 @@ test('the assistant pane appears on the right only while AI is on', async () => 
   await toggle.click();
   await expect(pane).toBeVisible();
 
-  // The footer's link goes to the AI settings; turning AI off there takes the pane away.
-  await pane.getByRole('button', { name: 'choose' }).click();
+  // A model is chosen from the prompt box, without losing the unsent text.
+  const box = pane.getByRole('textbox', { name: 'Message' });
+  await box.fill('Tighten my bullets.');
+  await expect(pane.getByRole('button', { name: 'Send' })).toBeDisabled();
+  await model.click();
+  await page.getByRole('combobox', { name: 'Search models' }).fill('gpt-made-up');
+  await page.keyboard.press('Enter');
+  await expect(model).toHaveText('OpenAI·gpt-made-up');
+  await expect(box).toBeFocused();
+  await expect(box).toHaveValue('Tighten my bullets.');
+  await expect(pane.getByRole('button', { name: 'Send' })).toBeEnabled();
+
+  // The menu's last button opens the AI settings. Turning AI off there closes the pane.
+  await model.click();
+  await page.getByRole('button', { name: /^Set up/ }).click();
   const settings = page.getByRole('dialog', { name: 'Settings' });
   await settings.getByRole('switch', { name: 'Enable AI assistant' }).click();
   await settings.getByRole('button', { name: 'Close settings' }).click();

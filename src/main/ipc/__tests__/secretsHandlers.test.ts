@@ -72,6 +72,7 @@ describe('secrets handlers', () => {
       ['check', 'acme'],
       ['listModels', 'ollama', false],
       ['listModels', 'anthropic', 'yes'],
+      ['readSavedModels', 'ollama'],
       ['remove', 'ollama'],
     ];
     for (const [method, ...args] of refusals) {
@@ -160,6 +161,24 @@ describe('model lists', () => {
     });
     expect(tested).toEqual([]);
     expect(os.calls).toEqual([]);
+  });
+
+  it('can be read without contacting the provider, even when none is saved', async () => {
+    await handlers.save('anthropic', SECRET, { ...CHECK, check: false });
+    os.calls.length = 0;
+    expect(await handlers.readSavedModels('anthropic')).toBeNull();
+    expect(await handlers.readSavedModels('openai')).toBeNull();
+    expect(tested).toEqual([]);
+    expect(os.calls).toEqual([]);
+
+    await handlers.check('anthropic');
+    clock += DAY;
+    expect(await handlers.readSavedModels('anthropic')).toMatchObject({
+      ok: true,
+      list: { models: [MODEL, 'claude-opus-5'] },
+      isOutdated: true,
+    });
+    expect(tested).toHaveLength(1);
   });
 
   it('are outdated after a day, or if the clock was set back', async () => {

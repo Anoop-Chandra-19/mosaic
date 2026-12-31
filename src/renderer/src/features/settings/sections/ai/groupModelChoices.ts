@@ -34,7 +34,7 @@ function groupByVendor(models: string[]): ModelChoiceGroup[] {
 /**
  * Groups the models for the model field's list: the models used before, then the rest of the
  * provider's list. OpenRouter's list is grouped by vendor. Each model appears once. If there is
- * a query, only models whose names contain it are included.
+ * a query, only the models that match it are included.
  */
 export function groupModelChoices({
   provider,

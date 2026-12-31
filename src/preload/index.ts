@@ -94,6 +94,7 @@ const secrets: MosaicSecrets = {
   check: (provider) => ipcRenderer.invoke(SECRETS_CHANNELS.check, provider),
   listModels: (provider, refresh) =>
     ipcRenderer.invoke(SECRETS_CHANNELS.listModels, provider, refresh),
+  readSavedModels: (provider) => ipcRenderer.invoke(SECRETS_CHANNELS.readSavedModels, provider),
   remove: (provider) => ipcRenderer.invoke(SECRETS_CHANNELS.remove, provider),
   forgetAll: () => ipcRenderer.invoke(SECRETS_CHANNELS.forgetAll),
 };

@@ -71,6 +71,7 @@ export const SECRETS_CHANNELS = {
   save: 'secrets:save',
   check: 'secrets:check',
   listModels: 'secrets:list-models',
+  readSavedModels: 'secrets:read-saved-models',
   remove: 'secrets:remove',
   forgetAll: 'secrets:forget-all',
 } as const satisfies Record<keyof MosaicSecrets, string>;

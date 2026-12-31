@@ -30,9 +30,9 @@ const WORDS: Record<NoticeRefusalReason, (provider: string) => RefusalWords> = {
     ],
   }),
   noModelChosen: (provider) => ({
-    sentence: `Choose a model for ${provider} in Settings.`,
+    sentence: `Choose a model for ${provider} first.`,
     did: NOT_SENT,
-    actions: [{ kind: 'settings', label: 'Choose a model' }],
+    actions: [{ kind: 'model', label: 'Choose a model' }],
   }),
   assistantOff: () => ({
     sentence: 'The assistant is off in Settings.',
