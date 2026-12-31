@@ -74,6 +74,11 @@ The renderer makes no requests. Main makes only these:
   opens and the list saved in the database is missing or over a day old. They cost no tokens,
   with the key in a header and never in the URL.
 
+The assistant's model menu is one of the screens that shows these lists. Opening the assistant
+only reads saved lists. The providers that are set up are contacted when the menu opens. The
+user's own server is also asked for its list after a run that couldn't connect to it, and after
+a run that did connect if the last request for the list had failed.
+
 ## Planned: the agent layer
 
 From the Claude Design project's `src/lib/agent/README.md` and design memory:

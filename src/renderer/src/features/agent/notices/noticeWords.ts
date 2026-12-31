@@ -1,29 +1,30 @@
 /*
- * What a notice over the prompt box says, whatever it is about: a message main wouldn't
- * start (`startRefusalWords.ts`) or a run that stopped (`stopWords.ts`). `AgentNotice`
- * draws it; the pane decides which one shows (`pickNotice.ts`).
+ * These types describe the text of a notice over the prompt box. A notice is about a message
+ * that main refused to start (`startRefusalWords.ts`) or a run that stopped (`stopWords.ts`).
+ * `pickNotice.ts` decides which one to show, and `AgentNotice` shows it.
  */
 
 /**
- * `cantRun` is true until the user fixes something outside the conversation, so it has no
- * dismiss; `stopped` is about one run, and can be dismissed.
+ * A `cantRun` notice can't be dismissed, because no run can start until the user fixes
+ * something outside the conversation. A `stopped` notice is about one run and can be dismissed.
  */
 export type NoticeLevel = 'cantRun' | 'stopped';
 
 /**
- * `again` sends the conversation again (Send again, Carry on, Try again); `ask` puts the
- * cursor back in the box.
+ * `again` sends the conversation again (Send again, Carry on, Try again). `model` opens the
+ * model menu over the prompt box. `ask` puts the cursor back in the box.
  */
 export type NoticeAction =
   | { kind: 'again'; label: string; isPrimary?: boolean }
   | { kind: 'settings'; label: string }
+  | { kind: 'model'; label: string }
   | { kind: 'link'; label: string; url: string }
   | { kind: 'command'; command: string }
   | { kind: 'copy'; label: string; text: string }
   | { kind: 'ask'; label: string }
   | { kind: 'newConversation'; label: string };
 
-/** Someone else's words, shown as they came: the provider's, your computer's, Mosaic's check's. */
+/** A message shown exactly as it was received, from the provider, the computer or a check. */
 export interface QuotedWords {
   label: string;
   /** The HTTP status, when there was one. */
@@ -32,10 +33,10 @@ export interface QuotedWords {
 }
 
 export interface NoticeWords {
-  /** Which notice this is, so an answer to Send again can say it is the same one. */
+  /** Identifies the notice, so Send again can tell whether the same problem came back. */
   kind: string;
   level: NoticeLevel;
-  /** Provider and model, as the notice's source line. */
+  /** The provider and model, shown beside the tag. */
   who: string;
   sentence: string;
   quoted: QuotedWords | null;

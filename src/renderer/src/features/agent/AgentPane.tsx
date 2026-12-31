@@ -4,7 +4,6 @@ import { AppButton, AppTooltip, Text } from '@/components/ui-kit';
 import { coverFromStart } from '@/lib/motion/presenceMotions';
 import { usePresenceMotion } from '@/lib/motion/usePresenceMotion';
 import { formatPaneWidth, startPaneResize } from '@/lib/paneResize';
-import { shortModelName } from '@/lib/shortModelName';
 import { useShortcutLabel } from '@/stores/shortcutBindings';
 import { useSideExit } from '@/features/view-transitions/sideHandover';
 import { transitionClasses } from '@/features/view-transitions/transitionClasses';
@@ -12,10 +11,8 @@ import { useIsWorkspaceReplaced } from '@/features/view-transitions/useShownSurf
 import { cn } from '@/lib/utils';
 import { setPaneTab, useAgentPaneStore } from '@/stores/agentPaneStore';
 import { openPaneConversation, useConversationStore } from '@/stores/conversationStore';
-import { useOverlayStore } from '@/stores/overlayStore';
 import { explainFailure, showToast } from '@/stores/toastStore';
 import { AGENT_PANE_WIDTH, useUiStore } from '@/stores/uiStore';
-import { useChosenModel } from '@/stores/useChosenModel';
 import { AgentPromptBox } from './AgentPromptBox';
 import { ConversationList } from './conversations/ConversationList';
 import { RunningElsewhere } from './conversations/RunningElsewhere';
@@ -34,8 +31,8 @@ function Spark() {
 /**
  * Shows the assistant beside the preview when AI is enabled. It opens the last-used
  * conversation and shows its messages (`transcript/`) or detailed run log (`trace/`).
- * The prompt box shows send failures and stopped runs through `notices/`. The footer
- * shows the provider and model for the next run. Sessions opens the conversation list
+ * The prompt box shows send failures and stopped runs through `notices/`, and the model for
+ * the next message through `model-picker/`. Sessions opens the conversation list
  * (`conversations/`) over the content below the header. In narrow windows, the pane
  * covers the preview instead of sitting beside it.
  *
@@ -44,16 +41,14 @@ function Spark() {
  *
  * Imports follow this order, with no imports back to an earlier layer:
  * this pane → `conversations/` and `trace/` → `transcript/` → `notices/` and `reply/`
- * → `run-view/`. The pane also uses `tools/`.
+ * → `run-view/`. The pane also uses `tools/` and `model-picker/`.
  */
 export function AgentPane() {
   const widthPx = useUiStore((s) => s.agentPaneWidthPx);
   const setWidthPx = useUiStore((s) => s.setAgentPaneWidthPx);
   const close = useUiStore((s) => s.toggleAgentPane);
-  const { providerLabel, model } = useChosenModel();
   const running = useRunningRun();
   const runningHere = useRunningHere();
-  const openSettings = useOverlayStore((s) => s.openSettings);
   const paneRef = useRef<HTMLElement>(null);
   const tab = useAgentPaneStore((s) => s.tab);
   const closeKeys = useShortcutLabel('toggleAssistant');
@@ -190,26 +185,6 @@ export function AgentPane() {
           <RunningElsewhere running={running} onGoTo={open} />
           <PaneTabs sessionsRef={switchRef} onOpenSessions={openList} />
           <AgentPromptBox />
-
-          <footer className="border-t border-line px-4 py-2.5">
-            <Text as="p" variant="secondary" className="text-ink-faint">
-              {providerLabel}
-              {' · '}
-              {model === null ? (
-                'no model chosen'
-              ) : (
-                <Text variant="meta">{shortModelName(model)}</Text>
-              )}
-              {' · '}
-              <AppButton
-                variant="link"
-                onClick={() => openSettings('ai')}
-                className="h-auto p-0 align-baseline text-support text-amber underline-offset-2"
-              >
-                {model === null ? 'choose' : 'change'}
-              </AppButton>
-            </Text>
-          </footer>
         </div>
         {listShown && (
           <div ref={listRef} inert={isListLeaving} className="absolute inset-0 z-10">

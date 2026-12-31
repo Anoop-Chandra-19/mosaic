@@ -114,6 +114,8 @@ function readStopKind(stop: RunStoppedMessageBody): StopKind | null {
 
 const again: NoticeAction = { kind: 'again', label: 'Send again' };
 const settings = (label = 'Open Settings'): NoticeAction => ({ kind: 'settings', label });
+const chooseModel: NoticeAction = { kind: 'model', label: 'Choose a model' };
+const tryAnotherModel: NoticeAction = { kind: 'model', label: 'Try another model' };
 const askAnotherWay: NoticeAction = { kind: 'ask', label: 'Ask another way' };
 
 /** A link to one of the provider's own pages; Ollama has none. */
@@ -195,12 +197,12 @@ const KIND_WORDS: Record<StopKind, (facts: StopFacts) => KindWords> = {
       : {
           sentence: `${facts.provider} has no model called ${facts.model}.`,
           record: `No model called ${facts.model}`,
-          actions: [settings('Choose a model'), again],
+          actions: [chooseModel, again],
         },
   noTools: (facts) => ({
     sentence: `${facts.model} can’t use tools, and the assistant needs them. Choose another model.`,
     record: `${facts.model} can’t use tools`,
-    actions: [settings('Choose a model'), again],
+    actions: [chooseModel, again],
   }),
   tooLong: (facts) => ({
     sentence: `This conversation is too long for ${facts.model}.`,
@@ -225,13 +227,13 @@ const KIND_WORDS: Record<StopKind, (facts: StopFacts) => KindWords> = {
     record: 'Kept trying the same change',
     did: `Refused ${RUN_LIMITS.sameRefusalsBeforeStop} times.`,
     quoted: quoteDetail(facts, 'Why Mosaic refused it'),
-    actions: [askAnotherWay, settings('Try another model')],
+    actions: [askAnotherWay, tryAnotherModel],
   }),
   nothing: (facts) => ({
     sentence: `Stopped: the assistant’s last ${RUN_LIMITS.refusedStepsInARow} steps couldn’t be made.`,
     record: `Last ${RUN_LIMITS.refusedStepsInARow} steps couldn’t be made`,
     quoted: quoteDetail(facts, 'The last reason'),
-    actions: [askAnotherWay, settings('Try another model')],
+    actions: [askAnotherWay, tryAnotherModel],
   }),
   steps: () => ({
     sentence: `Stopped after ${RUN_LIMITS.steps} steps without finishing.`,
@@ -271,13 +273,13 @@ const OPENAI_COMPATIBLE_WORDS: Partial<Record<StopKind, (facts: StopFacts) => Ki
   modelMissing: (facts) => ({
     sentence: `The server has no model called ${facts.model}.`,
     record: `No model called ${facts.model}`,
-    actions: [settings('Choose a model'), again],
+    actions: [chooseModel, again],
   }),
   noTools: (facts) => ({
     sentence: `${facts.model} on this server can’t use tools, and the assistant needs them.`,
     record: `${facts.model} can’t use tools`,
     did: 'llama.cpp needs --jinja; vLLM needs --enable-auto-tool-choice and a --tool-call-parser.',
-    actions: [settings('Choose a model'), again],
+    actions: [chooseModel, again],
   }),
   tooLong: (facts) => ({
     sentence: `This conversation is too long for ${facts.model}.`,

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { agentService } from '@/lib/services/agentService';
 import { catchUpConversation } from '@/stores/conversationStore';
+import { recheckServerAfterRun } from '@/stores/modelListStore';
 import { useRunStore } from '@/stores/runStore';
 import { loadSecretsStatus } from '@/stores/secretsStore';
 import type { AgentRunEnvelope } from '@shared/types/agentBridge';
@@ -11,7 +12,8 @@ import type { AgentRunEnvelope } from '@shared/types/agentBridge';
  * switch. When the run ends, load its saved messages before removing the live copy,
  * so it does not briefly disappear from the transcript. Runs in other conversations
  * continue in the background. Also refresh API key status when a run ends, because
- * the result may change whether a key is known to work.
+ * the result may change whether a key is known to work, and check the user's own server
+ * again if the run suggests its cached model list is out of date.
  */
 
 const catchUp = (conversationId: number) =>
@@ -30,6 +32,7 @@ function followRunEnvelope(envelope: AgentRunEnvelope): void {
   if (envelope.event.type === 'runEnded') {
     void foldEndedRun(envelope);
     void loadSecretsStatus();
+    void recheckServerAfterRun(envelope.event.stopReason !== 'connection');
   }
 }
 

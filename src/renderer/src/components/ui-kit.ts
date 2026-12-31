@@ -15,6 +15,7 @@ export {
   AppCommandInput,
   AppCommandItem,
   AppCommandList,
+  AppCommandSearch,
 } from './kit/AppCommand';
 export {
   AppDialog,

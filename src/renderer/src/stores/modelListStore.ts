@@ -7,7 +7,13 @@ import type {
   OllamaModels,
   OpenAiCompatibleModels,
 } from '@shared/types/modelProviders';
-import type { KeyedProvider, ModelListing, SavedKey } from '@shared/types/secrets';
+import {
+  isKeyedProvider,
+  type KeyedProvider,
+  type ModelListing,
+  type SavedKey,
+} from '@shared/types/secrets';
+import { useAgentSettingsStore } from './agentSettingsStore';
 
 /*
  * This store caches each provider's model list in memory, so every screen shows the same
@@ -18,10 +24,14 @@ import type { KeyedProvider, ModelListing, SavedKey } from '@shared/types/secret
  * when the screen opens. While a request is running, the screen shows the cached list.
  * The hooks request nothing while `isActive` is false, which is how screens avoid
  * contacting a provider when AI is off.
+ *
+ * `useCachedModelList` reads the cache without requesting anything, and `loadSavedModelList`
+ * fills it from the database without contacting the provider. The assistant's prompt box uses
+ * them to warn about the chosen model.
  */
 
 /** The type of result each provider's request returns: a list, or the reason it failed. */
-type ModelListAnswers = Record<KeyedProvider, ModelListing> & {
+export type ModelListAnswers = Record<KeyedProvider, ModelListing> & {
   ollama: OllamaModels;
   openaiCompatible: OpenAiCompatibleModels;
 };
@@ -99,6 +109,29 @@ export async function askForKeyedModelList(
   if (listing?.ok && listing.isOutdated) await askMain(true);
 }
 
+/**
+ * Caches the list main has saved for the key saved at `savedAt`, without contacting the
+ * provider. It changes nothing if there is no saved list, or if a list for this key was
+ * already cached or requested.
+ */
+export async function loadSavedModelList(provider: KeyedProvider, savedAt: string): Promise<void> {
+  const before = useModelListStore.getState()[provider];
+  if (before?.source === savedAt) return;
+  const listing = await secretsService.readSavedModels(provider);
+  // If the cache changed during the read, the cached list is newer than this one.
+  if (!listing || useModelListStore.getState()[provider] !== before) return;
+  setAskedList<KeyedProvider>(provider, { source: savedAt, answer: listing, waitingFor: null });
+}
+
+/** Returns the provider's cached result, or null. This never requests a list. */
+export function useCachedModelList<P extends ModelProviderId>(
+  provider: P,
+  source: string
+): ModelListAnswers[P] | null {
+  const asked: AskedList<ModelListAnswers[P]> | undefined = useModelListStore((s) => s[provider]);
+  return asked?.source === source ? asked.answer : null;
+}
+
 export interface ModelListView<T> {
   /** The cached result, or null if there is none yet. */
   answer: T | null;
@@ -146,26 +179,46 @@ export function useKeyedModelList(
   return isAsking ? list : { ...list, answer: null };
 }
 
+const askForOllamaList = (address: string, isRefresh: boolean) =>
+  askForModelList(
+    { provider: 'ollama', source: address, ask: () => modelsService.ollamaModels(address) },
+    isRefresh
+  );
+
+const askForOpenAiCompatibleList = (address: string, isRefresh: boolean) =>
+  askForModelList(
+    {
+      provider: 'openaiCompatible',
+      source: address,
+      ask: () => modelsService.openAiCompatibleModels(address),
+    },
+    isRefresh
+  );
+
 /** Returns the chat models downloaded to the Ollama server at `address`. */
 export function useOllamaModelList(isActive: boolean, address: string) {
   return useAskedList(isActive, 'ollama', address, (isRefresh) =>
-    askForModelList(
-      { provider: 'ollama', source: address, ask: () => modelsService.ollamaModels(address) },
-      isRefresh
-    )
+    askForOllamaList(address, isRefresh)
   );
 }
 
 /** Returns the models listed by the OpenAI-compatible server at `address`. */
 export function useOpenAiCompatibleModelList(isActive: boolean, address: string) {
   return useAskedList(isActive, 'openaiCompatible', address, (isRefresh) =>
-    askForModelList(
-      {
-        provider: 'openaiCompatible',
-        source: address,
-        ask: () => modelsService.openAiCompatibleModels(address),
-      },
-      isRefresh
-    )
+    askForOpenAiCompatibleList(address, isRefresh)
   );
+}
+
+/**
+ * Requests the list of the user's own server again after a run, if the run shows that the
+ * cached result may be wrong: the run could not connect, or it worked although the last
+ * request had failed. The prompt box then says correctly whether the server is answering.
+ */
+export async function recheckServerAfterRun(couldConnect: boolean): Promise<void> {
+  const { provider, ollamaAddress, openAiCompatibleAddress } = useAgentSettingsStore.getState();
+  if (isKeyedProvider(provider)) return;
+  const lastAnswer = useModelListStore.getState()[provider]?.answer;
+  if (couldConnect && lastAnswer?.ok !== false) return;
+  if (provider === 'ollama') await askForOllamaList(ollamaAddress, true);
+  else await askForOpenAiCompatibleList(openAiCompatibleAddress, true);
 }

@@ -49,13 +49,8 @@ function describeListing(provider: KeyedProvider, listing: ModelListing): string
 }
 
 /** Returns the footer's text when there is no list yet or a request is running. */
-function describeMissingList(
-  provider: KeyedProvider,
-  keyState: KeyState | null,
-  isLoading: boolean
-) {
-  const label = MODEL_PROVIDER_OPTION_BY_ID[provider].label;
-  if (isLoading) return `Asking ${label} for its models…`;
+function describeMissingList(keyState: KeyState | null, isLoading: boolean): string {
+  if (isLoading) return 'Loading models…';
   return keyState === 'unchecked' || keyState === 'refused'
     ? 'Check the key to see every model it can reach.'
     : 'Save a key to see every model it can reach.';
@@ -66,7 +61,7 @@ function buildListFooter(
   keyState: KeyState | null,
   { answer: listing, isWaiting, refresh }: ModelListView<ModelListing>
 ): ReactNode {
-  if (!listing || isWaiting) return describeMissingList(provider, keyState, isWaiting);
+  if (!listing || isWaiting) return describeMissingList(keyState, isWaiting);
   return (
     <ModelListResult
       words={describeListing(provider, listing)}

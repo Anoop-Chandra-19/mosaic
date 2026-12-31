@@ -34,3 +34,24 @@ describe('stored agent settings', () => {
     expect(state.modelsByProvider).toEqual({ openai: 'gpt-5.6-luna' });
   });
 });
+
+describe('chooseModel', () => {
+  it('changes the provider and its model together, and keeps the other providers’ models', () => {
+    useAgentSettingsStore.setState({
+      provider: 'openai',
+      modelsByProvider: { openai: 'gpt-5.6-luna', anthropic: 'claude-haiku-5' },
+    });
+    const changes: string[] = [];
+    const unsubscribe = useAgentSettingsStore.subscribe((s) =>
+      changes.push(`${s.provider} ${findChosenModel(s.modelsByProvider, s.provider)}`)
+    );
+    useAgentSettingsStore.getState().chooseModel('anthropic', 'claude-sonnet-5');
+    unsubscribe();
+
+    expect(changes).toEqual(['anthropic claude-sonnet-5']);
+    expect(useAgentSettingsStore.getState().modelsByProvider).toEqual({
+      openai: 'gpt-5.6-luna',
+      anthropic: 'claude-sonnet-5',
+    });
+  });
+});

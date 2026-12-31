@@ -13,7 +13,7 @@ import {
   Text,
   textVariantClasses,
 } from '@/components/ui-kit';
-import { findQueryInName } from '@/lib/model-choice/matchModelNames';
+import { MatchedName } from '@/components/MatchedName';
 import { modelsService } from '@/lib/services/modelsService';
 import { cn } from '@/lib/utils';
 import { MODEL_PROVIDER_OPTION_BY_ID } from '@/lib/modelProviderOptions';
@@ -41,21 +41,6 @@ export function ModelListResult({
       >
         {actionLabel}
       </AppButton>
-    </>
-  );
-}
-
-/** Shows a model's name with the part that matches the search text highlighted. */
-function MatchedName({ model, query }: { model: string; query: string }) {
-  const found = findQueryInName(model, query);
-  if (!found) return model;
-  return (
-    <>
-      {found.before}
-      <b className="font-strong text-foreground underline decoration-line-heavy underline-offset-2">
-        {found.match}
-      </b>
-      {found.after}
     </>
   );
 }
@@ -216,7 +201,7 @@ export function ModelCombobox({ provider, model, listed, footer, onChange }: Mod
                     isCurrent={name === model}
                     onPick={() => pick(name)}
                   >
-                    <MatchedName model={name} query={typed} />
+                    <MatchedName name={name} query={typed} />
                   </ModelRow>
                 ))}
               </AppCommandGroup>

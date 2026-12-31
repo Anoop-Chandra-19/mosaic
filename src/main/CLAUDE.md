@@ -140,7 +140,8 @@ No ORM: `db/` is the layer every other module goes through, and Oxlint enforces 
   `app.modelLists.*` settings), with when the key was saved, which is how a list is matched to its key. Main contacts the
   provider only when no list is saved or the renderer asks for a refresh. A list over a day old
   is returned as `isOutdated`, and the renderer shows it while it asks for a refresh; nothing
-  runs on a timer. If a refresh fails, the saved list stays. A list is deleted when its key is
+  runs on a timer. `readSavedModels` returns the saved list and never contacts the provider.
+  If a refresh fails, the saved list stays. A list is deleted when its key is
   removed or replaced, and at the next launch if the key was forgotten on close. Lists from
   Ollama and OpenAI-compatible servers are not saved.
 

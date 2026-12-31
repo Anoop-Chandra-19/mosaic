@@ -43,6 +43,12 @@ const appButtonVariants = cva(
         // field.
         field:
           'justify-start border border-line-strong bg-pane-sunken pr-2 pl-2.5 text-left font-regular text-foreground hover:border-line-heavy [&>svg:last-child]:ml-auto [&>svg:last-child]:text-ink-faint',
+        // Shows the current choice, such as the model in the prompt box, and opens a menu to change it.
+        value:
+          'font-regular text-ink-muted hover:bg-line hover:text-foreground data-[state=open]:bg-line data-[state=open]:text-foreground',
+        // A full-width button at the end of a list, such as "All 12 models".
+        listAction:
+          'w-full justify-start font-regular text-ink-muted hover:bg-line hover:text-foreground',
         // This is a row's name that opens the row. It has no fill, even on hover.
         plain: 'text-foreground',
         destructive: 'border border-del-line bg-del-soft font-strong text-del hover:bg-del-line',

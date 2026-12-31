@@ -93,7 +93,7 @@ export function OpenAiCompatibleModelRow({
         listed={answer?.ok ? answer.models : []}
         footer={
           !answer || isWaiting ? (
-            'Asking the server for its models…'
+            'Loading models…'
           ) : (
             <ModelListResult
               words={answer.ok ? describeListed(answer) : 'No list from the server.'}

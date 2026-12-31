@@ -94,13 +94,15 @@ export interface ModelList {
   listedAt: number;
 }
 
+export interface ListedModels {
+  ok: true;
+  list: ModelList;
+  /** True if the saved list is old enough that the screen should request a new one. */
+  isOutdated: boolean;
+}
+
 export type ModelListing =
-  | {
-      ok: true;
-      list: ModelList;
-      /** True if the saved list is old enough that the screen should request a new one. */
-      isOutdated: boolean;
-    }
+  | ListedModels
   | {
       ok: false;
       reason: Extract<KeyCheck, { ok: false }>['reason'];
@@ -130,6 +132,11 @@ export interface MosaicSecrets {
    * list is saved or `refresh` is true. Checking a key also saves its list.
    */
   listModels(provider: KeyedProvider, refresh: boolean): Promise<ModelListing>;
+  /**
+   * Returns the list saved for the provider's key, or null if there is none. This never
+   * contacts the provider or reads the keychain.
+   */
+  readSavedModels(provider: KeyedProvider): Promise<ListedModels | null>;
   remove(provider: KeyedProvider): Promise<SecretsStatus>;
   /** Deletes all keys from both the keychain and session memory. */
   forgetAll(): Promise<ForgetResult>;
